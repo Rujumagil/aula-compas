@@ -1,3 +1,4 @@
+globalThis.Evo360Sales=require('../academy-evo360-sales.js');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {markup,resolveGoal}=require('../academy-evo360-landing.js');
@@ -6,7 +7,7 @@ test('muestra tres cursos, tres paquetes y un ingreso separado de captación',()
  assert.equal((html.match(/data-course-card/g)||[]).length,3);
  for(const name of ['EVO Organiza','EVO Implementa','EVO Dirige'])assert(html.includes(name));
  assert.match(html,/<header[^>]*>[\s\S]+href="#login">Ingresar<\/a>[\s\S]*<\/header>/);
- assert.match(html,/href="#catalog\/discovery">Encuentra tu ruta/);
+ assert.match(html,/href="#catalog\/conversar">Probar a ANDY y ADRE/);
  assert(!html.includes('Capacitación oficial para crecer como Freelance'));
  assert.equal((html.match(/En preparación/g)||[]).length,2);
 });

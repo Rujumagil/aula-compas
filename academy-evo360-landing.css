@@ -60,3 +60,17 @@
 .evo360-footer div{display:flex;gap:1rem}
 @media(max-width:860px){.evo360-hero,.evo360-section-head,.evo360-discovery{grid-template-columns:1fr;gap:1.25rem}.evo360-nav{gap:.65rem}.evo360-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evo360-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.evo360-container{width:calc(100% - 30px)}.evo360-head{flex-wrap:wrap;gap:.4rem;padding:.5rem 0}.evo360-nav{order:3;width:100%;justify-content:space-between;font-size:.88rem}.evo360-nav a{padding:.35rem 0}.evo360-grid,.evo360-agents{grid-template-columns:1fr;gap:.9rem}.evo360-course,.evo360-plan,.evo360-steps article{padding:.95rem}.evo360-hero{padding-top:2.75rem}.evo360-section,.evo360-band{scroll-margin-top:7rem}}
+.evo360-sales{scroll-margin-top:6rem}
+.evo360-sales-log{height:12.4rem;overflow:auto;overscroll-behavior:contain;padding:.12rem .3rem .2rem 0}
+.evo360-sales-turn{background:#fff;border:1px solid var(--line);border-radius:.65rem;padding:.65rem .75rem;margin-bottom:.5rem}
+.evo360-sales-turn.is-visitor{width:fit-content;max-width:88%;margin-left:auto;background:#e1ebff}
+.evo360-sales-turn strong{color:var(--blue);font-size:.85rem}
+.evo360-sales-turn p{font-size:.93rem;line-height:1.45;margin:.2rem 0;overflow-wrap:anywhere}
+.evo360-sales-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.7rem 0}
+.evo360-sales-chips button{min-height:37px;border:1px solid #bdc9d7;background:#fff;color:var(--ink);border-radius:.5rem;font:inherit;font-size:.84rem;font-weight:650;padding:.35rem .55rem;cursor:pointer}
+.evo360-sales-form label{display:block;font-weight:720;font-size:.9rem;margin:0 0 .35rem}
+.evo360-sales-form>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+.evo360-sales-form input{width:100%;min-width:0;border:1px solid #9cacbf;background:#fff;color:var(--ink);border-radius:.55rem;padding:.65rem;font:inherit}
+.evo360-landing .evo360-sales-note{font-size:.83rem;margin:.45rem 0 .7rem}
+.evo360-sales-cta small{display:block;margin-top:.4rem}
+@media(max-width:580px){.evo360-sales{scroll-margin-top:8rem}.evo360-sales-form input{font-size:16px}}

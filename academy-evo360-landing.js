@@ -86,15 +86,10 @@
             <span class="evo360-label">Escuela de dirección empresarial</span>
             <h1 id="evo360-headline">Aprende con agentes.<br><em>Avanza en tu propio negocio.</em></h1>
             <p>Compás EVO 360 es una academia para quienes dirigen un negocio. ANDY te ayuda a ordenar lo que quieres lograr y cada especialidad te enseña a usar un agente en un proyecto real.</p>
-            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/discovery">Encuentra tu ruta</a><a class="evo360-secondary" href="#catalog/cursos">Explorar los cursos</a></div>
-            <small>Discovery es gratis y no necesitas crear una cuenta.</small>
+            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/conversar">Probar a ANDY y ADRE</a><a class="evo360-secondary" href="#catalog/cursos">Explorar los cursos</a></div>
+            <small>Pregunta sin costo y sin crear una cuenta.</small>
           </div>
-          <aside class="evo360-project" aria-label="Ejemplo de proyecto">
-            <span class="evo360-label">Ejemplo · Café Aurora</span><h2>De tu oferta a tu primera campaña</h2>
-            <div class="evo360-project-row"><span class="evo360-avatar blue" aria-hidden="true">A</span><div><strong>ANDY · Define el encargo</strong><p>Atraer pedidos de desayuno de oficinas cercanas.</p></div></div>
-            <div class="evo360-project-row"><span class="evo360-avatar pink" aria-hidden="true">L</span><div><strong>LIA · Compara dos mensajes</strong><p>Uno abre con la oferta; el otro, con la necesidad.</p></div></div>
-            <div class="evo360-project-result"><span>Resultado</span><p>Una oferta para tu página y una forma de medir las consultas que genere.</p></div>
-          </aside>
+          ${globalThis.Evo360Sales?.markup() || ''}
         </section>
         <section class="evo360-band" id="metodo"><div class="evo360-container">
           <div class="evo360-section-head"><div><span class="evo360-label">El método</span><h2>Tu negocio es el proyecto del curso.</h2></div><p>En cada especialidad pasas del ejemplo a una tarea que puedes poner en práctica. El resultado se guarda en tu portafolio.</p></div>
@@ -106,7 +101,7 @@
         </section>
         <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">
           <div><span class="evo360-label">Tu equipo de agentes</span><h2>ANDY coordina. Tú decides.</h2><p>Son 11 agentes en el ecosistema: ANDY y 10 especialistas. ANDY te ayuda a plantear la tarea, elegir el agente adecuado y revisar el resultado.</p><p>Practicar en el laboratorio no activa un agente en tu negocio. Tú decides qué aplicar, publicar o enviar.</p></div>
-          <ul class="evo360-agent-list"><li><strong>LIA</strong><span>Marketing y mensajes</span></li><li><strong>CLARA</strong><span>Operación y soporte</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>FARO</strong><span>Medición y análisis</span></li><li><strong>ADRE</strong><span>Ventas</span></li><li><strong>MARA</strong><span>Negociación y cierre</span></li><li><strong>DELIVERY</strong><span>Implementación</span></li></ul>
+          <ul class="evo360-agent-list"><li><strong>ADRE</strong><span>Ventas y orientación comercial</span></li><li><strong>LIA</strong><span>Marketing y mensajes</span></li><li><strong>CLARA</strong><span>Operación y soporte</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>FARO</strong><span>Medición y análisis</span></li><li><strong>MARA</strong><span>Negociación y cierre</span></li><li><strong>DELIVERY</strong><span>Implementación</span></li></ul>
         </div></section>
         <section class="evo360-container evo360-section" id="paquetes">
           <div class="evo360-section-head"><div><span class="evo360-label">Paquetes</span><h2>Elige cuánto quieres implementar.</h2></div><p>Los paquetes agrupan especialidades. ANDY y marketing forman parte de los tres. Consulta disponibilidad antes de inscribirte.</p></div>
@@ -126,8 +121,12 @@
   }
   function bind(root,section){
     const shell=root.querySelector('.evo360-landing');
-    const form=shell.querySelector('form');
+    const form=shell.querySelector('.evo360-discovery form');
     const result=shell.querySelector('.evo360-recommend');
+    globalThis.Evo360Sales?.mount(root,{
+      // Solo activar después de aprobar y desplegar el proveedor público.
+      getLive: undefined
+    });
     form.addEventListener('change',()=>{result.hidden=true;});
     form.addEventListener('submit',event=>{
       event.preventDefault();
@@ -139,7 +138,7 @@
       result.hidden=false;
     });
     const target=anchors[section]||section;
-    if(target && ['metodo','cursos','agentes','paquetes','discovery'].includes(target)){
+    if(target && ['metodo','cursos','agentes','paquetes','discovery','conversar'].includes(target)){
       requestAnimationFrame(()=>root.querySelector('#'+target)?.scrollIntoView({block:'start'}));
     }else window.scrollTo({top:0});
   }
