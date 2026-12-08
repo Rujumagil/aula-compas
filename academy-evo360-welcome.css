@@ -60,3 +60,46 @@
  .evo-intro-module summary small{display:block;margin:.13rem 0 0 1.03rem}
  .evo-intro-path .evo-welcome-footer .evo-intro-return{order:1;justify-content:center}
 }
+
+/* One topic is open at a time. The rail is for orientation and revisiting a step. */
+.evo-intro-heading{margin:.75rem 0 1.15rem;padding:.07rem 0 .05rem;max-width:66ch}
+.evo-intro-heading>span,.evo-intro-progress{font-size:.76rem;color:#365e87;font-weight:800;letter-spacing:.035em}
+.evo-intro-heading h1{margin:.2rem 0 .38rem;color:#112947!important;font-size:clamp(1.52rem,3.6vw,2.37rem)!important;line-height:1.14;letter-spacing:-.035em}
+.evo-intro-heading p{margin:0 0 .28rem;color:#35516f;font-size:.95rem;line-height:1.46}
+.evo-intro-heading small{color:#4b6480}
+.evo-intro-guide{display:grid;grid-template-columns:minmax(145px,195px) minmax(0,1fr);gap:clamp(.65rem,2vw,1.2rem);align-items:start}
+.evo-intro-rail ol{list-style:none;padding:0;margin:0;display:grid;gap:.36rem}
+.evo-intro-step-button{display:flex;align-items:center;gap:.45rem;width:100%;min-height:44px;text-align:left;padding:.38rem .45rem;border:1px solid #d7e5f3;border-radius:10px;background:#f4f7fc;color:#23496f;font:700 .83rem/1.2 system-ui,sans-serif;cursor:pointer}
+.evo-intro-step-button b{display:grid;place-items:center;width:23px;min-height:23px;flex:none;border-radius:7px;background:#e1edf9;color:#214a73}
+.evo-intro-step-button[aria-current="step"]{background:#e2effd;border-color:#94b7db;color:#123d68}
+.evo-intro-step-button[aria-current="step"] b{background:#1b4877;color:#fff}
+.evo-intro-path :focus-visible{outline:2px solid #2169a6;outline-offset:3px}
+.evo-intro-work{padding:clamp(.82rem,3vw,1.35rem);background:#fff;border:1px solid #d4e3f1;border-radius:17px}
+.evo-intro-panel{min-height:205px}
+.evo-intro-panel h2{scroll-margin-top:85px;margin:.28rem 0 .58rem;color:#132f50;font-size:clamp(1.15rem,3vw,1.6rem);line-height:1.23}
+.evo-intro-panel h3{margin:0 0 .27rem;font-size:1rem;color:#1c4269}
+.evo-intro-panel p{margin:.27rem 0 .58rem;color:#354f6a;line-height:1.53}
+.evo-intro-panel .evo-intro-clean{padding:.2rem 0;background:none;border:0;border-radius:0}
+.evo-intro-panel .evo-intro-agent-light{background:#f0f6fb;border-radius:12px;margin-top:.68rem}
+.evo-intro-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.evo-intro-split>div{background:#f1f6fc;border-radius:10px;padding:.68rem .77rem}
+.evo-intro-split p{margin:0}
+.evo-intro-outcomes{margin:.48rem 0 0;padding-left:1.23rem;color:#354f6a;line-height:1.5}
+.evo-intro-outcomes li+li{margin-top:.47rem}
+.evo-intro-controls{display:flex;align-items:center;gap:.52rem;justify-content:space-between;border-top:1px solid #dce8f4;padding-top:.65rem;margin-top:.68rem}
+.evo-intro-controls .btn{min-height:44px;line-height:1.2;text-align:center;white-space:normal}
+.evo-intro-controls .btn-primary{margin-left:auto}
+.evo-intro-guide [hidden]{display:none!important}
+@media(max-width:760px){
+ .evo-intro-guide{grid-template-columns:1fr}
+ .evo-intro-rail ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:.28rem}
+ .evo-intro-step-button{justify-content:center;font-size:clamp(.68rem,2.9vw,.83rem);gap:.23rem;padding:.33rem .18rem}
+ .evo-intro-step-button b{width:19px;min-height:19px}
+ .evo-intro-panel{min-height:0}
+ .evo-intro-heading{margin-bottom:.64rem}
+}
+@media(max-width:520px){
+ .evo-intro-split{grid-template-columns:1fr}
+ .evo-intro-controls .btn-secondary,.evo-intro-controls .evo-intro-return{font-size:.76rem}
+ .evo-intro-controls .btn-primary{font-size:.79rem}
+}
