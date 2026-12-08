@@ -86,6 +86,52 @@
     <circle cx="116" cy="49" r="4" fill="#ffd778"/><circle cx="48" cy="96" r="3" fill="#d0e3fa"/>
   </svg>`;
 
+  const deliverables = [
+    ['offer','Oferta para tu página'],
+    ['message','Mensaje elegido'],
+    ['measurement','Plan de medición de 7 días']
+  ];
+
+  function projectStatus(note, noteError, labResult, labError, lab) {
+    const data = labResult?.kind === lab.key ? lab.normalize(labResult) : null;
+    const fromField = (value, failed) => value ? 'saved' : failed ? 'unknown' : 'pending';
+    return {
+      offer: fromField(data?.offer || (typeof note === 'string' && note.trim()), noteError || labError),
+      message: fromField(data?.choice && data?.final, labError),
+      measurement: fromField(data?.metric, labError)
+    };
+  }
+
+  async function showProjectStatus(page, course) {
+    const project = page.querySelector('[data-evo-project]');
+    const lab = globalThis.Evo360LiaLab;
+    const userId = state.user?.id;
+    if (!project || !lab || !userId) return;
+    const [first,,practice] = allLessons(course);
+    const stillHere = () => project.isConnected && state.user?.id === userId;
+    const apply = status => {
+      if (!stillHere()) return;
+      for (const [key,value] of Object.entries(status)) {
+        const badge = project.querySelector('[data-project-item="' + key + '"]');
+        badge.dataset.status = value;
+        badge.textContent = value === 'saved' ? 'Guardado' : value === 'pending' ? 'Por guardar' : 'Sin confirmar';
+      }
+      project.removeAttribute('aria-busy');
+    };
+    try {
+      const [firstNote, blocks] = await Promise.all([
+        db.from('lesson_notes').select('note').eq('user_id',userId).eq('lesson_id',first.id).maybeSingle(),
+        db.from('lesson_blocks').select('id,block_type,content').eq('lesson_id',practice.id)
+      ]);
+      if (!stillHere()) return;
+      const block = (blocks.data || []).find(item => lab.matches(course,practice,item));
+      const result = block ? await db.from('block_responses').select('response').eq('user_id',userId).eq('block_id',block.id).maybeSingle() : null;
+      apply(projectStatus(firstNote.data?.note, firstNote.error, result?.data?.response, blocks.error || !block || result?.error, lab));
+    } catch {
+      apply({offer:'unknown',message:'unknown',measurement:'unknown'});
+    }
+  }
+
   function liaOverview({course, lessons, done, next, completed, percent}) {
     const href = next ? '#lesson/' + encodeURIComponent(course.id) + '/' + encodeURIComponent(next.id) : courseHref(course);
     const action = next ? (done ? 'Continuar lección' : 'Empezar primera lección') : completed ? 'Repasar curso' : 'Ver programa';
@@ -97,6 +143,10 @@
         <span class="evo-stage-index" aria-hidden="true">0${index + 1}</span><div><strong>${title}</strong><p>${description}</p></div>
         <small>${finished ? 'Completada' : current ? 'Ahora' : 'Pendiente'}</small></li>`;
     }).join('');
+    const currentIndex = lessons.findIndex(item => item.id === next?.id);
+    const strip = liaStages.map(([title], index) =>
+      `<span class="${index === currentIndex ? 'is-current' : ''}${isLessonCompleted(lessons[index].id) ? ' is-complete' : ''}"><b>${isLessonCompleted(lessons[index].id) ? '✓' : index + 1}</b>${title}</span>`
+    ).join('');
     return `<div class="evo-lia-workbench">
       <section class="evo-lia-hero" aria-label="Continúa tu formación">
         <div class="evo-lia-heading"><div><span class="evo-lia-label">LIA · MARKETING</span><h2>${esc(course.title)}</h2></div>${liaMark}</div>
@@ -107,11 +157,16 @@
       </section>
       <section class="evo-lia-route" aria-labelledby="evo-lia-route-title">
         <h2 id="evo-lia-route-title">Tu ruta de trabajo</h2>
-        <ol aria-label="Etapas de LIA">${steps}</ol>
+        <div class="evo-route-compact" aria-hidden="true">${strip}</div>
+        <p class="evo-route-now">${currentIndex >= 0 ? `<strong>${liaStages[currentIndex][0]}:</strong> ${liaStages[currentIndex][1]}` : 'Completaste los cuatro pasos.'}</p>
+        <details class="evo-route-details" open><summary>Ver ruta completa</summary><ol aria-label="Etapas de LIA">${steps}</ol></details>
       </section>
       <section class="evo-lia-project" aria-labelledby="evo-lia-project-title">
         <span class="evo-lia-project-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h4"/></svg></span>
-        <div><h2 id="evo-lia-project-title">Mi proyecto</h2><p><strong>Entregable del curso:</strong> una oferta para tu página, un mensaje elegido y un plan para medir consultas durante siete días.</p></div>
+        <div class="evo-project-body"><h2 id="evo-lia-project-title">Mi proyecto</h2>
+          <ul data-evo-project aria-label="Entregables del curso" aria-busy="true">${deliverables.map(([key,label]) =>
+            `<li><span>${label}</span><small data-project-item="${key}" data-status="loading">Consultando…</small></li>`).join('')}</ul>
+        </div>
       </section>
     </div>`;
   }
@@ -152,8 +207,22 @@
     const offer = whatsappUrl('Hola, vengo de Compás EVO 360. Quiero ofrecer un producto o servicio en la Red Comercial. ¿Cómo puedo participar?');
     const request = whatsappUrl('Hola, vengo de Compás EVO 360. Estoy buscando un proveedor para mi negocio. ¿Cómo puedo compartir lo que necesito?');
     return `<section class="evo-developments" aria-labelledby="evo-developments-title">
-      <header><h2 id="evo-developments-title">Novedades y oportunidades</h2><p>Ideas para tu negocio, lo que viene en el aula y formas de conectar con otros negocios.</p></header>
+      <header><h2 id="evo-developments-title">Novedades y oportunidades</h2><p>Conecta con otros negocios y descubre qué viene en el aula.</p></header>
       <div class="evo-development-grid">
+        <article class="evo-development-card evo-network">
+          <img class="evo-editorial-cover" src="brand/evo360/editorial/red-comercial.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
+          <div class="evo-card-editorial-body">
+            <span class="evo-development-meta">PILOTO DE VINCULACIÓN</span><h3>Red Comercial Compás</h3>
+            <p>Ofrece un producto o servicio, o cuéntale al equipo qué proveedor buscas para tu negocio.</p>
+            <footer>
+              <div class="evo-network-options">
+                <a class="evo-link" href="${esc(offer)}" target="_blank" rel="noopener noreferrer">Ofrecer un producto o servicio <span aria-hidden="true">↗</span></a>
+                <a class="evo-link" href="${esc(request)}" target="_blank" rel="noopener noreferrer">Buscar un proveedor <span aria-hidden="true">↗</span></a>
+              </div>
+              <small>Las opciones abren WhatsApp. Tú decides si envías el mensaje.</small>
+            </footer>
+          </div>
+        </article>
         <article class="evo-development-card evo-radar">
           <img class="evo-editorial-cover" src="brand/evo360/editorial/radar-ia.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
           <div class="evo-card-editorial-body">
@@ -163,26 +232,12 @@
             <footer><a class="evo-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">Leer anuncio de Google <span aria-hidden="true">↗</span></a></footer>
           </div>
         </article>
-        <article class="evo-development-card">
+        <article class="evo-development-card evo-upcoming">
           <img class="evo-editorial-cover" src="brand/evo360/editorial/proximos-cursos.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
           <div class="evo-card-editorial-body">
             <span class="evo-development-meta">LO QUE SIGUE</span><h3>Próximos cursos</h3>
             ${upcoming.length ? `<ul class="evo-upcoming-list">${upcoming.map(x=>`<li><strong>${esc(x.name)}</strong><span>${esc(x.tag)}</span></li>`).join('')}</ul><p>Sin fecha de apertura confirmada.</p>` : '<p>Las especialidades nuevas aparecerán aquí cuando se anuncien.</p>'}
             <footer><a class="evo-link" href="#catalog">Ver especialidades <span aria-hidden="true">→</span></a></footer>
-          </div>
-        </article>
-        <article class="evo-development-card evo-network">
-          <img class="evo-editorial-cover" src="brand/evo360/editorial/red-comercial.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
-          <div class="evo-card-editorial-body">
-            <span class="evo-development-meta">PILOTO DE VINCULACIÓN</span><h3>Red Comercial Compás</h3>
-            <p>Ofrece un producto o servicio, o cuéntale al equipo qué proveedor buscas para tu negocio.</p>
-            <footer><details><summary>Participar en la red</summary>
-              <div class="evo-network-options">
-                <a class="evo-link" href="${esc(offer)}" target="_blank" rel="noopener noreferrer">Quiero ofrecer un producto o servicio</a>
-                <a class="evo-link" href="${esc(request)}" target="_blank" rel="noopener noreferrer">Busco un proveedor</a>
-              </div>
-              <small>Cada opción abre WhatsApp. Tú decides si envías el mensaje; no se crea un perfil público.</small>
-            </details></footer>
           </div>
         </article>
       </div>
@@ -202,6 +257,10 @@
       ${!verified ? failedCheck() : enrolled.length ? nextContent(enrolled) : firstStep()}
       ${developments()}
     </section>`;
+    const fullRoute = document.querySelector('.evo-route-details');
+    if (fullRoute && globalThis.matchMedia?.('(max-width: 760px)').matches) fullRoute.open = false;
+    const lia = enrolled.find(course => course.slug === 'evo360-lia-posiciona-tu-marca');
+    if (lia && globalThis.Evo360LiaLab) void showProjectStatus(page,lia);
     if (!verified) document.querySelector('#evo-home-retry')?.addEventListener('click', () => document.querySelector('#refresh-button')?.click());
   }
 
