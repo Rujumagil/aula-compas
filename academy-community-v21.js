@@ -70,15 +70,29 @@
   async function mount(courseId, lessonId = null) {
     const page = document.querySelector('#page');
     if (!page || !uid()) return;
+    const [route, routeCourse, routeLesson] = location.hash.slice(1).split('/');
+    if (route !== (lessonId ? 'lesson' : 'course') || (lessonId && routeLesson !== lessonId)) return;
+    if (routeCourse !== courseId && (typeof findCourse !== 'function' || findCourse(routeCourse)?.id !== courseId)) return;
+    const scope = lessonId ? page.querySelector('[data-lia-community]') : null;
+    if (scope && !scope.open) {
+      if (!scope.dataset.bound) {
+        scope.dataset.bound = 'true';
+        scope.addEventListener('toggle', () => {
+          if (scope.open && !scope.querySelector('[data-community-panel]')) void mount(courseId, lessonId);
+        });
+      }
+      return;
+    }
     const contextKey = `${courseId}:${lessonId || 'course'}`;
     activeContextKey = contextKey;
-    page.querySelector('[data-community-panel]')?.remove();
+    const routeHash = location.hash;
     try {
       const data = await fetchCommunity(courseId, lessonId);
-      if (activeContextKey !== contextKey) return;
+      if (!page.isConnected || location.hash !== routeHash || activeContextKey !== contextKey) return;
+      page.querySelector('[data-community-panel]')?.remove();
       const html = panelMarkup(courseId, lessonId, data);
       if (lessonId) {
-        const mainColumn = page.querySelector('.lesson-layout > div:first-child');
+        const mainColumn = scope?.querySelector('[data-lia-community-body]') || page.querySelector('.lesson-layout > div:first-child');
         if (mainColumn) mainColumn.insertAdjacentHTML('beforeend', html);
       } else {
         const courseHead = page.querySelector('.course-head');
@@ -137,11 +151,10 @@
   if (baseRenderCourse) renderCourse = function(courseId) { baseRenderCourse(courseId); setTimeout(()=>mount(courseId,null),0); };
 
   const baseRenderLesson = typeof renderLesson === 'function' ? renderLesson : null;
-  if (baseRenderLesson) renderLesson = async function(courseId, lessonId) { await baseRenderLesson(courseId,lessonId); await mount(courseId,lessonId); };
+  if (baseRenderLesson) renderLesson = async function(courseId, lessonId) { const before = location.hash; await baseRenderLesson(courseId,lessonId); if (before === location.hash) await mount(courseId,lessonId); };
 
   window.addEventListener('hashchange',()=>{
-    const route = String(location.hash || '').replace(/^#/,'').split('/')[0];
-    if (!['course','lesson'].includes(route) && realtimeChannel) { try { db.removeChannel(realtimeChannel); } catch {} realtimeChannel = null; activeContextKey=''; }
+    if (realtimeChannel) { try { db.removeChannel(realtimeChannel); } catch {} realtimeChannel = null; activeContextKey=''; }
   });
 
   console.info(`Compás Academy Community V${VERSION} listo.`);

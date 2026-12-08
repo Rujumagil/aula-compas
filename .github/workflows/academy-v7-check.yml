@@ -128,8 +128,8 @@ jobs:
           grep -q "student_access_select" 34-academy-p0-rls-consolidation-v26.sql
           grep -q "policyname like 'Administradores gestionan m%'" 34-academy-p0-rls-consolidation-v26.sql
           ! grep -qi "drop table\|delete from\|truncate" 34-academy-p0-rls-consolidation-v26.sql
-          grep -q "academy-community-v21.js?v=21.0.0" bootstrap.js
-          grep -q "academy-accessibility-v22.js?v=22.0.1-evo" bootstrap.js
+          grep -q "academy-community-v21.js?v=21.0.1-taller" bootstrap.js
+          grep -q "academy-accessibility-v22.js?v=22.0.2-taller" bootstrap.js
           ! grep -q "academy-course-landings-v27.js" bootstrap.js
           grep -q "academy-brand-v29.js?v=29.2.0" bootstrap.js
           grep -q "academy-brand-hardfix-v29-2.css?v=29.2.0" bootstrap.js
@@ -138,7 +138,7 @@ jobs:
           grep -q "academy-experience-v30.css?v=30.0.0" bootstrap.js
           grep -q "academy-experience-v30.js?v=30.0.1-evo" bootstrap.js
           grep -q "academy-learning-v31.css?v=31.0.0" bootstrap.js
-          grep -q "academy-learning-v31.js?v=31.0.0" bootstrap.js
+          grep -q "academy-learning-v31.js?v=31.0.1-taller" bootstrap.js
           grep -q "academy-accessibility-v22.css?v=22.0.0" index.html
           grep -q "academy-course-landings-v27.css?v=27.0.0" index.html
           grep -q "academy-brand-v29.css?v=29.2.0" index.html
@@ -169,7 +169,7 @@ jobs:
           grep -q "accessibility_notes" 30-academy-accessibility.sql
           ! grep -qi "drop table\|delete from\|truncate" 30-academy-accessibility.sql
           grep -q "compas-academy-v31.0.0-premium-learning" sw.js
-          grep -q "academy-accessibility-v22.js?v=22.0.1-evo" sw.js
+          grep -q "academy-accessibility-v22.js?v=22.0.2-taller" sw.js
           grep -q "academy-accessibility-v22.css?v=22.0.0" sw.js
           ! grep -q "academy-course-landings-v27.js" sw.js
           grep -q "academy-course-landings-v27.css?v=27.0.0" sw.js
@@ -182,7 +182,7 @@ jobs:
           grep -q "academy-experience-v30.css?v=30.0.0" sw.js
           grep -q "academy-experience-v30.js?v=30.0.1-evo" sw.js
           grep -q "academy-learning-v31.css?v=31.0.0" sw.js
-          grep -q "academy-learning-v31.js?v=31.0.0" sw.js
+          grep -q "academy-learning-v31.js?v=31.0.1-taller" sw.js
           grep -q "brand/academy/icon-ice.svg?v=29.2.0" sw.js
           grep -q "bootstrap.js?v=31.0.0" sw.js
           grep -q "./curso.html" sw.js

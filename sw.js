@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v19-frase-diaria';
+const CACHE = 'compas-evo360-v20-taller-lia';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,9 +36,11 @@ const STATIC_ASSETS = [
   './academy-premium-journey-v32.css?v=32.0.0',
   './academy-premium-community-v33.css?v=33.0.0',
   './academy-push-v34.css?v=34.0.0',
-  './app.js?v=evo360.6-menu',
+  './app.js?v=evo360.7-taller',
   './academy-evo360-home.js?v=1.6.0-frase',
   './academy-evo360-home.css?v=1.7.0-frase',
+  './academy-evo360-lia-workshop.js?v=1.0.0',
+  './academy-evo360-lia-workshop.css?v=1.0.0',
   './brand/evo360/editorial/radar-ia.svg',
   './brand/evo360/editorial/proximos-cursos.svg',
   './brand/evo360/editorial/red-comercial.svg',
@@ -53,10 +55,10 @@ const STATIC_ASSETS = [
   './academy-certificates-v16.js?v=16.0.1-evo',
   './academy-notifications-v17.js?v=17.0.1-evo',
   './academy-admin-dashboard-v18.js?v=18.0.0',
-  './academy-community-v21.js?v=21.0.0',
-  './academy-accessibility-v22.js?v=22.0.1-evo',
+  './academy-community-v21.js?v=21.0.1-taller',
+  './academy-accessibility-v22.js?v=22.0.2-taller',
   './academy-experience-v30.js?v=30.0.1-evo',
-  './academy-learning-v31.js?v=31.0.0',
+  './academy-learning-v31.js?v=31.0.1-taller',
   './academy-course-media-v37.js?v=37.0.0',
   './academy-card-learning-v35.js?v=35.0.1',
   './academy-premium-journey-v32.js?v=32.0.0',
@@ -64,7 +66,7 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.19-frase-diaria',
+  './bootstrap.js?v=evo360.20-taller-lia',
   './academy-evo360-plans.js?v=1.2.0',
   './academy-evo360-sales.js?v=1.3.0-adre-ventana',
   './academy-evo360-landing.js?v=1.9.0-novedades',
