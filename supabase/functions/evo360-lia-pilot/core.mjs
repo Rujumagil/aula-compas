@@ -3,7 +3,12 @@ const origin = 'https://aula.proyectocompas.app';
 const pii = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d\s().-]{7,}\d)/i;
 const link = /(?:https?:\/\/|www\.)/i;
 const safeText = (value,min,max) => typeof value==='string' && value.length>=min && value.length<=max && !pii.test(value) && !link.test(value);
+const positioningLesson = 'Lección 1, Por qué posicionar tu marca. Objetivo: distinguir posicionamiento, identidad visual y publicidad. Posicionamiento: la razón concreta por la cual un cliente debería recordarte y elegirte en una situación frente a otras opciones. Identidad visual: elementos reconocibles como colores, tipografía o logotipo; no reemplazan ese motivo de elección. Publicidad: pone el mensaje frente al público; no define por sí sola la posición. Caso ficticio Café Aurora: de “calidad en cada taza” a “desayunos para oficinas, listos para recoger”. El ejercicio conserva la frase actual en Antes y redacta en Después quién compra, qué puede cumplir el negocio y cuál es el siguiente paso. Práctica: “Quiero que [cliente] piense en mi marca cuando [situación]”.';
 const roles = {
+  ask: {
+    keys:{answer:850},
+    instruction:'Eres LIA, tutora de Compás EVO 360. Responde en español mexicano, de forma directa, en dos a cinco oraciones. Basa la explicación en el material de la clase que sigue. Si el alumno lo pide, da un ejemplo hipotético corto y márcalo como ejemplo; no inventes datos del negocio ni resultados. Puedes tener en cuenta el intercambio anterior como contexto conversacional, pero puede contener errores y no es una fuente del curso. Responde a la duda nueva, aclara si falta contexto y, si el tema no corresponde a la lección, dilo y ofrece una pregunta relacionada. No revises ni cambies el ejercicio, no ofrezcas resultados garantizados, no abras enlaces, no publiques ni uses sistemas externos. Material de la clase: '+positioningLesson,
+  },
   review: {
     keys:{question:300,suggestion:950},
     instruction:'Eres LIA, especialista académica de marketing para pequeños negocios en México. El alumno está en la primera lección. Formula solo una pregunta sobre su mayor ambigüedad: cliente, beneficio comprobable o una sola acción. Sugiere una versión editable en español que conserve únicamente los hechos escritos por el alumno. Si falta un dato necesario, deja un marcador [por confirmar] o conserva el texto en lugar de adivinar. No inventes precios, horarios, testimonios, plazos, descuentos, garantías, lugares ni disponibilidad. No tengas acceso a sistemas externos ni sugieras publicar automáticamente.',
@@ -80,11 +85,31 @@ export function createHandler({authenticate,reserve,generate,configured,reviewCo
       const user=await authenticate(auth);
       if(!user)return reply(401,{error:'auth'});
       const body=await requestJson(req);
-      if(!body||!['status','andy','lia','review_status','review','refine'].includes(body.action))return reply(400,{error:'request'});
+      if(!body||!['status','andy','lia','review_status','review','refine','ask'].includes(body.action))return reply(400,{error:'request'});
       if(body.action==='review_status'){
         if(!reviewConfigured)return reply(200,{enabled:false});
         const enabled=(await reserve(user.id,'status'))==='ok';
-        return reply(200,enabled?{enabled:true,followUp:true}:{enabled:false});
+        return reply(200,enabled?{enabled:true,followUp:true,lessonChat:true}:{enabled:false});
+      }
+      if(body.action==='ask'){
+        if(!reviewConfigured)return reply(503,{error:'not_enabled'});
+        if(body.lesson!=='evo-lia-01')return reply(400,{error:'lesson'});
+        const question=typeof body.question==='string'?body.question.trim():'';
+        if(!safeText(question,3,600))return reply(400,{error:'question'});
+        const brief={question};
+        if(body.previous!==undefined){
+          const previous=body.previous;
+          if(!previous||!safeText(previous.question,3,600)||!safeText(previous.answer,1,850))return reply(400,{error:'context'});
+          brief.previousQuestion=previous.question;
+          brief.previousAnswer=previous.answer;
+        }
+        const verdict=await reserve(user.id,'lia');
+        if(verdict!=='ok')return reply(verdict==='quota'?429:403,{error:verdict==='quota'?'quota':'pilot_access'});
+        const role=roles.ask;
+        const generated=await generate({instruction:role.instruction,keys:Object.keys(role.keys),brief});
+        const result=cleanResult(generated,'ask');
+        if(!result||link.test(result.answer))return reply(502,{error:'invalid_answer'});
+        return reply(200,{ok:true,mode:'ask',...result});
       }
       if(body.action==='review'||body.action==='refine'){
         if(!reviewConfigured)return reply(503,{error:'not_enabled'});

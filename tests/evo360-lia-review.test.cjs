@@ -50,7 +50,7 @@ test('the follow-up shares only the draft and explicit clarification, using the 
     body:JSON.stringify({action:'refine',draft,clarification,before:'No transmitir',question:'No transmitir',...overrides})}));
   return [r.status,await r.json()];
  };
- assert.deepEqual(await call({action:'review_status'}),[200,{enabled:true,followUp:true}]);
+ assert.deepEqual(await call({action:'review_status'}),[200,{enabled:true,followUp:true,lessonChat:true}]);
  assert.equal((await call({},false))[0],401);
  for(const override of [{clarification:'Sí'},{clarification:'Un correo a hola@example.com'},{clarification:'Mi página es www.example.com'},{draft:'Visita https://example.com'}]){
   assert.equal((await call(override))[0],400);
@@ -66,4 +66,34 @@ test('the follow-up shares only the draft and explicit clarification, using the 
  assert.equal((await call())[0],502);
  suggestion='Zapatos para [por confirmar]';
  assert.equal((await call())[0],502);
+});
+test('lesson chat is scoped, private, and shares the pilot quota without modifying exercise data',async()=>{
+ const {createHandler}=await import('../supabase/functions/evo360-lia-pilot/core.mjs');
+ const calls=[], reservations=[];
+ let ans='La identidad visual te hace reconocible; el posicionamiento da un motivo para elegirte.';
+ let verdict='ok';
+ const h=createHandler({configured:false,reviewConfigured:true,authenticate:async()=>({id:'student'}),
+  reserve:async(id,mode)=>{reservations.push([id,mode]);return verdict;},
+  generate:async args=>{calls.push(args);return {answer:ans};}});
+ const run=async(overrides={},authorized=true)=>{
+  const req=new Request('https://test.invalid',{method:'POST',headers:authorized?{authorization:'Bearer '+'a'.repeat(30)}:{},
+   body:JSON.stringify({action:'ask',lesson:'evo-lia-01',question:'¿Y en una tienda de zapatos?',before:'No transmitir',draft:'No transmitir',...overrides})});
+  const r=await h(req);return [r.status,await r.json()];
+ };
+ assert.equal((await run({},false))[0],401);
+ for(const override of [{lesson:'evo-lia-02'},{question:'¿Te paso mi correo hola@example.com?'},{previous:{question:'¿Qué venden?',answer:'www.example.com'}}]){
+  assert.equal((await run(override))[0],400);
+ }
+ verdict='denied';assert.equal((await run())[0],403);
+ verdict='quota';assert.equal((await run())[0],429);
+ assert.equal(calls.length,0);
+ verdict='ok';
+ assert.deepEqual(await run(),[200,{ok:true,mode:'ask',answer:ans}]);
+ assert.deepEqual(calls[0].brief,{question:'¿Y en una tienda de zapatos?'});
+ assert.match(calls[0].instruction,/Café Aurora/);
+ assert.equal((await run({previous:{question:'¿Qué es posicionamiento?',answer:'Un motivo concreto para elegirte.',draft:'No transmitir'}}))[0],200);
+ assert.deepEqual(calls[1].brief,{question:'¿Y en una tienda de zapatos?',previousQuestion:'¿Qué es posicionamiento?',previousAnswer:'Un motivo concreto para elegirte.'});
+ assert.ok(reservations.every(([id,mode])=>id==='student'&&mode==='lia'));
+ ans='Busca la respuesta en www.example.com';
+ assert.equal((await run())[0],502);
 });
