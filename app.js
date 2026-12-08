@@ -1616,6 +1616,7 @@ async function renderLesson(courseId, lessonId) {
         </div>` : ''}
 
         ${earlyVideo.length ? `<section class="student-block-stream">${earlyVideo.map(renderStudentBlock).join('')}</section>` : ''}
+        ${workshop?.expanded ? project?.chatMarkup?.(lesson.lesson_code) || '' : ''}
         ${reviewLesson ? project.markup(note,Boolean(noteResult.error)) : ''}
         ${pilotLab ? lab.render(pilotLab.id) : ''}
         ${visibleBlocks.length ? `<section class="student-block-stream">${visibleBlocks.map(renderStudentBlock).join('')}</section>` : ''}
@@ -1654,15 +1655,25 @@ async function renderLesson(courseId, lessonId) {
   if (workshop) window.Evo360LiaWorkshop.bind(page);
   const labHost = page.querySelector('[data-evo-lia]');
   if (labHost) lab.mount(labHost, db, state.user.id, context);
+  const invokeLia=async body=>{
+    const {data,error}=await db.functions.invoke('evo360-lia-pilot',{body});
+    if(error)throw error;
+    return data;
+  };
+  let liaAccess;
+  const liaAvailability=()=>liaAccess??=invokeLia({action:'review_status'}).catch(()=>{
+    liaAccess=undefined;
+    return null;
+  });
+  if (workshop?.expanded) project?.bindClassChat?.(page.querySelector('[data-lia-chat]'), {
+    lesson:lesson.lesson_code, userId, active:()=>state.user?.id===userId && location.hash===routeHash,
+    invoke:invokeLia, availability:liaAvailability,
+  });
   if (reviewLesson) project.bind(page.querySelector('[data-lia-project-review]'), {
     userId, lessonId:lesson.id, canSave:()=>state.user?.id===userId,
     save:raw=>saveNote(lesson.id,raw,userId,null),
     complete:()=>completeLesson(lesson.id,true),
-    invoke:async body=>{
-      const {data,error}=await db.functions.invoke('evo360-lia-pilot',{body});
-      if(error)throw error;
-      return data;
-    }
+    invoke:invokeLia, availability:liaAvailability,
   });
 
   const notes = page.querySelector('#lesson-notes');
