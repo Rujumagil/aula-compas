@@ -31,7 +31,8 @@ function render(overrides = {}) {
 }
 test('bienvenida, avance y reanudación del curso del alumno',()=>{
   const html = render();
-  assert.match(html,/Bienvenido, Ana/);
+  assert.match(html,/evo-daily-banner/);
+  assert.doesNotMatch(html,/Bienvenido,/);
   assert.match(html,/Continuar lección/);
   assert.doesNotMatch(html,/Mi biblioteca|Mi progreso/);
   assert.doesNotMatch(html,/CEO CAMPUS|Consultar disponibilidad|Ver todos/);
@@ -57,9 +58,9 @@ test('alumno sin cursos no recibe contenidos o progreso ficticios',()=>{
   assert.match(html,/https:\/\/wa\.me\/5213336646803/);
   assert.doesNotMatch(html,/#lesson\//);
 });
-test('el inicio de administradores también es EVO 360 y se escapa el nombre',()=>{
+test('el inicio de administradores también es EVO 360 sin mostrar el nombre en la portada',()=>{
   assert.doesNotMatch(render({canManageContent:()=>true}),/panel anterior|Curso de acceso anterior/);
-  assert.match(render({displayName:()=>'<Prueba>'}),/&lt;Prueba&gt;/);
+  assert.doesNotMatch(render({displayName:()=>'<Prueba>'}),/Prueba/);
 });
 
 test('sólo cursos publicados e inscritos y sus materiales se muestran en el campus',()=>{
@@ -126,4 +127,15 @@ test('cada tarjeta informativa tiene su portada decorativa y conserva su acción
  assert.match(html,/Leer anuncio de Google/);
  assert.match(html,/Ver especialidades/);
  assert.match(html,/Participar en la red/);
+});
+
+test('la frase cambia a medianoche de México sin duplicar texto ni tocar los cursos',()=>{
+ const at=iso=>render({Date:class extends Date {constructor(){super(iso);}}});
+ const sameDay=at('2026-12-09T05:59:00Z');
+ const nextDay=at('2026-12-09T06:00:00Z');
+ assert.match(sameDay,/<h1>Lo que aprendes vale más cuando lo aplicas\.<\/h1>/);
+ assert.match(nextDay,/<h1>Antes de automatizar, entiende qué quieres mejorar\.<\/h1>/);
+ assert.match(nextDay,/ia-frase-diaria\.webp" alt=""/);
+ assert.doesNotMatch(nextDay,/Bienvenido,|CEO CAMPUS/);
+ assert.match(nextDay,/Continuar lección/);
 });
