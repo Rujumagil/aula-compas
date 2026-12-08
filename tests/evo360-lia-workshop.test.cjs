@@ -57,3 +57,22 @@ test('renovar tokens y volver a enfocar no vuelve a dibujar la lección; salir y
   await flush();
   assert.equal(calls.at(-1),'recover');
 });
+
+test('el taller de doce lecciones conserva la ruta por módulo y el espacio de video', () => {
+ const lessons=Array.from({length:12},(_,i)=>({id:String(i+1),title:'Lección '+(i+1),lesson_code:'evo-lia-'+String(i+1).padStart(2,'0'),description:'Ejercicio <privado>'}));
+ const course={id:'course',slug:'evo360-lia-posiciona-tu-marca',modules:[0,1,2,3].map(i=>({title:'Modulo '+(i+1),lessons:lessons.slice(i*3,i*3+3)}))};
+ const ctx={window:{},allLessons:c=>c.modules.flatMap(m=>m.lessons),courseProgress:()=>8,isLessonCompleted:i=>i==='1',escapeHtml:t=>String(t).replaceAll('<','&lt;')};
+ vm.runInNewContext(source('academy-evo360-lia-workshop.js'),ctx);
+ const w=ctx.window.Evo360LiaWorkshop.context(course,lessons[5]);
+ assert.match(w.header(),/Lección 6 de 12/);
+ assert.match(w.header(),/&lt;privado>/);
+ assert.match(w.recording(false,false),/Grabación pendiente/);
+ assert.match(w.recording(true,true),/Ejemplo del piloto/);
+ assert.match(w.route(),/Modulo 4/);
+ assert.deepEqual([...w.offerLessonIds],['3','1']);
+ assert(ctx.window.Evo360LiaWorkshop.context(course,lessons[2]).isOffer);
+ const lab=require('../academy-evo360-lia-lab.js');
+ const block={id:'f16d4e37-532e-42bb-9b60-53b7fd94c73f',block_type:'activity',content:{lab_template:lab.key}};
+ assert(lab.matches(course,{lesson_code:'evo-lia-07',position:1},block));
+ assert(!lab.matches(course,{lesson_code:'evo-lia-03',position:3},block));
+});

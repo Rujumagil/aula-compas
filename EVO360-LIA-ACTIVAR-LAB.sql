@@ -7,5 +7,5 @@ select l.id, 'activity',
 from public.academy_lessons l
 join public.academy_modules m on m.id=l.module_id
 join public.academy_courses c on c.id=m.course_id
-where c.slug='evo360-lia-posiciona-tu-marca' and l.position=3
+where c.slug='evo360-lia-posiciona-tu-marca' and (l.lesson_code='evo-lia-07' or (l.lesson_code is null and l.position=3 and m.position=1))
   and not exists(select 1 from public.academy_lesson_blocks b where b.lesson_id=l.id and b.content->>'lab_template'='evo360-lia-v1');

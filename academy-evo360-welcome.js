@@ -149,30 +149,31 @@
     const lesson = next || lessons[0];
     const action = next && next.id !== lessons[0]?.id ? 'Continuar mi proyecto' : !next && lesson ? 'Repasar la primera lección' : 'Empezar el taller con LIA';
     const modules = course.modules || [];
+    const expanded = modules.length === 4;
     let stageIndex = 0;
     const moduleMarkup = modules.map((module,i) => `
       <details class="evo-intro-module" ${i === 0 ? 'open' : ''}>
         <summary><span>Módulo ${i + 1} · ${esc(module.title)}</span><small>${(module.lessons || []).length} lecciones</small></summary>
         <ol class="evo-welcome-steps">${(module.lessons || []).map(item => {
           const stage = project.stages[stageIndex++];
-          return `<li><strong>${esc(stage?.[0] || item.title)}</strong><span>${esc(stage?.[1] || '')}</span></li>`;
+          return `<li><strong>${esc(expanded ? item.title : stage?.[0] || item.title)}</strong><span>${esc(expanded ? item.description || '' : stage?.[1] || '')}</span></li>`;
         }).join('')}</ol>
       </details>`).join('');
     const steps = [
       {label:'LIA',heading:'ANDY te presenta a LIA',body:`
         ${sampleVideo('presentacion-lia','ANDY presenta a LIA')}
-        <p>Yo te ayudo a ordenar el encargo. Para probar y mejorar tu mensaje, te presento a nuestra especialista en marketing.</p>
+        <p>Soy ANDY. Antes de que Rubén te enseñe el método, te presento a LIA, nuestra especialista en marketing. Con ella vas a convertir una idea de marca en un mensaje que puedas probar. Rubén te mostrará cómo y tú tomarás las decisiones en tu negocio.</p>
         <div class="evo-intro-agent evo-intro-agent-light">${avatar(project.agent)}<div><h3>Hola, soy ${esc(project.agent)}</h3>
         <span class="evo-intro-role">${esc(project.role)} · Laboratorio guiado</span>
-        <p>Te guiaré para revisar tu oferta y comparar dos versiones de tu mensaje. Tú decides qué probar y qué publicar.</p></div></div>`},
+        <p>Me verás en las prácticas: revisaré contigo a quién quieres atraer, qué puedes prometer, cómo comparar dos mensajes y qué hacer con las consultas. Rubén conduce las clases; tú decides qué aplicar y qué publicar.</p></div></div>`},
       {label:'Resultado',heading:'Qué obtendrás al terminar',body:`${sampleVideo('resultado-lia','Qué obtendrás al terminar')}<ul class="evo-intro-outcomes">${project.outcomes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`},
-      {label:'Módulo',heading:'Cómo vas a trabajar',body:sampleVideo('modulo-lia','Módulo y lecciones de LIA') + (moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>')}
+      {label:expanded ? 'Módulos' : 'Módulo',heading:'Cómo vas a trabajar',body:(expanded ? '<p><strong>Cuatro módulos · Doce lecciones.</strong> Rubén te guía en las clases; LIA interviene en las prácticas. Los videos definitivos se agregarán conforme estén listos.</p>' : sampleVideo('modulo-lia','Módulo y lecciones de LIA')) + (moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>')}
     ];
     return frame(course,2,`
       <header class="evo-intro-heading"><span>Introducción al primer curso</span>
         <h1 id="evo-welcome-title">${esc(project.name)}</h1><p>${esc(project.goal)}</p><small>La introducción no cuenta como lección.</small>
       </header>
-      ${guided(steps,['Ver qué voy a lograr','Ver el módulo y las lecciones'],lesson ? lessonHref(course,lesson) : '',action,href(course))}`);
+      ${guided(steps,['Ver qué voy a lograr',expanded ? 'Ver módulos y lecciones' : 'Ver el módulo y las lecciones'],lesson ? lessonHref(course,lesson) : '',action,href(course))}`);
   }
 
   function markup(course, lessons, next, section = 'bienvenida') {

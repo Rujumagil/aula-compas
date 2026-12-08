@@ -41,7 +41,7 @@
     return ['Compás EVO 360 · Laboratorio de LIA', ...Object.keys(names).filter(n => d[n]).map(n => names[n]+':\n'+d[n])].join('\n\n')+'\n';
   }
   function matches(course, lesson, block) {
-    return course?.slug === 'evo360-lia-posiciona-tu-marca' && Number(lesson?.position) === 3 &&
+    return course?.slug === 'evo360-lia-posiciona-tu-marca' && (lesson?.lesson_code === 'evo-lia-07' || (!lesson?.lesson_code && Number(lesson?.position) === 3)) &&
       block?.block_type === 'activity' && block.content?.lab_template === key &&
       /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(block.id || '');
   }
