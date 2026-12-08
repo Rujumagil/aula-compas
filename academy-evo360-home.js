@@ -109,6 +109,39 @@
       <div class="evo-course-list">${others.map(summaryCard).join('')}</div></section>` : '');
   }
 
+  function developments() {
+    const upcoming = globalThis.Evo360PublicLanding?.upcomingSpecialties?.() || [];
+    const offer = whatsappUrl('Hola, vengo de Compás EVO 360. Quiero ofrecer un producto o servicio en la Red Comercial. ¿Cómo puedo participar?');
+    const request = whatsappUrl('Hola, vengo de Compás EVO 360. Estoy buscando un proveedor para mi negocio. ¿Cómo puedo compartir lo que necesito?');
+    return `<section class="evo-developments" aria-labelledby="evo-developments-title">
+      <header><h2 id="evo-developments-title">Novedades y oportunidades</h2><p>Ideas para tu negocio, lo que viene en el aula y formas de conectar con otros negocios.</p></header>
+      <div class="evo-development-grid">
+        <article class="evo-development-card evo-radar">
+          <span class="evo-development-meta">NOTICIAS DE IA</span><h3>Google presenta Gemini 4 Live</h3>
+          <p>Google anunció mejoras en sus conversaciones de voz y traducción en tiempo real. Una forma de probarlo en tu negocio: ensaya cómo responderías una duda de venta con un cliente ficticio.</p>
+          <time datetime="2026-12-02">2 dic 2026 · Google</time>
+          <a class="evo-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">Leer anuncio de Google <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="evo-development-card">
+          <span class="evo-development-meta">LO QUE SIGUE</span><h3>Próximos cursos</h3>
+          ${upcoming.length ? `<ul class="evo-upcoming-list">${upcoming.map(x=>`<li><strong>${esc(x.name)}</strong><span>${esc(x.tag)}</span></li>`).join('')}</ul><p>Sin fecha de apertura confirmada.</p>` : '<p>Las especialidades nuevas aparecerán aquí cuando se anuncien.</p>'}
+          <a class="evo-link" href="#catalog">Ver especialidades <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="evo-development-card evo-network">
+          <span class="evo-development-meta">PILOTO DE VINCULACIÓN</span><h3>Red Comercial Compás</h3>
+          <p>¿Ofreces un producto o servicio, o buscas un proveedor para tu negocio? Cuéntale al equipo de Compás qué necesitas.</p>
+          <details><summary>Participar en la red</summary>
+            <div class="evo-network-options">
+              <a class="evo-link" href="${esc(offer)}" target="_blank" rel="noopener noreferrer">Quiero ofrecer un producto o servicio</a>
+              <a class="evo-link" href="${esc(request)}" target="_blank" rel="noopener noreferrer">Busco un proveedor</a>
+            </div>
+            <small>Cada opción abre WhatsApp. Tú decides si envías el mensaje; no se crea un perfil público.</small>
+          </details>
+        </article>
+      </div>
+    </section>`;
+  }
+
   function evoHome() {
     const page = document.querySelector('#page');
     if (!page) return;
@@ -118,6 +151,7 @@
     page.innerHTML = `<section class="evo-home evo-next-home">
       <header class="evo-welcome"><div><span class="evo-label">COMPÁS EVO 360</span><h1>Bienvenido, ${esc(first)}</h1></div></header>
       ${!verified ? failedCheck() : enrolled.length ? nextContent(enrolled) : firstStep()}
+      ${developments()}
     </section>`;
     if (!verified) document.querySelector('#evo-home-retry')?.addEventListener('click', () => document.querySelector('#refresh-button')?.click());
   }

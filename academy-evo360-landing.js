@@ -189,5 +189,7 @@
       requestAnimationFrame(()=>root.querySelector('#'+target)?.scrollIntoView({block:'start'}));
     }else window.scrollTo({top:0});
   }
-  return {markup,resolveGoal,bind,specialtyCards:cards};
+  const upcomingSpecialties=()=>courses.filter(course=>course.tag==='En preparación')
+    .map(({name,tag})=>({name,tag}));
+  return {markup,resolveGoal,bind,specialtyCards:cards,upcomingSpecialties};
 });
