@@ -18,8 +18,16 @@ no otro portal para los alumnos.
 2. Entrar con la cuenta existente y abrir la siguiente lección. Completar una lección de
    prueba, recargar e iniciar desde otro navegador con la misma cuenta. Confirmar que el
    cambio se muestra. Revisar recuperación de contraseña y en móvil.
-3. Cargar la primera especialidad de LIA en borrador desde el administrador, con video,
+3. Cargar la primera especialidad de LIA con slug reservado `evo360-lia-posiciona-tu-marca` en borrador desde el administrador, con video,
    transcripción, plantilla y práctica. Publicar e inscribir solo al primer grupo autorizado.
    Preparar por separado el laboratorio, evidencia y permisos de agentes; sin activar cobros.
 4. Revisar marca en catálogo, correo y PWA, enlaces antiguos y ruta del posible dominio nuevo
    antes de cualquier redirección. No cambiar enlaces ni credenciales para el primer corte.
+
+## Prueba local del acceso
+Sobre la aplicación candidata, con Auth, PostgREST y PostgreSQL locales, una cuenta de prueba
+confirmada sin envío de correo entró como alumna, abrió la primera de dos lecciones, la completó y
+volvió a entrar en otra sesión limpia con vista móvil. El avance se recuperó en 50% y el tablero
+abrió la segunda lección. No se mostró la matrícula separada de otra cuenta. El ensayo usó un
+catálogo sintético, no datos de producción; no incluyó recuperación de contraseña, notificaciones,
+foro, video definitivo ni despliegue.
