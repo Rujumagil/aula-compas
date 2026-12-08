@@ -30,28 +30,83 @@
   const contact=/[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d\s().-]{7,}\d)|(?:https?:\/\/|www\.)/i;
   const placeholder=/\[[^\]]+\]/;
   const html = v => root.escapeHtml ? root.escapeHtml(v) : escapeHtml(v);
-  function markup(raw,blocked=false){
-    const data=decode(raw);
-    return `<div data-lia-project-review class="lia-project-workspace">
-    <details class="lia-project-chat" data-lia-chat hidden>
+  const questionsByLesson = [
+  [
+    "¿Cuál es la diferencia entre posicionamiento e identidad visual?",
+    "¿Puedes darme otro ejemplo de posicionamiento?"
+  ],
+  [
+    "¿Cuál es la diferencia entre un competidor y lo que mi cliente ya hace?",
+    "¿Cómo convierto un supuesto sobre mi cliente en una pregunta?"
+  ],
+  [
+    "¿Cómo sé si el beneficio de mi oferta es comprobable?",
+    "¿Qué significa usar una sola llamada a la acción?"
+  ],
+  [
+    "¿Qué diferencia hay entre un hecho verificado y un límite?",
+    "¿Qué datos necesito confirmar antes de escribir?"
+  ],
+  [
+    "¿Cómo defino dos rasgos para el tono de mi marca?",
+    "¿Cómo aclaro una condición sin que suene a una promesa?"
+  ],
+  [
+    "¿Qué datos no pueden faltar en un encargo para ANDY?",
+    "¿Cómo pido dos versiones sin cambiar la promesa?"
+  ],
+  [
+    "¿Cómo escribo dos mensajes con ángulos distintos?",
+    "¿Qué debe quedarse igual en las versiones A y B?"
+  ],
+  [
+    "¿Qué preguntas hago para comparar dos versiones?",
+    "¿Cómo registro una observación sin guiar la respuesta?"
+  ],
+  [
+    "¿Cómo adapto el mismo mensaje a página y redes?",
+    "¿Qué debe quedarse igual al cambiar de formato?"
+  ],
+  [
+    "¿Qué reviso en móvil antes de publicar?",
+    "¿Cómo compruebo que el botón lleva al canal correcto?"
+  ],
+  [
+    "¿Cuál es la diferencia entre un clic y una consulta?",
+    "¿Cómo registro un día sin datos?"
+  ],
+  [
+    "¿Qué reviso si hay visitas pero no llegan consultas?",
+    "¿Cómo elijo un solo cambio para la siguiente prueba?"
+  ]
+];
+  const chatSpec = lesson => /^evo-lia-(0[1-9]|1[0-2])$/.test(lesson||'') ? questionsByLesson[Number(lesson.slice(-2))-1] : null;
+  function chatMarkup(lesson){
+    const questions=chatSpec(lesson);
+    if(!questions)return '';
+    return `<div class="lia-project-workspace">
+<details class="lia-project-chat" data-lia-chat hidden>
       <summary>Pregúntale a LIA sobre esta clase</summary>
       <p>Pregunta sobre el tema o pide otro ejemplo. La conversación no se publica en la comunidad ni cambia tu ejercicio.</p>
       <form data-lia-chat-form>
         <div data-lia-messages role="log" aria-label="Conversación con LIA"></div>
         <div class="lia-project-buttons" data-lia-starters>
-          <button type="button" class="btn btn-secondary" data-lia-starter="¿Cuál es la diferencia entre posicionamiento e identidad visual?">Posicionamiento vs. identidad</button>
-          <button type="button" class="btn btn-secondary" data-lia-starter="¿Puedes darme otro ejemplo de posicionamiento?">Ver otro ejemplo</button>
+          ${questions.map((question,i)=>`<button type="button" class="btn btn-secondary" data-lia-starter="${html(question)}">${lesson==='evo-lia-01'?(i===0?'Posicionamiento vs. identidad':'Ver otro ejemplo'):html(question)}</button>`).join('')}
         </div>
         <label for="lia-class-question">Tu pregunta para LIA</label>
         <textarea id="lia-class-question" maxlength="600" rows="2" required aria-describedby="lia-chat-privacy" placeholder="Escribe tu duda o una pregunta de seguimiento."></textarea>
-        <p id="lia-chat-privacy">Al enviar, el proveedor de IA recibe tu pregunta y el último intercambio para dar seguimiento. No se envían tus apuntes ni tu borrador. No incluyas datos personales. Cada respuesta usa una consulta de tu cupo diario.</p>
+        <p id="lia-chat-privacy">Al enviar, el proveedor de IA recibe tu pregunta y el último intercambio para dar seguimiento. No se envían tus apuntes ni tu borrador. La conversación se conserva en esta pestaña hasta recargar; no se guarda en la academia. No incluyas datos personales. Cada respuesta usa una consulta de tu cupo diario.</p>
         <p role="status" data-lia-chat-status></p>
         <div class="lia-project-buttons">
           <button type="submit" class="btn btn-primary">Enviar pregunta</button>
           <button type="button" class="btn btn-secondary" data-lia-reset hidden>Empezar otra conversación</button>
         </div>
       </form>
-    </details>
+    </details></div>`;
+  }
+  function markup(raw,blocked=false){
+    const data=decode(raw);
+    return `<div data-lia-project-review class="lia-project-workspace">
     <section class="lia-workshop-exercise lia-project-exercise" aria-labelledby="lia-review-title">
       <h2 id="lia-review-title">Haz tu antes y después</h2>
       <p>Copia tu mensaje actual en «Antes». En «Después», escribe para quién es, qué puedes ofrecer de verdad y qué quieres que haga esa persona. Puedes guardar sin completar la lección.</p>
@@ -94,7 +149,7 @@
     </section></div>`;
   }
 
-  function bind(host,{userId,lessonId,save,complete,canSave,invoke}){
+  function bind(host,{userId,lessonId,save,complete,canSave,invoke,availability}){
     if(!host)return;
     const key=prefix+userId+':'+lessonId;
     const before=host.querySelector('#lia-before'),after=host.querySelector('#lia-after');
@@ -163,9 +218,6 @@
       try{if(await persist(encode(draft()),true) && host.isConnected && canSave())await complete();}
       finally{completeBtn.disabled=false;}
     });
-    let availabilityRequest;
-    const availability=()=>availabilityRequest??=(Promise.resolve().then(()=>invoke({action:'review_status'}))
-      .catch(()=>{availabilityRequest=undefined;return null;}));
     detail.addEventListener('toggle',async event=>{
       if(!event.currentTarget.open||!livePanel.hidden)return;
       const access=await availability();
@@ -174,11 +226,6 @@
         livePanel.hidden=false;
       }
     });
-    const chat=host.querySelector('[data-lia-chat]');
-    void availability().then(access=>{
-      if(active()&&access?.enabled===true&&access.lessonChat===true)chat.hidden=false;
-    });
-    bindClassChat(chat,{active,invoke});
     const request=host.querySelector('[data-lia-request]');
     function active(){return host.isConnected&&canSave();}
     function setBusy(value){
@@ -263,7 +310,16 @@
     });
   }
 
-  function bindClassChat(chat,{active,invoke}){
+  let chatOwner;
+  const lessonHistory=new Map();
+  function bindClassChat(chat,{lesson,userId,active:routeIsActive,invoke,availability}){
+    if(!chat||!chatSpec(lesson))return;
+    const active=()=>chat.isConnected&&routeIsActive();
+    if(chatOwner!==userId){lessonHistory.clear();chatOwner=userId;}
+    const history=lessonHistory.get(lesson)||[];
+    void availability().then(access=>{
+      if(active()&&access?.enabled===true&&(access.allLessonChats===true||(lesson==='evo-lia-01'&&access.lessonChat===true)))chat.hidden=false;
+    });
     const form=chat.querySelector('form');
     const input=chat.querySelector('#lia-class-question');
     const status=chat.querySelector('[data-lia-chat-status]');
@@ -271,13 +327,15 @@
     const reset=chat.querySelector('[data-lia-reset]');
     const starters=chat.querySelector('[data-lia-starters]');
     const submit=chat.querySelector('[type=submit]');
-    let previous=null,sending=false;
+    let sending=false;
     function addMessage(who,body){
       const msg=document.createElement('div');
       const label=document.createElement('strong');
       const text=document.createElement('p');
       label.textContent=who;text.textContent=body;msg.append(label,text);log.append(msg);
     }
+    for(const entry of history){addMessage('Tú',entry.question);addMessage('LIA',entry.answer);}
+    if(history.length){reset.hidden=false;starters.hidden=true;}
     for(const starter of starters.querySelectorAll('[data-lia-starter]')){
       starter.addEventListener('click',()=>{
         input.value=starter.dataset.liaStarter;input.focus();
@@ -285,7 +343,7 @@
     }
     reset.addEventListener('click',()=>{
       if(sending)return;
-      previous=null;input.value='';log.replaceChildren();reset.hidden=true;starters.hidden=false;
+      history.length=0;lessonHistory.delete(lesson);input.value='';log.replaceChildren();reset.hidden=true;starters.hidden=false;
       status.textContent='';input.focus();
     });
     form.addEventListener('submit',async event=>{
@@ -297,12 +355,16 @@
       sending=true;submit.disabled=true;reset.disabled=true;input.readOnly=true;starters.hidden=true;
       status.textContent='LIA está respondiendo…';
       try{
-        const data=await invoke({action:'ask',lesson:'evo-lia-01',question,...(previous?{previous}:{})});
+        const previous=history.at(-1);
+        const data=await invoke({action:'ask',lesson,question,...(previous?{previous}:{})});
         if(!data?.ok||typeof data.answer!=='string'||!data.answer.trim())throw Error('lesson_chat');
         if(!active())return;
         addMessage('Tú',question);addMessage('LIA',data.answer);
         while(log.childElementCount>6){log.firstElementChild.remove();log.firstElementChild.remove();}
-        previous={question,answer:data.answer};
+        history.push({question,answer:data.answer});
+        if(history.length>3)history.shift();
+        lessonHistory.set(lesson,history);
+        log.scrollTop=log.scrollHeight;
         input.value='';reset.hidden=false;status.textContent='';
       }catch(error){
         if(active())status.textContent=error?.context?.status===429
@@ -321,5 +383,5 @@
       <p>Compara estos textos con el que aplicaste de verdad. Anota en tu práctica lo que cambió y las consultas que observaste.</p>
     </section>`;
   }
-  root.Evo360LiaProject=Object.freeze({decode,encode,offer,markup,bind,comparison});
+  root.Evo360LiaProject=Object.freeze({decode,encode,offer,markup,bind,comparison,chatMarkup,bindClassChat});
 })(typeof globalThis==='object'?globalThis:window);

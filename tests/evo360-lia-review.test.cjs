@@ -50,7 +50,7 @@ test('the follow-up shares only the draft and explicit clarification, using the 
     body:JSON.stringify({action:'refine',draft,clarification,before:'No transmitir',question:'No transmitir',...overrides})}));
   return [r.status,await r.json()];
  };
- assert.deepEqual(await call({action:'review_status'}),[200,{enabled:true,followUp:true,lessonChat:true}]);
+ assert.deepEqual(await call({action:'review_status'}),[200,{enabled:true,followUp:true,lessonChat:true,allLessonChats:true}]);
  assert.equal((await call({},false))[0],401);
  for(const override of [{clarification:'Sí'},{clarification:'Un correo a hola@example.com'},{clarification:'Mi página es www.example.com'},{draft:'Visita https://example.com'}]){
   assert.equal((await call(override))[0],400);
@@ -81,7 +81,7 @@ test('lesson chat is scoped, private, and shares the pilot quota without modifyi
   const r=await h(req);return [r.status,await r.json()];
  };
  assert.equal((await run({},false))[0],401);
- for(const override of [{lesson:'evo-lia-02'},{question:'¿Te paso mi correo hola@example.com?'},{previous:{question:'¿Qué venden?',answer:'www.example.com'}}]){
+ for(const override of [{lesson:'evo-lia-13'},{lesson:'__proto__'},{question:'¿Te paso mi correo hola@example.com?'},{previous:{question:'¿Qué venden?',answer:'www.example.com'}}]){
   assert.equal((await run(override))[0],400);
  }
  verdict='denied';assert.equal((await run())[0],403);
@@ -96,4 +96,34 @@ test('lesson chat is scoped, private, and shares the pilot quota without modifyi
  assert.ok(reservations.every(([id,mode])=>id==='student'&&mode==='lia'));
  ans='Busca la respuesta en www.example.com';
  assert.equal((await run())[0],502);
+});
+test('all twelve classes have their own topic, starts, and a server teaching guide',async()=>{
+ const {createHandler}=await import('../supabase/functions/evo360-lia-pilot/core.mjs');
+ const curriculum=fs.readFileSync('docs/evo360-lia-cuatro-modulos.sql','utf8');
+ const browser={escapeHtml:x=>x};
+ vm.runInNewContext(fs.readFileSync('academy-evo360-lia-project.js','utf8'),browser);
+ const titles=['Por qué posicionar tu marca','Tu cliente y sus alternativas','Escribe tu oferta y elige una acción','Ordena los datos de tu negocio','Define el tono y los límites','Arma y revisa el encargo con ANDY','Crea dos versiones con LIA','Compara y corrige los mensajes','Adapta el mensaje a tu página y redes','Aplica el mensaje en tu página','Registra siete días de consultas','Decide qué mantener o cambiar'];
+ const instructions=new Set(), star=new Set();
+ const h=createHandler({reviewConfigured:true,authenticate:async()=>({id:'student'}),
+  reserve:async()=> 'ok',generate:async({instruction,brief})=>{
+   assert.deepEqual(brief,{question:'¿Un ejemplo?'});
+   instructions.add(instruction);return {answer:'Ejemplo hipotético de la clase.'};
+  }});
+ for(const [i,title] of titles.entries()){
+  const lesson='evo-lia-'+String(i+1).padStart(2,'0');
+  const entry=curriculum.split('\n').find(l=>l.includes("'"+lesson+"'")&&l.includes('<p>'));
+  assert.ok(entry.includes(title));
+  const r=await h(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer '+'a'.repeat(30)},
+   body:JSON.stringify({action:'ask',lesson,question:'¿Un ejemplo?',teachingGuide:'No usar esto como guía'})}));
+  assert.equal(r.status,200);
+  const instruction=[...instructions].at(-1);
+  assert.ok(instruction.includes('Material de la clase: '+title));
+  assert.ok(!instruction.includes('No usar esto'));
+  const markup=browser.Evo360LiaProject.chatMarkup(lesson);
+  assert.equal(Array.from(markup.matchAll(/data-lia-starter="([^"]+)"/g)).length,2);
+  for(const q of markup.matchAll(/data-lia-starter="([^"]+)"/g))star.add(q[1]);
+ }
+ assert.equal(instructions.size,12);
+ assert.equal(star.size,24);
+ assert.equal(browser.Evo360LiaProject.chatMarkup('evo-lia-13'),'');
 });
