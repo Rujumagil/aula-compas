@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {plans,summary,money,contact,duration}=require('../academy-evo360-plans.js');
+const {plans,summary,money,paymentOptions,contact,duration}=require('../academy-evo360-plans.js');
 const {markup}=require('../academy-evo360-landing.js');
 const {answer}=require('../academy-evo360-sales.js');
 test('el precio confirmado se comparte entre tarjetas y ADRE',()=>{
@@ -25,4 +25,27 @@ test('solo EVO Implementa destaca como plan recomendado',()=>{
  assert.match(html,/class="evo360-plan evo360-plan-recommended" data-price-plan="implementa">\s*<span class="evo360-recommended-badge">Plan recomendado<\/span>/);
  assert.match(html,/class="evo360-plan" data-price-plan="organiza"/);
  assert.match(html,/class="evo360-plan" data-price-plan="dirige"/);
+});
+
+test('solo Implementa tiene contado y tres pagos con el total correcto',()=>{
+ const [organiza,implementa,dirige]=plans;
+ assert.equal(paymentOptions(organiza),null);
+ assert.equal(paymentOptions(dirige),null);
+ const options=paymentOptions(implementa);
+ assert.deepEqual(options,{
+  cash:'$5,990 MXN',savings:'$500 MXN',total:'$6,490 MXN',
+  monthly:'2 pagos de $2,163.33 MXN y un último de $2,163.34 MXN'
+ });
+ const cards=Object.fromEntries([...markup().matchAll(/data-price-plan="([^"]+)">([\s\S]*?)<\/article>/g)].map(x=>[x[1],x[2]]));
+ for(const value of Object.values(options)){
+  assert(cards.implementa.includes(value));
+  assert(summary().includes(value));
+ }
+ for(const id of ['organiza','dirige']){
+  assert(cards[id].includes('Pago único'));
+  assert(!cards[id].includes('pagos mensuales'));
+ }
+ for(const q of ['¿Cuánto pago de contado?','¿Puedo pagar en cuotas?','¿Tienen mensualidades?']){
+  assert.equal(answer(q).answer,summary());
+ }
 });

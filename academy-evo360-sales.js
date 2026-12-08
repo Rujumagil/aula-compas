@@ -36,7 +36,7 @@
     const q=normal(question).slice(0,450);
     if(!q)return 'unknown';
     for(const [key,regex] of [
-      ['price',/\b(precio|precios|costo|cuesta|tarifa|inversion|descuento|descuentos|pago|pagos|mensualidad|presupuesto)\b/],
+      ['price',/\b(precio|precios|costo|cuesta|tarifa|inversion|descuento|descuentos|pagos?|pagar|contado|mensualidades?|cuotas?|parcialidades?|plazos?|presupuesto)\b/],
       ['website',/\b(hosting|alojamiento|dominio|pagina web|sitio web|pagina gratis|pagina incluida)\b/],
       ['access',/\b(inscrib|inscripcion|inscribirme|acceso|ingresar|entrar|cupos?|fechas?|cuando empieza|iniciar sesion)\b/],
       ['contact',/\b(whatsapp|contactar|contacto|asesor|persona|hablar con alguien)\b/],
