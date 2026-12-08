@@ -22,7 +22,39 @@
     const intro=app.querySelector('.auth-card .product-kicker');
     if(intro)intro.textContent='COMPÁS EVO 360';
     const submit=app.querySelector('#auth-form button[type=submit]');
-    if(submit&&mode==='login')submit.textContent='Ingresar';
+    if(mode==='login'){
+      const screen=app.querySelector('.auth-screen');
+      const card=screen?.querySelector('.auth-card');
+      if(screen&&card&&story){
+        screen.classList.add('evo360-access');
+        story.innerHTML=`
+          <div class="evo360-access-brand">
+            <img src="brand/academy/icon-ice.svg?v=29.2.0" width="54" height="54" alt="">
+            <span>Compás EVO 360</span>
+          </div>
+          <div class="evo360-access-story-copy">
+            <h2>Tu avance, en un solo lugar.</h2>
+            <p>Retoma tus cursos, practica con tus agentes y guarda lo que apliques en tu portafolio.</p>
+          </div>`;
+        const brand=card.querySelector('.login-brand');
+        const heading=brand?.querySelector('h1');
+        if(heading)heading.textContent='Ingresa a tu aula';
+        const introCopy=brand?.querySelector('p');
+        if(introCopy)introCopy.textContent='Continúa desde donde te quedaste.';
+        brand?.querySelector('.official-lockup')?.remove();
+        intro?.remove();
+        brand?.insertAdjacentHTML('afterbegin',`<div class="evo360-access-mobile-brand"><img src="brand/academy/icon.svg?v=29.2.0" width="40" height="40" alt=""><span>Compás EVO 360</span></div>`);
+        const recover=card.querySelector('[data-mode="recover"]');
+        const passwordField=card.querySelector('#password')?.closest('.field');
+        if(recover&&passwordField){
+          recover.classList.add('evo360-access-recover');
+          passwordField.append(recover);
+        }
+        const actions=card.querySelector('.auth-options');
+        actions?.insertAdjacentHTML('beforeend','<a class="auth-link evo360-access-back" href="#catalog">Volver a la academia</a>');
+      }
+      if(submit)submit.textContent='Ingresar';
+    }
     return result;
   };
   };
