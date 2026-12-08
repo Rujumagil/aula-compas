@@ -5,10 +5,11 @@
 
   function describeCourse(course) {
     const lessons = allLessons(course);
+    const done = lessons.filter(lesson => isLessonCompleted(lesson.id)).length;
     const next = lessons.find(lesson => !isLessonCompleted(lesson.id));
     const completed = lessons.length > 0 && !next;
     const percent = Math.min(completed ? 100 : 99, Math.max(0, Number(courseProgress(course)) || 0));
-    return { course, next, completed, percent };
+    return { course, lessons, done, next, completed, percent };
   }
 
   function meter(label, percent) {
@@ -32,6 +33,49 @@
       <a class="btn btn-primary" href="${href}">${action} <span aria-hidden="true">→</span></a>
       ${meter('Avance del curso actual', percent)}
     </section>`;
+  }
+
+  const liaStages = [
+    ['Aprender','Detecta dónde una visita puede convertirse en consulta.'],
+    ['Gestionar','Define a quién le vendes y qué le ofreces.'],
+    ['Practicar','Compara dos mensajes en el laboratorio.'],
+    ['Implementar','Aplica tu mensaje y mide las consultas durante siete días.']
+  ];
+  const liaMark = `<svg class="evo-lia-mark" viewBox="0 0 160 140" width="160" height="140" aria-hidden="true" focusable="false" fill="none">
+    <circle cx="86" cy="69" r="56" stroke="#7caae0" stroke-opacity=".45"/><circle cx="86" cy="69" r="41" stroke="#7caae0" stroke-opacity=".5"/>
+    <path d="M30 69h112M86 13v112M47 30l78 78M47 108l78-78" stroke="#a6c7ec" stroke-opacity=".26"/>
+    <path d="M47 96l23-17 17 6 29-36h-17m17 0v17" stroke="#ffd778" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="116" cy="49" r="4" fill="#ffd778"/><circle cx="48" cy="96" r="3" fill="#d0e3fa"/>
+  </svg>`;
+
+  function liaOverview({course, lessons, done, next, completed, percent}) {
+    const href = next ? '#lesson/' + encodeURIComponent(course.id) + '/' + encodeURIComponent(next.id) : courseHref(course);
+    const action = next ? (done ? 'Continuar lección' : 'Empezar primera lección') : completed ? 'Repasar curso' : 'Ver programa';
+    const steps = liaStages.map(([title, description], index) => {
+      const lesson = lessons[index];
+      const finished = isLessonCompleted(lesson.id);
+      const current = lesson.id === next?.id;
+      return `<li class="evo-route-step${current ? ' is-current' : ''}"${current ? ' aria-current="step"' : ''}>
+        <span class="evo-stage-index" aria-hidden="true">0${index + 1}</span><div><strong>${title}</strong><p>${description}</p></div>
+        <small>${finished ? 'Completada' : current ? 'Ahora' : 'Pendiente'}</small></li>`;
+    }).join('');
+    return `<div class="evo-lia-workbench">
+      <section class="evo-lia-hero" aria-label="Continúa tu formación">
+        <div class="evo-lia-heading"><div><span class="evo-lia-label">LIA · MARKETING</span><h2>${esc(course.title)}</h2></div>${liaMark}</div>
+        <p class="evo-lia-goal">Tu meta: definir tu oferta y probar dos mensajes para tu negocio.</p>
+        <div class="evo-lia-next"><small>${next ? 'Tu próxima lección' : completed ? 'Curso completado' : 'Tu programa'}</small><strong>${next ? esc(next.title) : completed ? 'Tu formación está lista para repasar.' : 'Consulta el contenido del curso.'}</strong></div>
+        <a class="btn btn-primary evo-lia-action" href="${href}">${action} <span aria-hidden="true">→</span></a>
+        <div class="evo-lia-progress"><strong>${done} de ${lessons.length} lecciones</strong>${meter('Avance del curso actual',percent)}</div>
+      </section>
+      <section class="evo-lia-route" aria-labelledby="evo-lia-route-title">
+        <h2 id="evo-lia-route-title">Tu ruta de trabajo</h2>
+        <ol aria-label="Etapas de LIA">${steps}</ol>
+      </section>
+      <section class="evo-lia-project" aria-labelledby="evo-lia-project-title">
+        <span class="evo-lia-project-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16H6zM9 9h6M9 13h6M9 17h4"/></svg></span>
+        <div><h2 id="evo-lia-project-title">Mi proyecto</h2><p><strong>Entregable del curso:</strong> una oferta para tu página, un mensaje elegido y un plan para medir consultas durante siete días.</p></div>
+      </section>
+    </div>`;
   }
 
   function firstStep() {
@@ -58,10 +102,8 @@
     const current = courses.find(item => item.next && item.percent) ||
       courses.find(item => item.next) || courses[0];
     const others = courses.filter(item => item !== current);
-    return resumeCard(current) + `
-      <nav class="evo-home-utilities" aria-label="Accesos del alumno">
-        <a class="evo-link" href="#progress">Mi progreso</a><a class="evo-link" href="#resources">Mi biblioteca</a>
-      </nav>` + (others.length ? `
+    const isLia = current.course.slug === 'evo360-lia-posiciona-tu-marca' && current.lessons.length === liaStages.length;
+    return (isLia ? liaOverview(current) : resumeCard(current)) + (others.length ? `
       <section aria-labelledby="evo-courses"><header class="evo-section-heading"><h2 id="evo-courses">Otros cursos inscritos</h2>
       <a class="evo-link" href="#courses">Mis cursos <span aria-hidden="true">→</span></a></header>
       <div class="evo-course-list">${others.map(summaryCard).join('')}</div></section>` : '');

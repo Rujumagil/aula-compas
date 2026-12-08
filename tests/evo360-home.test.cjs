@@ -33,7 +33,7 @@ test('bienvenida, avance y reanudación del curso del alumno',()=>{
   const html = render();
   assert.match(html,/Bienvenido, Ana/);
   assert.match(html,/Continuar lección/);
-  assert.match(html,/Mi biblioteca/);
+  assert.doesNotMatch(html,/Mi biblioteca|Mi progreso/);
   assert.doesNotMatch(html,/CEO CAMPUS|Consultar disponibilidad|Ver todos/);
   assert.match(html,/Siguiente lección: Siguiente/);
   assert.match(html,/#lesson\/lia\/two/);
@@ -87,4 +87,19 @@ test('un curso histórico queda bloqueado incluso para personal en el aula',()=>
  const state = {user:{id:'me'},myEnrollments:[{course_id:'old',user_id:'me',status:'active'}]};
  const context={state,findCourse:()=>({id:'old',slug:'nivel-1-inicio-comercial-compas',status:'published'}),canManageContent:()=>true};
  assert.equal(vm.runInNewContext(selectors + "campusCourseForLink('old')",context),null);
+});
+
+test('inicio de LIA muestra etapas y avance real sin inventar un borrador',()=>{
+ const lia={id:'lia',slug:'evo360-lia-posiciona-tu-marca',status:'published',title:'Posiciona tu marca con LIA',
+  lessons:[{id:'one',title:'Aprender'},{id:'two',title:'Gestionar'},{id:'three',title:'Practicar'},{id:'four',title:'Implementar'}]};
+ const html = render({
+  state:{session:true,user:{id:'me'},courses:[lia],myEnrollments:[{user_id:'me',course_id:'lia',status:'active'}]},
+  courseProgress:()=>25
+ });
+ assert.match(html,/1 de 4 lecciones/);
+ assert.match(html,/value="25"/);
+ assert.match(html,/aria-current="step">[\s\S]*?<strong>Gestionar<\/strong>/);
+ assert.match(html,/#lesson\/lia\/two/);
+ assert.match(html,/Entregable del curso/);
+ assert.doesNotMatch(html,/Retomar mi práctica|Mi biblioteca/);
 });

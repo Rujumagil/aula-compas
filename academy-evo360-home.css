@@ -65,3 +65,45 @@ body.premium-ui-v8 .evo-menu-shell .sidebar .admin-nav-link{margin:0!important}
  .evo-next-home .evo-resume .btn{justify-self:start}
  .evo-start-action{justify-items:start}
 }
+
+
+/* LIA: editorial course card with a work-oriented, real progress trail. */
+.evo-lia-workbench{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(.8rem,2vw,1.25rem);align-items:stretch}
+.evo-lia-hero{display:flex;flex-direction:column;align-items:flex-start;min-width:0;border-radius:19px;background:radial-gradient(ellipse at 100% 0,#274f7f,transparent 64%),linear-gradient(147deg,#102846,#183e68);color:#fff;padding:clamp(1rem,3vw,1.65rem);box-shadow:0 14px 28px #173d6a20}
+.evo-lia-heading{width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(68px,11vw,140px);align-items:center;gap:.5rem}
+.evo-lia-label{display:inline-flex;color:#ffdc86;font-weight:750;font-size:.7rem;letter-spacing:.11em;margin-bottom:.55rem}
+.evo-next-home .evo-lia-heading h2{color:#fff!important;font-size:clamp(1.45rem,3.2vw,2.35rem);line-height:1.12;letter-spacing:-.022em;overflow-wrap:anywhere}
+.evo-lia-mark{width:100%;height:auto;display:block}
+.evo-next-home .evo-lia-goal{color:#e1ebfa!important;font-size:.96rem;line-height:1.48;margin:.76rem 0}
+.evo-lia-next{width:100%;display:grid;gap:.28rem;border:1px solid #90b8e04d;border-radius:11px;padding:.58rem .72rem;background:#ffffff13;margin:.28rem 0 .74rem}
+.evo-next-home .evo-lia-next small{color:#cbdff6!important;font-size:.77rem}
+.evo-lia-next strong{color:#fff;font-size:.88rem}
+.evo-next-home .evo-lia-hero .evo-lia-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#ffde88!important;color:#142f52!important;border-color:#ffde88!important;text-shadow:none!important;font-weight:750!important;gap:.55rem}
+.evo-next-home .evo-lia-hero :focus-visible{outline-color:#ffdf89}
+.evo-lia-progress{width:100%;margin-top:auto;padding-top:1rem}
+.evo-lia-progress>strong{display:block;color:#f1f5fd;font-size:.84rem;margin-bottom:.3rem}
+.evo-lia-hero .evo-meter{color:#edf5ff}
+.evo-lia-hero .evo-meter progress{background:#3e658e}
+.evo-lia-hero .evo-meter progress::-webkit-progress-bar{background:#3e658e}
+.evo-lia-hero .evo-meter progress::-webkit-progress-value{background:#ffda7d}
+.evo-lia-hero .evo-meter progress::-moz-progress-bar{background:#ffda7d}
+.evo-lia-route,.evo-lia-project{min-width:0;background:#fff;border:1px solid #d6e2f1;border-radius:17px;padding:clamp(.9rem,2.6vw,1.35rem)}
+.evo-lia-route ol{list-style:none;padding:0;margin:.75rem 0 0;display:grid;gap:.3rem}
+.evo-route-step{display:grid;grid-template-columns:31px minmax(0,1fr) auto;align-items:start;gap:.47rem;padding:.48rem .36rem;border:1px solid transparent;border-radius:9px}
+.evo-route-step.is-current{background:#eef4fc;border-color:#d9e6f8}
+.evo-stage-index{display:grid;place-items:center;min-width:31px;height:28px;border-radius:7px;background:#e8f0fa;color:#27527c;font-size:.67rem;font-weight:750}
+.evo-route-step.is-current .evo-stage-index{background:#1b4875;color:white}
+.evo-route-step strong{display:block;color:#173957;font-size:.91rem}
+.evo-next-home .evo-route-step p{margin:.16rem 0 0;font-size:.8rem;line-height:1.34;color:#3e5773}
+.evo-next-home .evo-route-step small{padding-top:.18rem;font-size:.64rem;white-space:nowrap;color:#435c77}
+.evo-route-step.is-current small{font-weight:750;color:#164a7e!important}
+.evo-lia-project{grid-column:1/-1;display:flex;gap:.72rem;align-items:flex-start}
+.evo-lia-project-symbol{display:grid;place-items:center;flex:0 0 39px;height:39px;background:#edf3fb;border-radius:9px;color:#294d75}
+.evo-lia-project p{font-size:.9rem;line-height:1.48;margin-top:.28rem}
+@media(max-width:900px){.evo-lia-workbench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+ .evo-lia-hero{border-radius:16px}
+ .evo-next-home .evo-lia-hero .evo-lia-action{width:100%}
+ .evo-lia-heading{grid-template-columns:minmax(0,1fr) 72px}
+ .evo-lia-progress{padding-top:.72rem}
+}
