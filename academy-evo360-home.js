@@ -134,7 +134,8 @@
 
   function liaOverview({course, lessons, done, next, completed, percent}) {
     const href = next ? '#lesson/' + encodeURIComponent(course.id) + '/' + encodeURIComponent(next.id) : courseHref(course);
-    const action = next ? (done ? 'Continuar lección' : 'Empezar primera lección') : completed ? 'Repasar curso' : 'Ver programa';
+    const welcomeHref = next && !done ? globalThis.Evo360Welcome?.href(course) : '';
+    const action = next ? (done ? 'Continuar lección' : welcomeHref ? 'Empezar mi proyecto' : 'Empezar primera lección') : completed ? 'Repasar curso' : 'Ver programa';
     const steps = liaStages.map(([title, description], index) => {
       const lesson = lessons[index];
       const finished = isLessonCompleted(lesson.id);
@@ -152,7 +153,7 @@
         <div class="evo-lia-heading"><div><span class="evo-lia-label">LIA · MARKETING</span><h2>${esc(course.title)}</h2></div>${liaMark}</div>
         <p class="evo-lia-goal">Tu meta: definir tu oferta y probar dos mensajes para tu negocio.</p>
         <div class="evo-lia-next"><small>${next ? 'Tu próxima lección' : completed ? 'Curso completado' : 'Tu programa'}</small><strong>${next ? esc(next.title) : completed ? 'Tu formación está lista para repasar.' : 'Consulta el contenido del curso.'}</strong></div>
-        <a class="btn btn-primary evo-lia-action" href="${href}">${action} <span aria-hidden="true">→</span></a>
+        <a class="btn btn-primary evo-lia-action" href="${welcomeHref || href}">${action} <span aria-hidden="true">→</span></a>
         <div class="evo-lia-progress"><strong>${done} de ${lessons.length} lecciones</strong>${meter('Avance del curso actual',percent)}</div>
       </section>
       <section class="evo-lia-route" aria-labelledby="evo-lia-route-title">

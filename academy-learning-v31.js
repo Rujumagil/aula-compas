@@ -25,7 +25,8 @@
       const lessons = lessonList(course);
       const done = lessons.filter(item => typeof isLessonCompleted === 'function' && isLessonCompleted(item.id)).length;
       const next = typeof firstIncompleteLesson === 'function' ? firstIncompleteLesson(course) : lessons.find(item => !(typeof isLessonCompleted === 'function' && isLessonCompleted(item.id)));
-      const nextHref = next ? `#lesson/${course.id}/${next.id}` : `#course/${course.id}`;
+      const welcomeHref = progress === 0 && next ? window.Evo360Welcome?.href(course) : '';
+      const nextHref = welcomeHref || (next ? `#lesson/${course.id}/${next.id}` : `#course/${course.id}`);
       const context = document.createElement('section');
       context.className = 'learning-v31-context';
       context.innerHTML = `

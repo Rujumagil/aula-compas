@@ -1047,7 +1047,15 @@ async function route() {
   else if (page === 'certificate') renderCertificate(id);
   else if (page === 'search') renderSearch(decodeURIComponent(id || ''));
   else if (page === 'profile') renderProfile();
-  else if (page === 'course') renderCourse(id);
+  else if (page === 'course') {
+    const course = campusCourseForLink(id);
+    const welcome = window.Evo360Welcome;
+    if (lessonId === 'bienvenida' && welcome?.href(course)) {
+      const lessons = allLessons(course);
+      document.querySelector('#page').innerHTML = welcome.markup(course, lessons, lessons.find(lesson => !isLessonCompleted(lesson.id)));
+      document.title = 'Bienvenida al proyecto | Compás EVO 360';
+    } else renderCourse(id);
+  }
   else if (page === 'lesson') await renderLesson(id, lessonId);
   else if (page === 'builder' && canManageContent()) await renderBlockBuilder(id, lessonId);
   else if (page === 'workspace' && canManageContent()) {
@@ -1299,9 +1307,10 @@ function professionalCourseCard(course) {
   const statusClass = progress === 100 ? 'complete' : progress > 0 ? 'progress' : 'new';
   const statusLabel = progress === 100 ? 'Finalizado' : progress > 0 ? 'En progreso' : 'No iniciado';
   const actionLabel = progress === 100 ? 'Repasar curso' : progress > 0 ? 'Continuar' : 'Comenzar curso';
-  const actionUrl = nextLesson
+  const welcomeHref = progress === 0 && nextLesson ? window.Evo360Welcome?.href(course) : '';
+  const actionUrl = welcomeHref || (nextLesson
     ? `#lesson/${course.id}/${nextLesson.id}`
-    : `#course/${course.id}`;
+    : `#course/${course.id}`);
 
   return `
     <article class="learning-course-card" data-course-progress="${progress}" data-course-category="${escapeHtml(course.category || '')}">
@@ -1365,6 +1374,7 @@ function renderCourses() {
     .sort((a, b) => courseProgress(b) - courseProgress(a))[0] || courses[0];
   const activeProgress = courseProgress(activeCourse);
   const activeNextLesson = firstIncompleteLesson(activeCourse);
+  const activeWelcomeHref = activeProgress === 0 && activeNextLesson ? window.Evo360Welcome?.href(activeCourse) : '';
   const completedCourses = courses.filter(course => courseProgress(course) === 100).length;
   const inProgressCourses = courses.filter(course => {
     const value = courseProgress(course);
@@ -1400,7 +1410,7 @@ function renderCourses() {
           <strong>${activeProgress}%</strong>
         </div>
         <div class="continue-learning-actions">
-          <a class="btn btn-primary" href="${activeNextLesson ? `#lesson/${activeCourse.id}/${activeNextLesson.id}` : `#course/${activeCourse.id}`}">${activeProgress > 0 ? 'Continuar curso' : 'Comenzar curso'}</a>
+          <a class="btn btn-primary" href="${activeWelcomeHref || (activeNextLesson ? `#lesson/${activeCourse.id}/${activeNextLesson.id}` : `#course/${activeCourse.id}`)}">${activeProgress > 0 ? 'Continuar curso' : 'Comenzar curso'}</a>
           <a class="btn btn-secondary" href="#course/${activeCourse.id}">Ver programa</a>
         </div>
       </div>
@@ -1455,6 +1465,7 @@ function renderCourse(id) {
 
   const page = document.querySelector('#page');
   const progress = courseProgress(course);
+  const welcomeHref = window.Evo360Welcome?.href(course);
 
   page.innerHTML = `
     <a class="back-link" href="#courses">← Volver a mis cursos</a>
@@ -1480,6 +1491,7 @@ function renderCourse(id) {
 
       <aside class="module-panel glass">
         <h2>Contenido del curso</h2>
+        ${welcomeHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(welcomeHref)}"><strong>Bienvenida e introducción al proyecto →</strong><small>Qué esperamos de ti, el proceso y lo que te llevas.</small></a>` : ''}
         ${course.modules.length ? course.modules.map((module, index) => moduleMarkup(course, module, index)).join('') : `
           <div class="empty-module"><p>Este curso todavía no tiene módulos publicados.</p></div>`}
       </aside>
