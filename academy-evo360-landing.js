@@ -127,6 +127,13 @@
       // Solo activar después de aprobar y desplegar el proveedor público.
       getLive: undefined
     });
+    shell.querySelector('.evo360-hero-actions a[href="#catalog/conversar"]')?.addEventListener('click',event=>{
+      const chat=shell.querySelector('#conversar');
+      if(!chat)return;
+      event.preventDefault();
+      chat.scrollIntoView({block:'start'});
+      chat.querySelector('#evo360-sales-title')?.focus({preventScroll:true});
+    });
     form.addEventListener('change',()=>{result.hidden=true;});
     form.addEventListener('submit',event=>{
       event.preventDefault();
