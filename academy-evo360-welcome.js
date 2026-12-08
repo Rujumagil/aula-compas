@@ -66,7 +66,10 @@
     const panels = [...guide.querySelectorAll('.evo-intro-panel')];
     if (!Number.isInteger(index) || index < 0 || index >= panels.length || Number(guide.dataset.step) === index) return;
     guide.dataset.step = String(index);
-    panels.forEach((panel,i)=>{panel.hidden=i!==index;});
+    panels.forEach((panel,i)=>{
+      if (i !== index) panel.querySelector('[data-intro-video]')?.pause();
+      panel.hidden = i !== index;
+    });
     guide.querySelectorAll('[data-intro-go]').forEach((button,i)=>{
       if (i===index) button.setAttribute('aria-current','step');
       else button.removeAttribute('aria-current');
@@ -94,20 +97,42 @@
     setStep(guide,button.hasAttribute('data-intro-go') ? Number(button.dataset.introGo) : index + (button.hasAttribute('data-intro-next') ? 1 : -1));
   });
 
+  // Each slot can take its own recording. These original sample clips have no audio.
+  const demoContent = {"presentacion-ruben":[["Tu bienvenida","Rubén Martínez"],["Conecta tus herramientas","Página, procesos y agentes"],["Elige un proyecto","Trae un negocio real al taller"]],"compromiso":[["Tu parte en el taller","Avanza una lección a la vez"],["Aplica lo aprendido","Haz el ejercicio y guarda tu trabajo"],["Nuestro compromiso","Ejemplos, práctica y un entregable"]],"andy":[["Conoce a ANDY","Tu agente de acompañamiento"],["Ordena tu proyecto","Prepara el encargo del especialista"],["Tu primera especialista","LIA · Marketing"]]};
+
+  function sampleVideo(key,label) {
+    const slides = demoContent[key];
+    if (!slides) return '';
+    const asset = 'brand/evo360/bienvenida/' + key + '-muestra';
+    return `<figure class="evo-intro-media">
+      <video data-intro-video class="evo-intro-video-player" controls playsinline preload="none"
+        width="640" height="360" poster="${asset}.webp" aria-label="Video de muestra: ${esc(label)}">
+        <source src="${asset}.mp4" type="video/mp4">
+        Tu navegador no puede reproducir este video.
+      </video>
+      <figcaption><strong>Video de muestra</strong><span>10 s · Sin audio</span></figcaption>
+      <details class="evo-intro-media-transcript"><summary>Leer el texto del video</summary>
+        <ol>${slides.map(([title,text])=>`<li><strong>${esc(title)}:</strong> ${esc(text)}</li>`).join('')}</ol>
+      </details>
+    </figure>`;
+  }
+
   function welcome(course, project) {
     const steps = [
       {label:'Rubén',heading:'Bienvenida por Rubén Martínez',body:`
+        ${sampleVideo('presentacion-ruben','Presentación de Rubén Martínez')}
         <div class="evo-intro-video evo-intro-clean">
           <img src="ruben.webp" width="80" height="80" alt="">
-          <div><p>No vienes a comprar una página web ni a contratar marketing. Vienes a conectar tu página, tus procesos y tus agentes para captar, vender y organizar mejor tu negocio.</p>
-          <span class="evo-intro-tag">Video de bienvenida · Próximamente</span></div>
+          <div><p>No vienes a comprar una página web ni a contratar marketing. Vienes a conectar tu página, tus procesos y tus agentes para captar, vender y organizar mejor tu negocio.</p></div>
         </div>`},
       {label:'Compromiso',heading:'Tu parte y nuestro compromiso',body:`
+        ${sampleVideo('compromiso','Tu parte y nuestro compromiso')}
         <div class="evo-intro-split">
           <div><h3>Qué esperamos de ti</h3><p>Elige un proyecto real. Avanza una lección a la vez, aplica el ejercicio y guarda lo que construyes.</p></div>
           <div><h3>Qué puedes esperar de nosotros</h3><p>Te damos ejemplos, práctica guiada y un entregable por etapa. Al completar los ejercicios tendrás un resultado que podrás usar y evaluar. No prometemos un número de ventas.</p></div>
         </div>`},
       {label:'ANDY',heading:'Hola, soy ANDY',body:`
+        ${sampleVideo('andy','Presentación de ANDY')}
         <div class="evo-intro-agent evo-intro-clean">${avatar('ANDY')}<div><span class="evo-intro-role">Tu agente de acompañamiento</span>
         <p>Te ayudo a ordenar tu proyecto, preparar el encargo y saber qué sigue.</p>
         <p>Tu primer recorrido es <strong>${esc(project.name)}</strong>. Allí te presentaré a ${esc(project.agent)}, la especialista que te guiará en la práctica.</p></div></div>`}
