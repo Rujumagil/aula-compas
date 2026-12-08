@@ -35,7 +35,13 @@ test('etapa 2 tiene presentación de LIA, módulo real y la primera lección exi
  const html=welcome.markup(course,lessons,lessons[0],'introduccion');
  assert.match(html,/ANDY te presenta a LIA[\s\S]+Hola, soy LIA/);
  assert.match(html,/Laboratorio guiado/);
- assert.doesNotMatch(html,/data-intro-video/);
+ assert.equal((html.match(/data-intro-video/g)||[]).length,3);
+ for (const slug of ['presentacion-lia','resultado-lia','modulo-lia']) {
+  assert(fs.existsSync(require('node:path').join(__dirname,'../brand/evo360/bienvenida',slug+'-muestra.mp4')));
+  assert(html.includes(slug+'-muestra.webp'));
+  assert(html.includes(slug+'-muestra.mp4'));
+ }
+ assert.doesNotMatch(html,/autoplay|presentacion-ruben-muestra/);
  assert.match(html,/no cuenta como lección/i);
  assert.match(html,/Módulo 1 · De tu oferta a tu primera campaña/);
  assert.match(html,/4 lecciones/);
