@@ -2,7 +2,7 @@
   const VERSION = '29.0.0';
   const BRAND_NAVY = `brand/academy/icon.svg?v=${VERSION}`;
   const BRAND_ICE = `brand/academy/icon-ice.svg?v=${VERSION}`;
-  const MANIFEST = `manifest.json?v=${VERSION}`;
+  const MANIFEST = 'manifest.json?v=evo360.1';
 
   const BRAND_IMAGE = /(?:^|\/)(?:brand\/academy\/(?:logo|logo-ice|favicon|apple-touch|icon-192|icon-512)\.png|brand\/academy\/(?:icon|icon-ice)\.svg|compas-academia\.svg|logo-completo-oficial\.png|logo-texto-oficial\.png|logo\.webp|icono-oficial\.png|icon-192\.png|icon-512\.png)(?:\?.*)?$/i;
   const DARK_PLACEMENT = '.sidebar,.academy-public-footer,.public-footer,.auth-story,.course-final-cta,.academy-route-card';
@@ -10,8 +10,8 @@
   const TEXT_REPLACEMENTS = [
     [/Proyecto Compás Evolution/g, 'Compás Evolution'],
     [/Proyecto Compás/g, 'Compás Evolution'],
-    [/Academia Compás/g, 'Compás Academy'],
-    [/Aula Compás/g, 'Compás Academy']
+    [/Academia Compás/g, 'Compás EVO 360'],
+    [/Aula Compás/g, 'Compás EVO 360']
   ];
 
   function versionedLocalAsset(src = '') {
@@ -39,7 +39,7 @@
       if (src !== next) img.setAttribute('src', next);
       img.dataset.academyBrandV29 = 'official';
       img.dataset.academyOnDark = dark ? 'true' : 'false';
-      img.alt = 'Compás Academy';
+      img.alt = 'Compás EVO 360';
       return;
     }
 
@@ -75,7 +75,7 @@
       const strong = brand.querySelector('strong');
       const descriptor = brand.querySelector('small') || brand.querySelector(':scope > span > span');
       if (strong) strong.textContent = 'COMPÁS';
-      if (descriptor) descriptor.textContent = 'ACADEMY';
+      if (descriptor) descriptor.textContent = 'EVO 360';
       brand.dataset.academyWordmarkV29 = 'official';
     });
   }
@@ -102,7 +102,7 @@
     if (appleTouch) appleTouch.setAttribute('href', BRAND_NAVY);
     if (manifest) manifest.setAttribute('href', MANIFEST);
     if (ogImage) ogImage.setAttribute('content', `https://aula.proyectocompas.com/brand/academy/icon.svg?v=${VERSION}`);
-    if (ogTitle) ogTitle.setAttribute('content', normalizeText(ogTitle.getAttribute('content') || 'Compás Academy'));
+    if (ogTitle) ogTitle.setAttribute('content', normalizeText(ogTitle.getAttribute('content') || 'Compás EVO 360'));
     document.title = normalizeText(document.title);
   }
 

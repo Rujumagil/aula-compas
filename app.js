@@ -290,6 +290,7 @@ function clearUserData() {
   state.courses = [];
   state.resources = [];
   state.progressRows = [];
+  state.myEnrollments = null;
   state.profiles = [];
   state.enrollments = [];
   state.workspaces = [];
@@ -377,10 +378,11 @@ async function loadApplicationData() {
     lessons = lessonsResult.data || [];
   }
 
-  const progressResult = await db
-    .from('lesson_progress')
-    .select('*')
-    .eq('user_id', state.user.id);
+  const [progressResult, myEnrollments] = await Promise.all([
+    db.from('lesson_progress').select('*').eq('user_id', state.user.id),
+    db.from('enrollments').select('course_id,user_id,status').eq('user_id', state.user.id)
+  ]);
+  state.myEnrollments = myEnrollments.error ? null : (myEnrollments.data || []);
 
   if (progressResult.error) console.error('Progress error:', progressResult.error);
   state.progressRows = progressResult.data || [];
@@ -580,7 +582,7 @@ function renderAuth(mode = 'login') {
           <a class="auth-story-brand" href="https://www.proyectocompas.com/">
             <img src="logo-texto-oficial.png" alt="Proyecto Compás">
           </a>
-          <span class="eyebrow">Academia y biblioteca digital</span>
+          <span class="eyebrow">Compás EVO 360 · CEO Campus</span>
           <h2>Aprende, crea y convierte tu experiencia en dirección.</h2>
           <p>Cursos, libros y herramientas para construir proyectos con propósito y dejar un legado que trascienda.</p>
           <div class="auth-benefits">
@@ -598,7 +600,7 @@ function renderAuth(mode = 'login') {
         <div class="login-brand">
           <img class="official-lockup" src="logo-completo-oficial.png" alt="Proyecto Compás">
           <h1>${recover ? 'Recupera tu acceso' : signup ? 'Crea tu cuenta' : 'Bienvenido de nuevo'}</h1>
-          <p>${recover ? 'Te enviaremos un enlace seguro.' : signup ? 'Comienza tu recorrido en Aula Compás.' : 'Continúa desde donde te quedaste.'}</p>
+          <p>${recover ? 'Te enviaremos un enlace seguro.' : signup ? 'Comienza tu recorrido en Compás EVO 360.' : 'Continúa desde donde te quedaste.'}</p>
         </div>
 
         ${recover ? `
@@ -759,7 +761,7 @@ async function handleAuth(event, signup) {
     } else {
       const { error } = await db.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      showToast('Bienvenido a Aula Compás.', 'success');
+      showToast('Bienvenido a Compás EVO 360.', 'success');
     }
   } catch (error) {
     console.error(error);
@@ -990,7 +992,7 @@ function renderShell(active) {
       <aside class="sidebar">
         <a class="brand" href="#home">
           <img src="icono-oficial.png" alt="Icono Proyecto Compás">
-          <span><strong>Aula Compás</strong><span>por Proyecto Compás</span></span>
+          <span><strong>COMPÁS</strong><span>EVO 360</span></span>
         </a>
 
         <span class="sidebar-label">MI ESPACIO</span>
