@@ -6,7 +6,7 @@ const {join} = require('node:path');
 const source = fs.readFileSync(join(__dirname, '..', 'academy-evo360-home.js'), 'utf8');
 
 const appSource = fs.readFileSync(join(__dirname, '..', 'app.js'), 'utf8');
-const selectors = appSource.slice(appSource.indexOf('const EVO360_COURSE_SLUGS'), appSource.indexOf('const navItems'));
+const selectors = appSource.slice(appSource.indexOf('const EVO360_COURSE_IDS'), appSource.indexOf('const navItems'));
 
 function render(overrides = {}) {
   const page = {innerHTML:''};
@@ -68,4 +68,14 @@ test('sólo cursos publicados e inscritos y sus materiales se muestran en el cam
  ]};
  const listed = vm.runInNewContext(selectors+'JSON.stringify([campusCourses().map(x=>x.id),campusResources().map(x=>x.id)])',{state});
  assert.deepEqual(JSON.parse(listed),[['lia'],['keep']]);
+});
+
+test('los enlaces privados sin sesión sólo admiten especialidades vigentes',()=>{
+ const allowed = vm.runInNewContext(selectors + "JSON.stringify([knownCampusLink('evo360-lia-posiciona-tu-marca'), knownCampusLink('f6ea2179-09e6-4736-b6a1-0e90a5191cc4'), knownCampusLink('nivel-1-inicio-comercial-compas'), knownCampusLink('00000000-0000-0000-0000-000000000000')])", {});
+ assert.deepEqual(JSON.parse(allowed),[true,true,false,false]);
+});
+test('un curso histórico queda bloqueado incluso para personal en el aula',()=>{
+ const state = {user:{id:'me'},myEnrollments:[{course_id:'old',user_id:'me',status:'active'}]};
+ const context={state,findCourse:()=>({id:'old',slug:'nivel-1-inicio-comercial-compas',status:'published'}),canManageContent:()=>true};
+ assert.equal(vm.runInNewContext(selectors + "campusCourseForLink('old')",context),null);
 });

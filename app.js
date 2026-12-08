@@ -57,8 +57,11 @@ const state = {
 };
 
 // Product inventory is explicit. Publishing a course elsewhere does not list it here.
-const EVO360_COURSE_SLUGS = new Set(['evo360-lia-posiciona-tu-marca']);
-// Retain already supported legacy links and administrative records without listing them.
+const EVO360_COURSE_IDS = new Map([
+  ['evo360-lia-posiciona-tu-marca', 'f6ea2179-09e6-4736-b6a1-0e90a5191cc4']
+]);
+const EVO360_COURSE_SLUGS = new Set(EVO360_COURSE_IDS.keys());
+// Retain historical courses only for administration, not for direct links in the aula.
 const LEGACY_ACADEMY_SLUGS = new Set([
   'nivel-1-inicio-comercial-compas','nivel-2-captacion-y-ventas-compas',
   'nivel-3-cartera-permanencia-crecimiento-compas','nivel-4-liderazgo-supervision-comercial',
@@ -76,6 +79,19 @@ function campusCourses() {
 function campusResources() {
   const allowed = new Set(campusCourses().map(course => course.id));
   return state.resources.filter(resource => allowed.has(resource.course_id));
+}
+
+function knownCampusLink(id) {
+  const value = String(id || '').toLowerCase();
+  return EVO360_COURSE_IDS.has(value) || Array.from(EVO360_COURSE_IDS.values()).includes(value);
+}
+function campusCourseForLink(id) {
+  const course = findCourse(id);
+  return course && EVO360_COURSE_SLUGS.has(course.slug) &&
+    (canManageContent() || (course.status === 'published' && ownAcademyEnrollment(course))) ? course : null;
+}
+function replaceWithCampus() {
+  location.replace(state.session ? '#courses' : '#catalog/cursos');
 }
 
 const navItems = [
@@ -301,7 +317,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=evo360.6', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=evo360.13-enlaces', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(console.error);
   }
@@ -362,12 +378,15 @@ async function loadApplicationData() {
     state.workspaceMembers = workspaceMembersResult.data || [];
   }
 
-  const coursesResult = await db
+  let coursesQuery = db
     .from('courses')
     .select('*')
     .neq('status', 'archived')
     .order('featured', { ascending: false })
     .order('created_at', { ascending: true });
+
+  if (!canManageContent()) coursesQuery = coursesQuery.in('slug', [...EVO360_COURSE_SLUGS]);
+  const coursesResult = await coursesQuery;
 
   if (coursesResult.error) {
     console.error('Courses error:', coursesResult.error);
@@ -410,7 +429,7 @@ async function loadApplicationData() {
   state.progressRows = progressResult.data || [];
 
   state.courses = rawCourses.filter(course => {
-    if (LEGACY_ACADEMY_SLUGS.has(course.slug)) return course.status === 'published';
+    if (LEGACY_ACADEMY_SLUGS.has(course.slug)) return canManageContent() && course.status === 'published';
     return EVO360_COURSE_SLUGS.has(course.slug) &&
       (canManageContent() || (course.status === 'published' && ownAcademyEnrollment(course)));
   }).map(course => ({
@@ -423,10 +442,10 @@ async function loadApplicationData() {
       }))
   }));
 
-  const resourcesResult = await db
-    .from('resources')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const campusIds = campusCourses().map(course => course.id);
+  let resourcesQuery = db.from('resources').select('*').order('created_at', { ascending: false });
+  if (!canManageContent() && campusIds.length) resourcesQuery = resourcesQuery.in('course_id', campusIds);
+  const resourcesResult = canManageContent() || campusIds.length ? await resourcesQuery : {data: [], error: null};
 
   if (resourcesResult.error) console.error('Resources error:', resourcesResult.error);
   state.resources = resourcesResult.data || [];
@@ -970,7 +989,12 @@ function renderPublicCatalog(section = '') {
 
 async function route() {
   const hash = location.hash.replace('#','') || (state.session ? 'home' : 'catalog');
-  const [page, id, lessonId] = hash.split('/');
+  const [page, rawId, lessonId] = hash.split('/');
+  let id = rawId;
+  if (['course','lesson','certificate'].includes(page)) {
+    try { id = decodeURIComponent(rawId || ''); } catch { return replaceWithCampus(); }
+    if (state.session ? !campusCourseForLink(id) : !knownCampusLink(id)) return replaceWithCampus();
+  }
 
   if (!state.session) {
     if (page === 'catalog') {

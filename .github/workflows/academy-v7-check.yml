@@ -130,7 +130,7 @@ jobs:
           ! grep -qi "drop table\|delete from\|truncate" 34-academy-p0-rls-consolidation-v26.sql
           grep -q "academy-community-v21.js?v=21.0.0" bootstrap.js
           grep -q "academy-accessibility-v22.js?v=22.0.0" bootstrap.js
-          grep -q "academy-course-landings-v27.js?v=27.0.0" bootstrap.js
+          ! grep -q "academy-course-landings-v27.js" bootstrap.js
           grep -q "academy-brand-v29.js?v=29.2.0" bootstrap.js
           grep -q "academy-brand-hardfix-v29-2.css?v=29.2.0" bootstrap.js
           grep -q "academy-sidebar-user-v29-3.css?v=29.3.0" bootstrap.js
@@ -151,9 +151,9 @@ jobs:
           grep -q "brand/academy/icon.svg?v=29.2.0" index.html
           grep -q "primeros-pasos-compas-one" academy-course-landings-v27.js
           grep -q "Temario previsto" academy-course-landings-v27.js
-          grep -q "course-landing-app" curso.html
-          grep -q "academy-learning-v31.css?v=31.0.0" curso.html
-          grep -q "academy-learning-v31.js?v=31.0.0" curso.html
+          grep -q "noindex, follow" curso.html
+          grep -q "#catalog/cursos" curso.html
+          ! grep -q "academy-course-landings-v27.js" curso.html
           grep -q "Saltar al contenido principal" index.html
           grep -q "prefers-reduced-motion" academy-accessibility-v22.css
           grep -q "prefers-reduced-motion" academy-experience-v30.css
@@ -171,7 +171,7 @@ jobs:
           grep -q "compas-academy-v31.0.0-premium-learning" sw.js
           grep -q "academy-accessibility-v22.js?v=22.0.0" sw.js
           grep -q "academy-accessibility-v22.css?v=22.0.0" sw.js
-          grep -q "academy-course-landings-v27.js?v=27.0.0" sw.js
+          ! grep -q "academy-course-landings-v27.js" sw.js
           grep -q "academy-course-landings-v27.css?v=27.0.0" sw.js
           grep -q "academy-brand-v29.js?v=29.2.0" sw.js
           grep -q "academy-brand-v29.css?v=29.2.0" sw.js
