@@ -83,10 +83,10 @@
             <span class="evo360-label">Escuela de dirección empresarial</span>
             <h1 id="evo360-headline">Aprende con agentes.<br><em>Avanza en tu propio negocio.</em></h1>
             <p>Compás EVO 360 es una academia para quienes dirigen un negocio. ANDY te ayuda a ordenar lo que quieres lograr y cada especialidad te enseña a usar un agente en un proyecto real.</p>
-            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/conversar">Probar a ANDY y ADRE</a><a class="evo360-secondary" href="#catalog/paquetes">Ver planes y precios</a></div>
+            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/conversar" data-sales-open aria-haspopup="dialog">Hablar con ADRE</a><a class="evo360-secondary" href="#catalog/paquetes">Ver planes y precios</a></div>
             <small>Pregunta sin costo y sin crear una cuenta.</small>
           </div>
-          ${globalThis.Evo360Sales?.markup() || ''}
+          <aside class="evo360-project evo360-sales-preview"><span class="evo360-label">Orientación comercial 24/7</span><h2>Encuentra tu plan con ADRE</h2><p>Cuéntale tu objetivo. Te guía según lo que ya tienes en marcha y, si quieres, te conecta con el equipo.</p><a class="evo360-button evo360-login" data-sales-open aria-haspopup="dialog" href="#catalog/conversar">Abrir conversación</a></aside>
         </section>
         <section class="evo360-band" id="metodo"><div class="evo360-container">
           <div class="evo360-section-head"><div><span class="evo360-label">El método</span><h2>Tu negocio es el proyecto del curso.</h2></div><p>En cada especialidad pasas del ejemplo a una tarea que puedes poner en práctica. El resultado se guarda en tu portafolio.</p></div>
@@ -110,9 +110,9 @@
               <small>${payment.monthly}</small>
             </div>`:`<div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>`}
             <p>${p.outcome}</p><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
-            <a class="evo360-button evo360-login evo360-plan-cta" href="${pricing.contact(p)}" target="_blank" rel="noopener noreferrer">Me interesa <span class="evo360-sr-only">${p.name}</span></a>
+            <button type="button" class="evo360-button evo360-login evo360-plan-cta" data-sales-open="${p.id}" aria-haspopup="dialog">Hablar con ADRE <span class="evo360-sr-only">sobre ${p.name}</span></button>
           </article>`;}).join('')}</div>
-          <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma cupos y especialidades disponibles. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. Los botones abren WhatsApp: no se realiza ningún cobro.</p>
+          <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma cupos y especialidades disponibles. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. ADRE te orienta antes de pasar a WhatsApp. No hay cobros en la página.</p>
         </section>
         <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">
           <div><span class="evo360-label">Tu equipo de agentes</span><h2>ANDY coordina. Tú decides.</h2><p>Son 11 agentes en el ecosistema: ANDY y 10 especialistas. ANDY te ayuda a plantear la tarea, elegir el agente adecuado y revisar el resultado.</p><p>Practicar en el laboratorio no activa un agente en tu negocio. Tú decides qué aplicar, publicar o enviar.</p></div>
@@ -127,6 +127,7 @@
           <small>La recomendación no pide tus datos ni envía un mensaje. Si abres WhatsApp, tú decides si lo envías.</small></div></form>
         </div></section>
       </main>
+      ${globalThis.Evo360Sales?.markup() || ''}
       <footer class="evo360-container evo360-footer"><span>Compás EVO 360 · Compás Evolution</span><div><a href="#login">Ingresar</a><a href="https://proyectocompas.app/privacidad">Aviso de privacidad</a></div></footer>
     </div>`;
   }
@@ -134,17 +135,7 @@
     const shell=root.querySelector('.evo360-landing');
     const form=shell.querySelector('.evo360-discovery form');
     const result=shell.querySelector('.evo360-recommend');
-    globalThis.Evo360Sales?.mount(root,{
-      // Solo activar después de aprobar y desplegar el proveedor público.
-      getLive: undefined
-    });
-    shell.querySelector('.evo360-hero-actions a[href="#catalog/conversar"]')?.addEventListener('click',event=>{
-      const chat=shell.querySelector('#conversar');
-      if(!chat)return;
-      event.preventDefault();
-      chat.scrollIntoView({block:'start'});
-      chat.querySelector('#evo360-sales-title')?.focus({preventScroll:true});
-    });
+    const sales=globalThis.Evo360Sales?.mount(root);
     form.addEventListener('change',()=>{result.hidden=true;});
     form.addEventListener('submit',event=>{
       event.preventDefault();
@@ -156,7 +147,9 @@
       result.hidden=false;
     });
     const target=anchors[section]||section;
-    if(target && ['metodo','cursos','agentes','paquetes','discovery','conversar'].includes(target)){
+    if(target==='conversar'){
+      sales?.open(shell.querySelector('.evo360-hero-actions [data-sales-open]'));
+    }else if(target && ['metodo','cursos','agentes','paquetes','discovery'].includes(target)){
       requestAnimationFrame(()=>root.querySelector('#'+target)?.scrollIntoView({block:'start'}));
     }else window.scrollTo({top:0});
   }

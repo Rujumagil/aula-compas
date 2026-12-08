@@ -12,8 +12,9 @@ test('el precio confirmado se comparte entre tarjetas y ADRE',()=>{
  assert.equal(answer('precio').answer,summary());
  assert(html.includes('Sin renovación automática'));
 });
-test('cada plan enlaza al canal comercial con el nombre, sin carrito ni cobro',()=>{
+test('cada plan abre ADRE; WhatsApp es el canal comercial y no hay carrito ni cobro',()=>{
  for(const p of plans){
+  assert(markup().includes('data-sales-open="'+p.id+'"'));
   const url=new URL(contact(p));assert.equal(url.hostname,'wa.me');assert(url.searchParams.get('text').includes(p.name));
  }
  assert(!/stripe\.com|checkout|comprar ahora/i.test(markup()));
