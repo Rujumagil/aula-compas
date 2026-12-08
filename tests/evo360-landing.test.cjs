@@ -21,3 +21,16 @@ test('Discovery solo usa las tres opciones permitidas y enlaza al contacto ofici
  }
  assert.equal(resolveGoal('https://untrusted.example'),null);
 });
+
+test('quita los seis rótulos de sección sin quitar navegación, títulos ni estados',()=>{
+ const html=markup();
+ for(const label of ['Escuela de dirección empresarial','El método','Primeras especialidades','Precios de lanzamiento','Tu equipo de agentes','Discovery · primer paso gratuito']){
+  assert(!html.includes('class="evo360-label">'+label+'</span>'),label);
+ }
+ for(const title of ['Tu negocio es el proyecto del curso.','Tres cursos, tres resultados.','Planes y precios','ANDY coordina. Tú decides.','¿Qué quieres mejorar primero?']){
+  assert(html.includes('<h2>'+title+'</h2>'),title);
+ }
+ assert(html.includes('href="#catalog/metodo">El método</a>'));
+ assert(html.includes('Plan recomendado'));
+ assert(html.includes('Curso piloto'));
+});
