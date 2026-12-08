@@ -184,4 +184,4 @@ jobs:
           grep -q "bootstrap.js?v=31.0.0" sw.js
           grep -q "./curso.html" sw.js
           grep -q "upgrade-insecure-requests" index.html
-          grep -q "aula.proyectocompas.com" CNAME
+          grep -Fxq "aula.proyectocompas.app" CNAME
