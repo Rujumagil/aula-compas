@@ -1,0 +1,31 @@
+.evo-project-welcome{max-width:1000px;margin:0 auto 1.5rem;color:#173756}
+.evo-welcome-head{background:linear-gradient(130deg,#101e37,#1c4a78);color:#fff;border-radius:22px;padding:clamp(1rem,4vw,2.4rem);border:1px solid #234873}
+.evo-welcome-head>span{display:block;color:#bcd6f2;font-size:.83rem;font-weight:750;letter-spacing:.035em}
+.evo-project-welcome .evo-welcome-head h1{margin:.4rem 0 .72rem;color:#fff!important;font-size:clamp(1.85rem,5vw,3.25rem)!important;line-height:1.08;letter-spacing:-.04em}
+.evo-welcome-head p{margin:.47rem 0 0;max-width:72ch;color:#edf5ff!important;line-height:1.56}
+.evo-welcome-head small{display:inline-block;margin-top:.85rem;padding:.26rem .54rem;border:1px solid #7198bd;border-radius:8px;color:#e8f3ff;font-size:.74rem}
+.evo-welcome-sections{display:grid;gap:.78rem;margin-top:.8rem}
+.evo-welcome-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:.69rem;padding:clamp(.82rem,3vw,1.35rem);background:#fff;border:1px solid #d6e3f1;border-radius:16px}
+.evo-welcome-card>span{display:grid;place-items:center;height:34px;border-radius:9px;background:#e9f2fc;color:#184470;font-weight:800;font-size:.8rem}
+.evo-welcome-card h2{margin:0 0 .35rem;color:#122b46;font-size:clamp(1.12rem,3vw,1.45rem);line-height:1.22}
+.evo-welcome-card h3{margin:.62rem 0 .27rem;color:#1b426a;font-size:1rem}
+.evo-welcome-card p,.evo-welcome-card li{margin:0;color:#354f6a;line-height:1.48}
+.evo-welcome-card ul{padding:0 0 0 1.1rem;margin:.38rem 0 0}
+.evo-welcome-card ul li+li{margin-top:.29rem}
+.evo-welcome-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;list-style:none;margin:.5rem 0 0;padding:0}
+.evo-welcome-steps li{display:grid;gap:.16rem;border-radius:10px;background:#f0f5fc;padding:.54rem .65rem}
+.evo-welcome-steps strong{color:#1a426d}
+.evo-welcome-footer{display:flex;align-items:center;justify-content:space-between;gap:.58rem;margin-top:.8rem;padding:.78rem 1rem;background:#ebf3fc;border:1px solid #d3e4f4;border-radius:14px}
+.evo-welcome-footer p{margin:0;color:#254968;font-size:.87rem;font-weight:650}
+.evo-welcome-footer .btn{min-height:44px}
+.evo-welcome-course-link{display:grid;gap:.18rem;padding:.66rem .75rem;margin:0 0 .75rem;border:1px solid #cbdff4;border-radius:10px;background:#eef5fd;color:#1b466f;text-decoration:none}
+.evo-welcome-course-link:hover{text-decoration:underline;background:#e3effc}
+.evo-welcome-course-link small{color:#3c5d7d}
+@media(max-width:600px){
+ .evo-welcome-head{border-radius:15px}
+ .evo-welcome-card{grid-template-columns:26px minmax(0,1fr);gap:.5rem}
+ .evo-welcome-card>span{height:26px;border-radius:7px}
+ .evo-welcome-steps{grid-template-columns:1fr}
+ .evo-welcome-footer{align-items:stretch;flex-direction:column}
+ .evo-welcome-footer .btn{justify-content:center;text-align:center}
+}
