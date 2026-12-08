@@ -1,5 +1,43 @@
 (() => {
   'use strict';
+  const phrases = [
+    'Lo que aprendes vale más cuando lo aplicas.',
+    'Antes de automatizar, entiende qué quieres mejorar.',
+    'Un buen sistema empieza con una pregunta clara.',
+    'Cuando todos saben qué sigue, el trabajo avanza.',
+    'Una prueba pequeña puede aclarar una decisión grande.',
+    'Mide lo que te ayuda a decidir, no todo lo que puedes contar.',
+    'Antes de buscar más clientes, revisa qué haces con los que ya llegan.',
+    'Dale contexto a la IA. El criterio lo pones tú.',
+    'Una idea se vuelve útil cuando alguien puede ponerla a prueba.',
+    'Una oferta clara le ahorra dudas a tu cliente.',
+    'Cuida tanto el seguimiento como la primera conversación.',
+    'Define el resultado antes de elegir la herramienta.',
+    'Cambia una cosa a la vez para saber qué funcionó.',
+    'Un dato sirve si te ayuda a decidir el siguiente paso.',
+    'Antes de delegar, explica cómo se ve un buen resultado.',
+    'Si no puedes explicar tu proceso, todavía no es momento de automatizarlo.',
+    'La IA puede darte opciones. Tú decides cuál merece una prueba.',
+    'Revisa tus resultados antes de repetir tu estrategia.',
+    'Un buen mensaje parte de lo que el cliente necesita saber.',
+    'Lo que tu equipo documenta hoy le ahorra tiempo mañana.',
+    'Aclara las prioridades antes de llenar el calendario.',
+    'Una tarea tiene más posibilidades de avanzar si tiene un responsable.',
+    'Tres buenas preguntas valen más que veinte respuestas genéricas.',
+    'Tu primer borrador no tiene que estar listo para publicarse.',
+    'La siguiente lección vale por lo que cambias después de verla.',
+    'Primero entiende el problema. Luego diseña el flujo.',
+    'Lo que mejora tu negocio no siempre es lo que ocupa más tiempo.',
+    'Las decisiones claras dejan menos trabajo que corregir.'
+  ];
+  const mexicoDay = new Intl.DateTimeFormat('es-MX', {
+    timeZone:'America/Mexico_City', year:'numeric', month:'numeric', day:'numeric'
+  });
+  function phraseOfDay(now = new Date()) {
+    const parts = Object.fromEntries(mexicoDay.formatToParts(now).map(part => [part.type, part.value]));
+    const offset = Math.round((Date.UTC(+parts.year,+parts.month-1,+parts.day) - Date.UTC(2026,11,8))/86400000);
+    return phrases[((offset % phrases.length)+phrases.length)%phrases.length];
+  }
   const esc = value => escapeHtml(String(value ?? ''));
   const courseHref = course => '#course/' + encodeURIComponent(course.id);
 
@@ -154,11 +192,13 @@
   function evoHome() {
     const page = document.querySelector('#page');
     if (!page) return;
-    const first = String(displayName() || 'Alumno').trim().split(/\s+/)[0] || 'Alumno';
     const verified = Array.isArray(state.myEnrollments);
     const enrolled = verified ? campusCourses() : [];
     page.innerHTML = `<section class="evo-home evo-next-home">
-      <header class="evo-welcome"><div><span class="evo-label">COMPÁS EVO 360</span><h1>Bienvenido, ${esc(first)}</h1></div></header>
+      <header class="evo-daily-banner">
+        <img src="brand/evo360/editorial/ia-frase-diaria.webp" alt="" width="1500" height="500" decoding="async" fetchpriority="high">
+        <h1>${esc(phraseOfDay())}</h1>
+      </header>
       ${!verified ? failedCheck() : enrolled.length ? nextContent(enrolled) : firstStep()}
       ${developments()}
     </section>`;

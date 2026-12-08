@@ -137,3 +137,17 @@ body.premium-ui-v8 .evo-menu-shell .sidebar .admin-nav-link{margin:0!important}
 .evo-network-options a{display:flex;align-items:center;min-height:44px;padding:.4rem .62rem;background:white;border:1px solid #d3e2f4;border-radius:.55rem}
 @media(max-width:1020px){.evo-development-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.evo-development-grid{grid-template-columns:minmax(0,1fr);gap:.85rem}.evo-editorial-cover{aspect-ratio:3/1}}
+
+
+/* Daily editorial banner; text stays separate and readable over the image. */
+.evo-daily-banner{isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;min-height:clamp(118px,14vw,160px);padding:clamp(1rem,3vw,2.2rem);border-radius:16px;background:#0a1c33}
+.evo-daily-banner img,.evo-daily-banner::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.evo-daily-banner img{object-fit:cover;object-position:right 39%}
+.evo-daily-banner::after{content:"";background:linear-gradient(90deg,#0b1d35 0%,#0b1d35b8 42%,#0b1d3536 66%,transparent 100%)}
+.evo-next-home .evo-daily-banner h1{color:#fff!important;max-width:min(64%,32ch);margin:0;font-size:clamp(1.27rem,2.75vw,2.35rem);line-height:1.16;letter-spacing:-.022em;text-wrap:balance}
+@media(max-width:560px){
+ .evo-daily-banner{min-height:125px;padding:.9rem .95rem}
+ .evo-daily-banner img{object-position:right 47%}
+ .evo-daily-banner::after{background:linear-gradient(90deg,#07192dfc 0%,#0b1d35df 42%,#0b1d357a 68%,transparent 100%)}
+ .evo-next-home .evo-daily-banner h1{max-width:72%;font-size:clamp(1.12rem,5.2vw,1.42rem)}
+}
