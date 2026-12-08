@@ -54,6 +54,17 @@
   ];
 
   const allowedSlugs = new Set(FREELANCE_PROGRAMS.map(course => course.slug));
+  // No se elimina la lista anterior: el backend es compartido con otros productos.
+  const evo360PilotSlugs = new Set(['evo360-lia-posiciona-tu-marca']);
+  function visibleInAcademy(course) {
+    const slug = String(course?.slug || '');
+    if (allowedSlugs.has(slug)) return course?.status === 'published';
+    if (!evo360PilotSlugs.has(slug)) return false;
+    if (typeof canManageContent === 'function' && canManageContent()) return true;
+    return course?.status === 'published' && Array.isArray(state.myEnrollments) &&
+      state.myEnrollments.some(row => row.user_id === state.user?.id &&
+        row.course_id === course.id && ['active','completed'].includes(row.status));
+  }
   const safe = value => typeof escapeHtml === 'function'
     ? escapeHtml(String(value ?? ''))
     : String(value ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' })[ch]);
@@ -61,7 +72,7 @@
   function normalizeFreelanceCourses() {
     if (typeof state === 'undefined' || !Array.isArray(state.courses)) return [];
     state.courses = state.courses
-      .filter(course => allowedSlugs.has(String(course?.slug || '')) && course?.status === 'published')
+      .filter(visibleInAcademy)
       .map(course => ({
         ...course,
         modules: Array.isArray(course?.modules)
@@ -103,7 +114,7 @@
                 <img src="brand/academy/logo.png?v=34.0.0" alt="${safe(course.title)}">
               </a>
               <div class="learning-course-body">
-                <div class="learning-course-topline"><span class="course-status course-status-new"><i></i>Disponible</span><span class="learning-course-category">Freelance Comercial</span></div>
+                <div class="learning-course-topline"><span class="course-status course-status-new"><i></i>Disponible</span><span class="learning-course-category">${safe(course.category || 'Curso')}</span></div>
                 <div><h3><a href="#course/${safe(course.id)}">${safe(course.title)}</a></h3><p>${safe(course.subtitle || course.description || '')}</p></div>
                 <div class="learning-course-details"><span><small>Contenido</small><strong>${lessons.length} lecciones</strong></span><span><small>Módulos</small><strong>${(course.modules || []).length}</strong></span></div>
                 <div class="learning-course-actions"><a class="btn btn-primary learning-primary-action" href="#course/${safe(course.id)}">Abrir curso</a></div>

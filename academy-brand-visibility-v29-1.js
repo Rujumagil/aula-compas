@@ -14,14 +14,14 @@
 
       if (image) {
         if (image.getAttribute('src') !== SIDEBAR_LOGO) image.setAttribute('src', SIDEBAR_LOGO);
-        image.setAttribute('alt', 'Compás Academy');
+        image.setAttribute('alt', 'Compás EVO 360');
         image.dataset.academyBrandV29 = 'official';
         image.dataset.academyOnDark = 'true';
         image.dataset.academyVisibilityFix = VERSION;
       }
 
       if (strong) strong.textContent = 'COMPÁS';
-      if (descriptor) descriptor.textContent = 'ACADEMY';
+      if (descriptor) descriptor.textContent = 'EVO 360';
       brand.dataset.academyVisibilityFix = VERSION;
     });
   }

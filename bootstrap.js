@@ -8,6 +8,7 @@
   const COURSE_MEDIA_HREF = 'academy-course-media-v37.css?v=37.0.0';
   const JOURNEY_HREF = 'academy-premium-journey-v32.css?v=32.0.0';
   const COMMUNITY_HREF = 'academy-premium-community-v33.css?v=33.0.0';
+  const EVO_HOME_HREF = 'academy-evo360-home.css?v=1.0.0';
   const PUSH_HREF = 'academy-push-v34.css?v=34.0.0';
 
   function preservePasswordRecoveryIntent() {
@@ -42,6 +43,7 @@
     ensureStylesheet('academy-course-media-v37', COURSE_MEDIA_HREF);
     ensureStylesheet('academy-premium-journey-v32', JOURNEY_HREF);
     ensureStylesheet('academy-premium-community-v33', COMMUNITY_HREF);
+    ensureStylesheet('academy-evo360-home', EVO_HOME_HREF);
     const push = ensureStylesheet('academy-push-v34', PUSH_HREF);
     if (push !== document.head.lastElementChild) document.head.appendChild(push);
   }
@@ -50,7 +52,7 @@
     app.innerHTML = `
       <main class="login-screen">
         <section class="login-card glass loading-card">
-          <img class="official-lockup" src="brand/academy/icon.svg?v=29.2.0" alt="Compás Academy">
+          <img class="official-lockup" src="brand/academy/icon.svg?v=29.2.0" alt="Compás EVO 360">
           <h1>${title}</h1>
           <p>${message}</p>
           ${showActions ? `
@@ -108,7 +110,7 @@
   async function start() {
     preservePasswordRecoveryIntent();
     ensureVisualLayers();
-    renderStatus('Compás Academy', 'Preparando tu acceso…');
+    renderStatus('Compás EVO 360', 'Preparando tu acceso…');
     try {
       if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
         throw new Error('Falta la configuración pública de Supabase.');
@@ -116,11 +118,11 @@
       await loadSupabaseLibrary();
       await loadScript('supabase-compat-v1.js?v=1.1.0');
 
-      await loadScript('academy-brand-v29.js?v=29.2.0');
-      await loadScript('app.js?v=6.0.15');
+      await loadScript('academy-brand-v29.js?v=29.2.0-evo360.1');
+      await loadScript('app.js?v=evo360.1');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
-      await loadScript('academy-freelance-v36.js?v=36.1.0');
+      await loadScript('academy-freelance-v36.js?v=36.1.0-evo360.2');
       await loadScript('academy-dashboard-v9.js?v=9.2.0');
       await loadScript('academy-ai-v10.js?v=10.0.0');
       await loadScript('academy-assessments-v14.js?v=14.0.0');
@@ -141,6 +143,7 @@
       await loadScript('academy-premium-journey-v32.js?v=32.0.0');
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
+      await loadScript('academy-evo360-home.js?v=1.0.0');
 
       ensureVisualLayers();
 
@@ -152,12 +155,12 @@
 
       setTimeout(() => {
         if (document.querySelector('.loading-card')) {
-          renderStatus('No pudimos iniciar Compás Academy', 'La aplicación tardó más de lo esperado. Abre el diagnóstico para identificar el punto exacto.', true);
+          renderStatus('No pudimos iniciar Compás EVO 360', 'La aplicación tardó más de lo esperado. Abre el diagnóstico para identificar el punto exacto.', true);
         }
       }, 15000);
     } catch (error) {
       console.error('Error de inicio:', error);
-      renderStatus('No pudimos cargar Compás Academy', 'La conexión o la versión guardada en el navegador impidió iniciar la página.', true);
+      renderStatus('No pudimos cargar Compás EVO 360', 'La conexión o la versión guardada en el navegador impidió iniciar la página.', true);
     }
   }
 
