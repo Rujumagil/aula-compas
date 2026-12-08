@@ -5,9 +5,12 @@ const test = require('node:test');
 const {join} = require('node:path');
 const source = fs.readFileSync(join(__dirname, '..', 'academy-evo360-home.js'), 'utf8');
 
+const appSource = fs.readFileSync(join(__dirname, '..', 'app.js'), 'utf8');
+const selectors = appSource.slice(appSource.indexOf('const EVO360_COURSE_SLUGS'), appSource.indexOf('const navItems'));
+
 function render(overrides = {}) {
   const page = {innerHTML:''};
-  const a = {id:'lia', title:'Posiciona tu marca', lessons:[{id:'one', title:'Primera'},{id:'two', title:'Siguiente'}]};
+  const a = {id:'lia', slug:'evo360-lia-posiciona-tu-marca', status:'published', title:'Posiciona tu marca', lessons:[{id:'one', title:'Primera'},{id:'two', title:'Siguiente'}]};
   const b = {id:'previous', title:'Curso de acceso anterior', lessons:[{id:'old',title:'Clase'}]};
   const context = {
     renderHome(){page.innerHTML = 'panel anterior';},
@@ -17,12 +20,12 @@ function render(overrides = {}) {
     isLessonCompleted: id => id === 'one',
     canManageContent: () => false,
     displayName: () => 'Ana Prueba',
-    state: {session:true,user:{id:'me'},courses:[a,b],myEnrollments:[{course_id:'lia',user_id:'me',status:'active'},{course_id:'previous',user_id:'not-me',status:'active'}]},
+    state: {session:true,user:{id:'me'},courses:[a,b],myEnrollments:[{course_id:'lia',user_id:'me',status:'active'},{course_id:'previous',user_id:'me',status:'active'}]},
     location: {hash:'#home'},
     document: {querySelector: () => page},
     ...overrides
   };
-  vm.runInNewContext(source,context,{timeout:1000});
+  vm.runInNewContext(selectors + source,context,{timeout:1000});
   return page.innerHTML;
 }
 test('bienvenida, avance y reanudación del curso del alumno',()=>{
@@ -32,23 +35,37 @@ test('bienvenida, avance y reanudación del curso del alumno',()=>{
   assert.match(html,/Siguiente lección: Siguiente/);
   assert.match(html,/#lesson\/lia\/two/);
   assert.match(html,/value="50"/);
-  const [enrolled, other] = html.split('Otros cursos con acceso');
-  assert.doesNotMatch(enrolled,/Curso de acceso anterior/);
-  assert.match(other,/Curso de acceso anterior/);
-  assert.match(html,/Sin ofertas activas/);
+  assert.doesNotMatch(html,/Curso de acceso anterior|Otros cursos con acceso/);
 });
-test('consulta de inscripciones no disponible: preserva acceso anterior',()=>{
-  const course = {id:'prior',title:'Acceso conservado',lessons:[]};
+test('sin consulta de inscripciones no muestra cursos ajenos ni da acceso aparente',()=>{
+  const course = {id:'prior',slug:'evo360-lia-posiciona-tu-marca',status:'published',title:'Acceso sin confirmar',lessons:[]};
   const html = render({state:{session:true,user:{id:'me'},courses:[course],myEnrollments:null}});
   assert.match(html,/No pudimos confirmar/);
-  assert.match(html,/Acceso conservado/);
+  assert.doesNotMatch(html,/Acceso sin confirmar|#lesson\//);
 });
 test('alumno sin cursos no recibe contenidos o progreso ficticios',()=>{
   const html = render({state:{session:true,user:{id:'me'},courses:[],myEnrollments:[]}});
   assert.match(html,/Tus cursos aparecerán aquí/);
   assert.doesNotMatch(html,/#lesson\//);
 });
-test('admin conserva su tablero anterior y se escapa el nombre del alumno',()=>{
-  assert.equal(render({canManageContent:()=>true}),'panel anterior');
+test('el inicio de administradores también es EVO 360 y se escapa el nombre',()=>{
+  assert.doesNotMatch(render({canManageContent:()=>true}),/panel anterior|Curso de acceso anterior/);
   assert.match(render({displayName:()=>'<Prueba>'}),/&lt;Prueba&gt;/);
+});
+
+test('sólo cursos publicados e inscritos y sus materiales se muestran en el campus',()=>{
+ const state={user:{id:'me'},courses:[
+  {id:'lia',slug:'evo360-lia-posiciona-tu-marca',status:'published'},
+  {id:'lia-without-enrollment',slug:'evo360-lia-posiciona-tu-marca',status:'published'},
+  {id:'legacy',slug:'nivel-1-inicio-comercial-compas',status:'published'}
+ ],myEnrollments:[
+  {course_id:'lia',user_id:'me',status:'active'},
+  {course_id:'lia-without-enrollment',user_id:'other',status:'active'},
+  {course_id:'legacy',user_id:'me',status:'active'}
+ ],resources:[
+  {id:'keep',course_id:'lia'}, {id:'other',course_id:'lia-without-enrollment'},
+  {id:'old',course_id:'legacy'}, {id:'unassigned',course_id:null}
+ ]};
+ const listed = vm.runInNewContext(selectors+'JSON.stringify([campusCourses().map(x=>x.id),campusResources().map(x=>x.id)])',{state});
+ assert.deepEqual(JSON.parse(listed),[['lia'],['keep']]);
 });

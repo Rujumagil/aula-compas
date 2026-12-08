@@ -189,5 +189,5 @@
       requestAnimationFrame(()=>root.querySelector('#'+target)?.scrollIntoView({block:'start'}));
     }else window.scrollTo({top:0});
   }
-  return {markup,resolveGoal,bind};
+  return {markup,resolveGoal,bind,specialtyCards:cards};
 });

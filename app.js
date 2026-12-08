@@ -56,18 +56,40 @@ const state = {
   loading: true
 };
 
+// Product inventory is explicit. Publishing a course elsewhere does not list it here.
+const EVO360_COURSE_SLUGS = new Set(['evo360-lia-posiciona-tu-marca']);
+// Retain already supported legacy links and administrative records without listing them.
+const LEGACY_ACADEMY_SLUGS = new Set([
+  'nivel-1-inicio-comercial-compas','nivel-2-captacion-y-ventas-compas',
+  'nivel-3-cartera-permanencia-crecimiento-compas','nivel-4-liderazgo-supervision-comercial',
+  'nivel-5-direccion-comercial-avanzada-compas'
+]);
+function ownAcademyEnrollment(course) {
+  return Array.isArray(state.myEnrollments) && state.myEnrollments.some(row =>
+    row.user_id === state.user?.id && row.course_id === course.id &&
+    ['active','completed'].includes(row.status));
+}
+function campusCourses() {
+  return state.courses.filter(course => EVO360_COURSE_SLUGS.has(course.slug) &&
+    course.status === 'published' && ownAcademyEnrollment(course));
+}
+function campusResources() {
+  const allowed = new Set(campusCourses().map(course => course.id));
+  return state.resources.filter(resource => allowed.has(resource.course_id));
+}
+
 const navItems = [
   ['home', '⌂', 'Inicio'],
   ['courses', '▤', 'Mis cursos'],
   ['resources', '▧', 'Mi biblioteca'],
-  ['agenda', '◷', 'Calendario'],
+  ['progress', '◷', 'Mi progreso'],
   ['certificates', '◇', 'Certificados'],
   ['help', '?', 'Ayuda'],
   ['profile', '♡', 'Mi perfil']
 ];
 
 const mobileNavItems = navItems.filter(([id]) =>
-  ['home', 'courses', 'resources', 'agenda', 'certificates', 'profile'].includes(id)
+  ['home', 'courses', 'resources', 'progress', 'profile'].includes(id)
 );
 
 const PUBLIC_PROGRAMS = [
@@ -134,7 +156,7 @@ const HELP_TOPICS = [
   ['¿Dónde encuentro mi libro digital?', 'Abre “Mi biblioteca” y selecciona el libro. El sistema genera un acceso privado temporal para proteger tu compra.'],
   ['¿Cómo recupero mi contraseña?', 'Cierra tu sesión, selecciona “Olvidé mi contraseña” y revisa el enlace enviado a tu correo.'],
   ['Mi pago todavía no aparece', 'Escríbenos por WhatsApp con tu comprobante, nombre y correo de registro para que revisemos tu acceso.'],
-  ['¿Puedo usar el aula desde mi celular?', 'Sí. Aula Compás es adaptable y también puedes instalarla desde el botón disponible en tu perfil.'],
+  ['¿Puedo usar el aula desde mi celular?', 'Sí. Compás EVO 360 es adaptable y también puedes instalarla desde el botón disponible en tu perfil.'],
   ['¿Cómo obtengo mi certificado?', 'Completa todas las lecciones del curso. Después podrás abrir e imprimir tu certificado desde la sección de certificados.']
 ];
 
@@ -387,7 +409,11 @@ async function loadApplicationData() {
   if (progressResult.error) console.error('Progress error:', progressResult.error);
   state.progressRows = progressResult.data || [];
 
-  state.courses = rawCourses.map(course => ({
+  state.courses = rawCourses.filter(course => {
+    if (LEGACY_ACADEMY_SLUGS.has(course.slug)) return course.status === 'published';
+    return EVO360_COURSE_SLUGS.has(course.slug) &&
+      (canManageContent() || (course.status === 'published' && ownAcademyEnrollment(course)));
+  }).map(course => ({
     ...course,
     modules: modules
       .filter(module => module.course_id === course.id)
@@ -959,10 +985,10 @@ async function route() {
   renderShell(page);
 
   if (page === 'home') renderHome();
-  else if (page === 'catalog') renderPublicCatalog(id);
+  else if (page === 'catalog') renderCampusCatalog();
   else if (page === 'courses') renderCourses();  
   else if (page === 'resources') renderResources();
-  else if (page === 'agenda') renderAgenda();
+  else if (page === 'agenda') renderHelp();
   else if (page === 'progress') renderProgress();
   else if (page === 'help') renderHelp();
   else if (page === 'notifications') renderNotifications();
@@ -1010,7 +1036,7 @@ function renderShell(active) {
 
           <a class="nav-link nav-link-secondary ${activeNav === 'catalog' ? 'active' : ''}" href="#catalog">
             <span class="nav-icon">＋</span>
-            Explorar cursos
+            Especialidades EVO 360
           </a>
 
           ${canManageContent() ? `
@@ -1031,7 +1057,7 @@ function renderShell(active) {
       <section class="main-area">
         <header class="topbar">
           <div class="topbar-heading">
-            <small>AULA COMPÁS</small>
+            <small>COMPÁS EVO 360</small>
             <strong>${escapeHtml(navItems.find(([id]) => id === activeNav)?.[2] || (activeNav === 'admin' ? 'Administración' : 'Mi espacio'))}</strong>
           </div>
           <div class="search-box"><input id="global-search" aria-label="Buscar en el aula" placeholder="Buscar cursos, lecciones, libros o ayuda"></div>
@@ -1244,22 +1270,33 @@ function professionalCourseCard(course) {
     </article>`;
 }
 
+function renderCampusCatalog() {
+  const page = document.querySelector('#page');
+  page.innerHTML = `<section class="evo360-landing evo-private-catalog">
+    <header class="courses-page-heading"><div><h1 class="page-title">Especialidades EVO 360</h1>
+    <p class="page-subtitle">Consulta las especialidades de la academia. Si ya tienes una inscripción, la encontrarás en Mis cursos.</p></div>
+    <a class="btn btn-secondary" href="#courses">Mis cursos</a></header>
+    <div class="evo360-grid">${window.Evo360PublicLanding?.specialtyCards() || ''}</div>
+  </section>`;
+}
+
 function renderCourses() {
   const page = document.querySelector('#page');
+  const courses = campusCourses();
 
-  if (!state.courses.length) {
-    page.innerHTML = emptyCoursesMessage();
+  if (!courses.length) {
+    page.innerHTML = '<section class="empty-state glass"><h1>Mis cursos</h1><p>' + (state.myEnrollments === null ? 'No pudimos confirmar tus inscripciones. Actualiza la página o consulta con soporte.' : 'Todavía no tienes una especialidad de Compás EVO 360 inscrita.') + '</p><a class="btn btn-secondary" href="#catalog">Ver especialidades</a></section>';
     return;
   }
 
-  const categories = [...new Set(state.courses.map(course => course.category).filter(Boolean))];
-  const activeCourse = state.courses
+  const categories = [...new Set(courses.map(course => course.category).filter(Boolean))];
+  const activeCourse = courses
     .filter(course => courseProgress(course) < 100)
-    .sort((a, b) => courseProgress(b) - courseProgress(a))[0] || state.courses[0];
+    .sort((a, b) => courseProgress(b) - courseProgress(a))[0] || courses[0];
   const activeProgress = courseProgress(activeCourse);
   const activeNextLesson = firstIncompleteLesson(activeCourse);
-  const completedCourses = state.courses.filter(course => courseProgress(course) === 100).length;
-  const inProgressCourses = state.courses.filter(course => {
+  const completedCourses = courses.filter(course => courseProgress(course) === 100).length;
+  const inProgressCourses = courses.filter(course => {
     const value = courseProgress(course);
     return value > 0 && value < 100;
   }).length;
@@ -1275,7 +1312,7 @@ function renderCourses() {
     </section>
 
     <section class="courses-overview">
-      <article><span>▤</span><div><strong>${state.courses.length}</strong><small>Cursos disponibles</small></div></article>
+      <article><span>▤</span><div><strong>${courses.length}</strong><small>Cursos disponibles</small></div></article>
       <article><span>◔</span><div><strong>${inProgressCourses}</strong><small>En progreso</small></div></article>
       <article><span>✓</span><div><strong>${completedCourses}</strong><small>Finalizados</small></div></article>
     </section>
@@ -1301,7 +1338,7 @@ function renderCourses() {
 
     <section class="courses-list-heading">
       <div><span class="eyebrow">Biblioteca de aprendizaje</span><h2>Todos mis cursos</h2></div>
-      <span id="course-result-count">${state.courses.length} ${state.courses.length === 1 ? 'curso' : 'cursos'}</span>
+      <span id="course-result-count">${courses.length} ${courses.length === 1 ? 'curso' : 'cursos'}</span>
     </section>
 
     <div class="filters courses-filters">
@@ -1312,7 +1349,7 @@ function renderCourses() {
       ${categories.map(category => `<button class="filter-button" data-filter="category:${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}
     </div>
 
-    <section class="learning-course-list" id="course-grid">${state.courses.map(professionalCourseCard).join('')}</section>`;
+    <section class="learning-course-list" id="course-grid">${courses.map(professionalCourseCard).join('')}</section>`;
 
   document.querySelectorAll('[data-filter]').forEach(button => {
     button.addEventListener('click', () => {
@@ -1320,7 +1357,7 @@ function renderCourses() {
       button.classList.add('active');
 
       const filter = button.dataset.filter;
-      let list = state.courses;
+      let list = courses;
 
       if (filter === 'progress') list = list.filter(course => {
         const progress = courseProgress(course);
@@ -1563,9 +1600,10 @@ async function saveNote(lessonId, note) {
 
 function renderProgress() {
   const page = document.querySelector('#page');
-  const totalLessons = state.courses.reduce((sum, course) => sum + allLessons(course).length, 0);
-  const completedLessons = state.progressRows.filter(row => row.completed).length;
-  const completedCourses = state.courses.filter(course => courseProgress(course) === 100).length;
+  const courses = campusCourses();
+  const totalLessons = courses.reduce((sum, course) => sum + allLessons(course).length, 0);
+  const completedLessons = courses.flatMap(allLessons).filter(lesson => isLessonCompleted(lesson.id)).length;
+  const completedCourses = courses.filter(course => courseProgress(course) === 100).length;
 
   page.innerHTML = `
     <span class="eyebrow">Tu recorrido</span>
@@ -1574,14 +1612,14 @@ function renderProgress() {
 
     <section class="stats-grid">
       <article class="stat-card glass"><div class="stat-icon">◷</div><strong>${completedLessons * 15} min</strong><span>Tiempo estimado</span></article>
-      <article class="stat-card glass"><div class="stat-icon">▤</div><strong>${state.courses.length}</strong><span>Cursos activos</span></article>
+      <article class="stat-card glass"><div class="stat-icon">▤</div><strong>${courses.length}</strong><span>Cursos activos</span></article>
       <article class="stat-card glass"><div class="stat-icon">✓</div><strong>${completedLessons}/${totalLessons}</strong><span>Lecciones completadas</span></article>
       <article class="stat-card glass"><div class="stat-icon">★</div><strong>${completedCourses}</strong><span>Cursos terminados</span></article>
     </section>
 
     <section class="list-panel glass">
       <div class="section-heading"><h2>Avance por curso</h2></div>
-      ${state.courses.length ? state.courses.map(course => {
+      ${courses.length ? courses.map(course => {
         const progress = courseProgress(course);
         return `
           <div class="list-course">
@@ -1661,8 +1699,9 @@ function bindResourceButtons() {
 
 function renderResources() {
   const page = document.querySelector('#page');
-  const books = state.resources.filter(resource => resource.resource_type === 'book');
-  const materials = state.resources.filter(resource => resource.resource_type !== 'book');
+  const resources = campusResources();
+  const books = resources.filter(resource => resource.resource_type === 'book');
+  const materials = resources.filter(resource => resource.resource_type !== 'book');
   const featuredBook = books[0] || null;
 
   page.innerHTML = `
@@ -1730,7 +1769,7 @@ function renderResources() {
           </div>
         </div>` : ''}
 
-      ${state.resources.length ? '' : `
+      ${resources.length ? '' : `
         <section class="library-empty-state glass">
           <div class="library-empty-icon">▧</div>
           <span class="eyebrow">Tu colección está lista para crecer</span>
@@ -1774,7 +1813,7 @@ function renderResources() {
       section.classList.toggle('hide', !visibleInSection);
     });
 
-    document.querySelector('#library-no-results')?.classList.toggle('hide', visibleCards > 0 || state.resources.length === 0);
+    document.querySelector('#library-no-results')?.classList.toggle('hide', visibleCards > 0 || resources.length === 0);
   };
 
   filterButtons.forEach(button => {
@@ -2061,7 +2100,7 @@ function renderHelp() {
         <span class="eyebrow">Atención personal</span>
         <h2>¿Necesitas que revisemos tu cuenta?</h2>
         <p>Escríbenos incluyendo tu nombre, correo de registro y una descripción del problema.</p>
-        <a class="btn btn-primary" href="${whatsappUrl('Hola, necesito ayuda con Aula Compás. Mi nombre es: ___ y mi correo de registro es: ___.') }" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="btn btn-primary" href="${whatsappUrl('Hola, necesito ayuda con Compás EVO 360. Mi nombre es: ___ y mi correo de registro es: ___.') }" target="_blank" rel="noopener">Escribir por WhatsApp</a>
         <div><strong>WhatsApp Business</strong><small>Proyecto Compás · +52 33 3664 6803</small></div>
         <div><strong>Horario de atención</strong><small>Lunes a viernes · 9:00 a. m. a 6:00 p. m.</small></div>
       </aside>
@@ -2128,7 +2167,7 @@ function renderSearch(term) {
   const normalized = term.trim().toLowerCase();
   const results = [];
 
-  state.courses.forEach(course => {
+  campusCourses().forEach(course => {
     const text = `${course.title} ${course.subtitle || ''} ${course.description || ''} ${course.category || ''}`.toLowerCase();
     if (text.includes(normalized)) results.push({ type: 'Curso', title: course.title, text: course.subtitle || course.description, href: `#course/${course.id}` });
     course.modules.forEach(module => module.lessons.forEach(lesson => {
@@ -2136,7 +2175,7 @@ function renderSearch(term) {
       if (lessonText.includes(normalized)) results.push({ type: 'Lección', title: lesson.title, text: `${course.title} · ${module.title}`, href: `#lesson/${course.id}/${lesson.id}` });
     }));
   });
-  state.resources.forEach(resource => {
+  campusResources().forEach(resource => {
     if (`${resource.title} ${resource.resource_type}`.toLowerCase().includes(normalized)) {
       results.push({ type: resourceTypeLabel(resource.resource_type), title: resource.title, text: 'Disponible en tu biblioteca', href: '#resources' });
     }
@@ -2354,9 +2393,10 @@ function renderCertificate(courseId) {
 
 function renderProfile() {
   const page = document.querySelector('#page');
-  const completedCourses = state.courses.filter(course => courseProgress(course) === 100).length;
-  const completedLessons = state.progressRows.filter(row => row.completed).length;
-  const totalLessons = state.courses.reduce((sum, course) => sum + allLessons(course).length, 0);
+  const courses = campusCourses();
+  const completedCourses = courses.filter(course => courseProgress(course) === 100).length;
+  const completedLessons = courses.flatMap(allLessons).filter(lesson => isLessonCompleted(lesson.id)).length;
+  const totalLessons = courses.reduce((sum, course) => sum + allLessons(course).length, 0);
   const certificateCount = completedCourses;
   const profileComplete = Boolean(state.profile?.full_name?.trim()) && Boolean(state.profile?.avatar_url?.trim());
   const joinedAt = state.user?.created_at
@@ -2392,10 +2432,10 @@ function renderProfile() {
         </div>
 
         <div class="profile-achievement-grid">
-          <article><strong>${state.courses.length}</strong><span>Cursos</span></article>
+          <article><strong>${courses.length}</strong><span>Cursos</span></article>
           <article><strong>${completedLessons}</strong><span>Lecciones</span></article>
           <article><strong>${certificateCount}</strong><span>Certificados</span></article>
-          <article><strong>${state.resources.length}</strong><span>Recursos</span></article>
+          <article><strong>${campusResources().length}</strong><span>Recursos</span></article>
         </div>
 
         <a class="btn btn-secondary profile-certificate-link" href="#certificates">Ver mis certificados</a>
