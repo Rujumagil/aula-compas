@@ -103,3 +103,17 @@ test('inicio de LIA muestra etapas y avance real sin inventar un borrador',()=>{
  assert.match(html,/Entregable del curso/);
  assert.doesNotMatch(html,/Retomar mi práctica|Mi biblioteca/);
 });
+
+test('novedades muestran fuente oficial, estados y dos acciones voluntarias distintas',()=>{
+ const html=render({Evo360PublicLanding:{upcomingSpecialties:()=>[{name:'Da seguimiento con NORA',tag:'En preparación'}]}});
+ assert.match(html,/Google presenta Gemini 4 Live/);
+ assert.match(html,/https:\/\/blog\.google/);
+ assert.match(html,/Da seguimiento con NORA[\s\S]*En preparación/);
+ assert.match(html,/Sin fecha de apertura confirmada/);
+ assert.match(html,/<summary>Participar en la red<\/summary>/);
+ const links=[...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('text'));
+ assert.equal(links.length,2);
+ assert.match(links[0],/ofrecer un producto o servicio/);
+ assert.match(links[1],/buscando un proveedor/);
+ assert(links.every(x=>!x.includes('Ana')));
+});
