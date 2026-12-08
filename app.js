@@ -1534,11 +1534,18 @@ async function renderLesson(courseId, lessonId) {
   const userId = state.user.id;
   const routeHash = location.hash;
   const workshop = window.Evo360LiaWorkshop?.context(course, lesson);
-  const readNote = id => db.from('lesson_notes').select('note').eq('user_id', userId).eq('lesson_id', id).maybeSingle();
-  const [noteResult, blocksResult, offerResult] = await Promise.all([
+  const project = window.Evo360LiaProject;
+  const reviewLesson = Boolean(project && workshop?.expanded && lesson.lesson_code === 'evo-lia-01');
+  const refs = workshop?.expanded ? allLessons(course) : [];
+  const labHandoff = lesson.lesson_code === 'evo-lia-07';
+  const compareProject = Boolean(project && ['evo-lia-10','evo-lia-12'].includes(lesson.lesson_code));
+  const handoffIds = labHandoff || compareProject ? ['evo-lia-03','evo-lia-01','evo-lia-06'].map(code=>refs.find(x=>x.lesson_code===code)?.id) : [];
+  const readNote = id => id ? db.from('lesson_notes').select('note').eq('user_id', userId).eq('lesson_id', id).maybeSingle() : Promise.resolve(null);
+  const [noteResult, blocksResult, offerResult, handoff] = await Promise.all([
     readNote(lesson.id),
     db.from('lesson_blocks').select('*').eq('lesson_id', lesson.id).order('position', { ascending: true }),
-    Promise.all((workshop?.offerLessonIds || []).map(readNote))
+    Promise.all((workshop?.offerLessonIds || []).map(readNote)),
+    Promise.all(handoffIds.map(readNote))
   ]);
   if (noteResult.error) console.error(noteResult.error);
   const note = noteResult.data?.note || '';
@@ -1552,7 +1559,36 @@ async function renderLesson(courseId, lessonId) {
   const actualVideo = Boolean(lesson.video_url || lessonBlocks.some(block => block.block_type === 'video' && safeMediaUrl(block.content?.resolved_url || block.content?.url)));
   const sampleVideo = lessonBlocks.some(block => block.block_type === 'video' && /(?:^|\/)Video-LIA\.mp4$/i.test(block.content?.file_path || block.content?.file_name || ''));
   const showVideoShell = !isLia || Boolean(lesson.video_url || (!workshop?.expanded && lesson.lesson_type === 'video' && !actualVideo));
-  const offer = offerResult.find(item => item.data?.note?.trim())?.data.note;
+  const cleanOffer = value => project ? project.offer(value) : (value || '').trim();
+  const offer = offerResult.map(item=>cleanOffer(item?.data?.note)).find(Boolean);
+  const context = {offer:cleanOffer(handoff[0]?.data?.note) || cleanOffer(handoff[1]?.data?.note), brief:handoff[2]?.data?.note || ''};
+  if (labHandoff && !context.brief && handoffIds[2]) {
+    const {data:blocks} = await db.from('lesson_blocks').select('id').eq('lesson_id',handoffIds[2]).eq('block_type','activity');
+    if (blocks?.length) {
+      const {data:responses} = await db.from('block_responses').select('response').eq('user_id',userId).in('block_id',blocks.map(b=>b.id));
+      context.brief = responses?.find(row=>typeof row.response?.text==='string')?.response.text || '';
+    }
+  }
+  let comparison = '';
+  if (compareProject) {
+    const firstDraft = project.decode(handoff[1]?.data?.note);
+    const practical = refs.find(item=>item.lesson_code==='evo-lia-07');
+    let message = '';
+    if (practical && lab) {
+      const {data} = await db.from('lesson_blocks').select('id,block_type,content').eq('lesson_id',practical.id);
+      const block = data?.find(item=>lab.matches(course,practical,item));
+      if (block) {
+        const result = await db.from('block_responses').select('response').eq('user_id',userId).eq('block_id',block.id).maybeSingle();
+        if (result.data?.response?.kind===lab.key) message = lab.normalize(result.data.response).final;
+      }
+    }
+    comparison = project.comparison(firstDraft.before,message || context.offer,Boolean(message));
+  }
+  if (!page.isConnected || location.hash!==routeHash || state.user?.id!==userId) return;
+  const earlyVideo = reviewLesson ? lessonBlocks.filter(block=>block.block_type==='video') : [];
+  const visibleBlocks = lessonBlocks.filter(block=>block!==pilotLab && !earlyVideo.includes(block) &&
+    !(reviewLesson && lesson.transcript_text && block.block_type==='text' &&
+      /transcripci[oó]n del video/i.test(String(block.content?.html || block.content?.text || '').slice(0,320))));
 
   page.innerHTML = `
     ${workshop ? workshop.header() : `<a class="back-link" href="#course/${course.id}">← Volver al contenido</a>
@@ -1579,11 +1615,14 @@ async function renderLesson(courseId, lessonId) {
           `}
         </div>` : ''}
 
+        ${earlyVideo.length ? `<section class="student-block-stream">${earlyVideo.map(renderStudentBlock).join('')}</section>` : ''}
+        ${reviewLesson ? project.markup(note,Boolean(noteResult.error)) : ''}
         ${pilotLab ? lab.render(pilotLab.id) : ''}
-        ${lessonBlocks.length ? `<section class="student-block-stream">${lessonBlocks.filter(block => block !== pilotLab).map(renderStudentBlock).join('')}</section>` : ''}
+        ${visibleBlocks.length ? `<section class="student-block-stream">${visibleBlocks.map(renderStudentBlock).join('')}</section>` : ''}
         ${offer ? workshop.previousOffer(offer) : ''}
+        ${comparison}
         ${(!workshop?.isOffer || workshop.expanded) && lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
-        ${workshop?.isOffer ? workshop.exercise(note, Boolean(noteResult.error)) : ''}
+        ${workshop?.isOffer && !reviewLesson ? workshop.exercise(note, Boolean(noteResult.error)) : ''}
 
         ${workshop ? workshop.tools(note, material) : `<div class="lesson-actions">
           <button class="action-card" id="complete-current">
@@ -1614,11 +1653,21 @@ async function renderLesson(courseId, lessonId) {
 
   if (workshop) window.Evo360LiaWorkshop.bind(page);
   const labHost = page.querySelector('[data-evo-lia]');
-  if (labHost) lab.mount(labHost, db, state.user.id);
+  if (labHost) lab.mount(labHost, db, state.user.id, context);
+  if (reviewLesson) project.bind(page.querySelector('[data-lia-project-review]'), {
+    userId, lessonId:lesson.id, canSave:()=>state.user?.id===userId,
+    save:raw=>saveNote(lesson.id,raw,userId,null),
+    complete:()=>completeLesson(lesson.id,true),
+    invoke:async body=>{
+      const {data,error}=await db.functions.invoke('evo360-lia-pilot',{body});
+      if(error)throw error;
+      return data;
+    }
+  });
 
   const notes = page.querySelector('#lesson-notes');
   const complete = page.querySelector('#complete-current');
-  complete?.addEventListener('click', async () => {
+  if (!reviewLesson) complete?.addEventListener('click', async () => {
     if (workshop?.isOffer) {
       if (!notes.reportValidity()) return;
       if (!notes.value.trim()) { notes.focus(); return showToast('Escribe tu práctica antes de continuar.', 'error'); }
@@ -1704,10 +1753,10 @@ async function saveNote(lessonId, note, userId = state.user?.id, success = 'Nota
 
   if (error) {
     console.error(error);
-    showToast('No se pudo guardar la nota.', 'error');
+    if (success) showToast('No se pudo guardar la nota.', 'error');
     return false;
   }
-  showToast(success, 'success');
+  if (success) showToast(success, 'success');
   return true;
 }
 

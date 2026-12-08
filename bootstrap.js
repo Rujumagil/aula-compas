@@ -119,13 +119,14 @@
       await loadScript('supabase-compat-v1.js?v=1.1.0');
 
       await loadScript('academy-brand-v29.js?v=29.2.0-evo360.1');
-      await loadScript('academy-evo360-lia-lab.js?v=1.1.0');
+      await loadScript('academy-evo360-lia-lab.js?v=1.2.0');
       await loadScript('academy-evo360-lia-workshop.js?v=1.1.0');
+      await loadScript('academy-evo360-lia-project.js?v=1.0.0');
       await loadScript('academy-evo360-welcome.js?v=2.4.0');
       await loadScript('academy-evo360-plans.js?v=1.2.0');
       await loadScript('academy-evo360-sales.js?v=1.3.0-adre-ventana');
       await loadScript('academy-evo360-landing.js?v=1.9.0-novedades');
-      await loadScript('app.js?v=evo360.10-lia12');
+      await loadScript('app.js?v=evo360.11-revision');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
       await loadScript('academy-assessments-v14.js?v=14.0.1-evo');
@@ -143,7 +144,7 @@
       await loadScript('academy-premium-journey-v32.js?v=32.0.0');
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
-      await loadScript('academy-evo360-home.js?v=1.9.0-lia12');
+      await loadScript('academy-evo360-home.js?v=2.0.0-lia-revision');
       window.Evo360PublicLanding?.installAuth?.();
       await window.startEvoAcademy?.();
 
