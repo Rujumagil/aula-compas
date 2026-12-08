@@ -42,37 +42,82 @@
     </section>`;
   }
 
-  function welcome(course, project) {
-    return frame(course,1,`
-      <header class="evo-welcome-head">
-        <span>Etapa 1 · Compás EVO 360</span>
-        <h1 id="evo-welcome-title">Bienvenida al Taller y Asesoría Digital</h1>
-        <p>No vienes a comprar una página web ni a contratar a alguien para que haga el marketing por ti. Vienes a aprender a conectar tu página, tus procesos y tus agentes para captar, vender y organizar mejor tu negocio.</p>
-      </header>
-      <div class="evo-welcome-sections">
-        <article class="evo-intro-video">
-          <img src="ruben.webp" width="80" height="80" alt="">
-          <div><h2>Bienvenida por Rubén Martínez</h2><p>Tú conoces tu negocio. Vamos a usar lo que ya sabes para construir un sistema que puedas dirigir.</p>
-          <span class="evo-intro-tag">Video de bienvenida · Próximamente</span></div>
-        </article>
-        <article class="evo-welcome-card">
-          <span aria-hidden="true">01</span><div><h2>Qué esperamos de ti</h2>
-          <p>Elige un proyecto real. Avanza una lección a la vez, aplica el ejercicio y guarda lo que construyes.</p>
-          <h3>Nuestro compromiso contigo</h3>
-          <p>Encontrarás ejemplos, práctica guiada y un entregable en cada etapa. Si completas y guardas los ejercicios, te llevarás un resultado que puedes usar y evaluar. No prometemos un número de ventas.</p></div>
-        </article>
-        <article class="evo-intro-agent">
-          ${avatar('ANDY')}<div><h2>Hola, soy ANDY</h2><span class="evo-intro-role">Tu agente de acompañamiento</span>
-          <p>Te ayudo a ordenar tu proyecto, preparar el encargo y saber qué sigue. Te presentaré al especialista cuando llegue el momento de trabajar con él.</p></div>
-        </article>
-        <section class="evo-intro-agent evo-intro-agent-light" aria-labelledby="evo-first-agent">
-          ${avatar(project.agent)}<div><h2 id="evo-first-agent">Agente de tu primer recorrido: ${esc(project.agent)}</h2>
-          <p>${esc(project.role)}. La conocerás al entrar al curso <strong>${esc(project.name)}</strong>.</p></div>
-        </section>
+  function guided(steps, nextLabels, finalHref, finalLabel, firstBack = '') {
+    return `<div class="evo-intro-guide" data-intro-guide data-step="0">
+      <nav class="evo-intro-rail" aria-label="Pasos de esta etapa">
+        <ol>${steps.map(({label},i)=>`<li><button class="evo-intro-step-button" type="button" data-intro-go="${i}" aria-controls="evo-intro-panel-${i}"${i === 0 ? ' aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(label)}</span></button></li>`).join('')}</ol>
+      </nav>
+      <div class="evo-intro-work">
+        <div class="evo-intro-progress" data-intro-count>Paso 1 de ${steps.length}</div>
+        ${steps.map(({heading,body},i)=>`<section class="evo-intro-panel" id="evo-intro-panel-${i}" aria-labelledby="evo-intro-heading-${i}" data-next-label="${esc(nextLabels[i] || '')}"${i ? ' hidden' : ''}>
+          <h2 id="evo-intro-heading-${i}" tabindex="-1">${esc(heading)}</h2>${body}
+        </section>`).join('')}
+        <footer class="evo-intro-controls">
+          ${firstBack ? `<a class="evo-intro-return" data-intro-stage-back href="${firstBack}">← Volver a la bienvenida</a>` : ''}
+          <button class="btn btn-secondary" type="button" data-intro-prev hidden>← Anterior</button>
+          <button class="btn btn-primary" type="button" data-intro-next><span>${esc(nextLabels[0])}</span> <span aria-hidden="true">→</span></button>
+          ${finalHref ? `<a class="btn btn-primary" data-intro-finish href="${finalHref}" hidden>${esc(finalLabel)} <span aria-hidden="true">→</span></a>` : ''}
+        </footer>
       </div>
-      <footer class="evo-welcome-footer"><p>Etapa 1 de 2 · No cuenta como lección</p>
-        <a class="btn btn-primary" href="${href(course,'introduccion')}">Ir a mi primer curso <span aria-hidden="true">→</span></a>
-      </footer>`);
+    </div>`;
+  }
+
+  function setStep(guide,index) {
+    const panels = [...guide.querySelectorAll('.evo-intro-panel')];
+    if (!Number.isInteger(index) || index < 0 || index >= panels.length || Number(guide.dataset.step) === index) return;
+    guide.dataset.step = String(index);
+    panels.forEach((panel,i)=>{panel.hidden=i!==index;});
+    guide.querySelectorAll('[data-intro-go]').forEach((button,i)=>{
+      if (i===index) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+    guide.querySelector('[data-intro-count]').textContent = `Paso ${index + 1} de ${panels.length}`;
+    const prev = guide.querySelector('[data-intro-prev]');
+    const next = guide.querySelector('[data-intro-next]');
+    const finish = guide.querySelector('[data-intro-finish]');
+    const stageBack = guide.querySelector('[data-intro-stage-back]');
+    prev.hidden = index === 0;
+    next.hidden = index === panels.length - 1;
+    if (!next.hidden) next.querySelector('span').textContent = panels[index].dataset.nextLabel;
+    if (finish) finish.hidden = !next.hidden;
+    if (stageBack) stageBack.hidden = index !== 0;
+    const heading = panels[index].querySelector('h2');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+
+  document.addEventListener('click',event=>{
+    const button = event.target.closest('button[data-intro-go],button[data-intro-next],button[data-intro-prev]');
+    const guide = button?.closest('[data-intro-guide]');
+    if (!guide) return;
+    const index = Number(guide.dataset.step);
+    setStep(guide,button.hasAttribute('data-intro-go') ? Number(button.dataset.introGo) : index + (button.hasAttribute('data-intro-next') ? 1 : -1));
+  });
+
+  function welcome(course, project) {
+    const steps = [
+      {label:'Rubén',heading:'Bienvenida por Rubén Martínez',body:`
+        <div class="evo-intro-video evo-intro-clean">
+          <img src="ruben.webp" width="80" height="80" alt="">
+          <div><p>No vienes a comprar una página web ni a contratar marketing. Vienes a conectar tu página, tus procesos y tus agentes para captar, vender y organizar mejor tu negocio.</p>
+          <span class="evo-intro-tag">Video de bienvenida · Próximamente</span></div>
+        </div>`},
+      {label:'Compromiso',heading:'Tu parte y nuestro compromiso',body:`
+        <div class="evo-intro-split">
+          <div><h3>Qué esperamos de ti</h3><p>Elige un proyecto real. Avanza una lección a la vez, aplica el ejercicio y guarda lo que construyes.</p></div>
+          <div><h3>Qué puedes esperar de nosotros</h3><p>Te damos ejemplos, práctica guiada y un entregable por etapa. Al completar los ejercicios tendrás un resultado que podrás usar y evaluar. No prometemos un número de ventas.</p></div>
+        </div>`},
+      {label:'ANDY',heading:'Hola, soy ANDY',body:`
+        <div class="evo-intro-agent evo-intro-clean">${avatar('ANDY')}<div><span class="evo-intro-role">Tu agente de acompañamiento</span>
+        <p>Te ayudo a ordenar tu proyecto, preparar el encargo y saber qué sigue.</p>
+        <p>Tu primer recorrido es <strong>${esc(project.name)}</strong>. Allí te presentaré a ${esc(project.agent)}, la especialista que te guiará en la práctica.</p></div></div>`}
+    ];
+    return frame(course,1,`
+      <header class="evo-intro-heading"><span>Taller y Asesoría Digital</span>
+        <h1 id="evo-welcome-title">Bienvenida al Taller y Asesoría Digital</h1>
+        <p>Tres pasos antes de entrar a tu primer curso. No cuentan como lección.</p>
+      </header>
+      ${guided(steps,['Ver el compromiso','Conocer a ANDY'],href(course,'introduccion'),'Ir a mi primer curso')}`);
   }
 
   function introduction(course, project, lessons, next) {
@@ -88,32 +133,20 @@
           return `<li><strong>${esc(stage?.[0] || item.title)}</strong><span>${esc(stage?.[1] || '')}</span></li>`;
         }).join('')}</ol>
       </details>`).join('');
+    const steps = [
+      {label:'LIA',heading:'ANDY te presenta a LIA',body:`
+        <p>Yo te ayudo a ordenar el encargo. Para probar y mejorar tu mensaje, te presento a nuestra especialista en marketing.</p>
+        <div class="evo-intro-agent evo-intro-agent-light">${avatar(project.agent)}<div><h3>Hola, soy ${esc(project.agent)}</h3>
+        <span class="evo-intro-role">${esc(project.role)} · Laboratorio guiado</span>
+        <p>Te guiaré para revisar tu oferta y comparar dos versiones de tu mensaje. Tú decides qué probar y qué publicar.</p></div></div>`},
+      {label:'Resultado',heading:'Qué obtendrás al terminar',body:`<ul class="evo-intro-outcomes">${project.outcomes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`},
+      {label:'Módulo',heading:'Cómo vas a trabajar',body:moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>'}
+    ];
     return frame(course,2,`
-      <header class="evo-welcome-head">
-        <span>Etapa 2 · Introducción al primer curso</span><h1 id="evo-welcome-title">${esc(project.name)}</h1>
-        <p>${esc(project.goal)}</p><small>Introducción · No cuenta como lección</small>
+      <header class="evo-intro-heading"><span>Introducción al primer curso</span>
+        <h1 id="evo-welcome-title">${esc(project.name)}</h1><p>${esc(project.goal)}</p><small>La introducción no cuenta como lección.</small>
       </header>
-      <div class="evo-welcome-sections">
-        <article class="evo-intro-agent">
-          ${avatar('ANDY')}<div><h2>ANDY te presenta a ${esc(project.agent)}</h2>
-          <p>Para este proyecto necesitamos que tu oferta se entienda y que invite a dar un siguiente paso. Yo te ayudo a ordenar el encargo. Ahora te presento a quien te acompañará en la práctica.</p></div>
-        </article>
-        <article class="evo-intro-agent evo-intro-agent-light">
-          ${avatar(project.agent)}<div><h2>Hola, soy ${esc(project.agent)}</h2><span class="evo-intro-role">${esc(project.role)} · Laboratorio guiado</span>
-          <p>En el taller te guiaré para revisar tu oferta, comparar dos versiones de tu mensaje y elegir qué vale la pena probar. Tú decides qué aplicar y qué publicar.</p></div>
-        </article>
-        <article class="evo-welcome-card">
-          <span aria-hidden="true">01</span><div><h2>Qué obtendrás al terminar</h2>
-          <ul>${project.outcomes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></div>
-        </article>
-        <article class="evo-welcome-card">
-          <span aria-hidden="true">02</span><div><h2>Cómo vas a trabajar</h2>
-          ${moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>'}</div>
-        </article>
-      </div>
-      <footer class="evo-welcome-footer"><a class="evo-intro-return" href="${href(course)}">← Volver a la bienvenida</a>
-        ${lesson ? `<a class="btn btn-primary" href="${lessonHref(course,lesson)}">${action} <span aria-hidden="true">→</span></a>` : ''}
-      </footer>`);
+      ${guided(steps,['Ver qué voy a lograr','Ver el módulo y las lecciones'],lesson ? lessonHref(course,lesson) : '',action,href(course))}`);
   }
 
   function markup(course, lessons, next, section = 'bienvenida') {
