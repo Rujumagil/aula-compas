@@ -95,18 +95,40 @@ function replaceWithCampus() {
 }
 
 const navItems = [
-  ['home', '⌂', 'Inicio'],
-  ['courses', '▤', 'Mis cursos'],
-  ['resources', '▧', 'Mi biblioteca'],
-  ['progress', '◷', 'Mi progreso'],
-  ['certificates', '◇', 'Certificados'],
-  ['help', '?', 'Ayuda'],
-  ['profile', '♡', 'Mi perfil']
+  ['home', 'Inicio'],
+  ['courses', 'Mis cursos'],
+  ['catalog', 'Especialidades'],
+  ['resources', 'Mi biblioteca'],
+  ['progress', 'Mi progreso'],
+  ['certificates', 'Certificados'],
+  ['profile', 'Mi perfil'],
+  ['help', 'Ayuda']
 ];
-
-const mobileNavItems = navItems.filter(([id]) =>
-  ['home', 'courses', 'resources', 'progress', 'profile'].includes(id)
-);
+const desktopLearningItems = new Set(['home','courses','catalog','resources']);
+const mobileNavItems = [
+  ['home','Inicio'], ['courses','Cursos'], ['resources','Biblioteca'], ['progress','Avance']
+];
+const campusNavIcons = {
+  home:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/>',
+  courses:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m10 8 5 4-5 4z"/>',
+  catalog:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  resources:'<path d="M5 4h14v16H6a2 2 0 0 1 0-4h13M5 4v14"/>',
+  progress:'<path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/>',
+  certificates:'<circle cx="12" cy="8" r="5"/><path d="m9 12-2 8 5-3 5 3-2-8"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.8 2.4c-1.3 1-1.8 1.1-1.8 2.6M12 17h.01"/>',
+  admin:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+};
+function campusNavIcon(id) {
+  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${campusNavIcons[id]}</svg>`;
+}
+function campusNavLink([id,label],active,kind) {
+  const current = active === id ? ' aria-current="page"' : '';
+  const css = kind === 'side' ? 'nav-link'+(id==='admin'?' admin-nav-link':'') :
+    kind === 'mobile' ? 'evo-mobile-link' : 'evo-menu-option';
+  return `<a class="${css}${current?' active':''}" href="#${id}"${current}><span class="nav-icon" aria-hidden="true">${campusNavIcon(id)}</span><span>${label}</span></a>`;
+}
 
 const PUBLIC_PROGRAMS = [
   {
@@ -317,7 +339,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=evo360.13-enlaces', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=evo360.14-menu', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(console.error);
   }
@@ -1035,39 +1057,38 @@ async function route() {
 }
 
 function renderShell(active) {
-  const activeNav = ['course', 'lesson'].includes(active)
+  const activeNav = ['login','signup'].includes(active) ? 'home' : ['course', 'lesson'].includes(active)
   ? 'courses'
   : ['builder', 'workspace'].includes(active)
     ? 'admin'
     : ['certificate', 'certificates'].includes(active)
       ? 'certificates'
       : active;
+  const adminItem = canManageContent() ? ['admin', isAdmin() ? 'Administrar' : 'Mis contenidos'] : null;
+  const moreItems = [navItems.find(([id])=>id==='catalog'), ...navItems.filter(([id])=>
+    ['certificates','profile','help'].includes(id))];
+  const moreCurrent = [...moreItems, ...(adminItem?[adminItem]:[])].some(([id])=>id===activeNav);
   app.innerHTML = `
-    <div class="app-shell">
+    <div class="app-shell evo-menu-shell">
       <aside class="sidebar">
         <a class="brand" href="#home">
           <img src="icono-oficial.png" alt="Icono Proyecto Compás">
           <span><strong>COMPÁS</strong><span>EVO 360</span></span>
         </a>
 
-        <span class="sidebar-label">MI ESPACIO</span>
-        <nav class="sidebar-nav">
-          ${navItems.map(([id, icon, label]) => `
-            <a class="nav-link ${activeNav === id ? 'active' : ''}" href="#${id}">
-              <span class="nav-icon">${icon}</span>
-              ${label}
-            </a>`).join('')}
-
-          <a class="nav-link nav-link-secondary ${activeNav === 'catalog' ? 'active' : ''}" href="#catalog">
-            <span class="nav-icon">＋</span>
-            Especialidades EVO 360
-          </a>
-
-          ${canManageContent() ? `
-            <a class="nav-link admin-nav-link ${activeNav === 'admin' ? 'active' : ''}" href="#admin">
-              <span class="nav-icon">⚙</span>
-              ${isAdmin() ? 'Administrar' : 'Mis contenidos'}
-            </a>` : ''}
+        <nav class="sidebar-nav" aria-label="Navegación del aula">
+          <div class="evo-nav-group" role="group" aria-label="Aprendizaje">
+            <span class="evo-nav-group-title" aria-hidden="true">Aprendizaje</span>
+            ${navItems.filter(([id])=>desktopLearningItems.has(id)).map(item=>campusNavLink(item,activeNav,'side')).join('')}
+          </div>
+          <div class="evo-nav-group" role="group" aria-label="Mi espacio">
+            <span class="evo-nav-group-title" aria-hidden="true">Mi espacio</span>
+            ${navItems.filter(([id])=>!desktopLearningItems.has(id)).map(item=>campusNavLink(item,activeNav,'side')).join('')}
+          </div>
+          ${adminItem ? `<div class="evo-nav-group evo-nav-management" role="group" aria-label="Gestión">
+            <span class="evo-nav-group-title" aria-hidden="true">Gestión</span>
+            ${campusNavLink(adminItem,activeNav,'side')}
+          </div>` : ''}
         </nav>
 
         <div class="sidebar-bottom">
@@ -1082,7 +1103,7 @@ function renderShell(active) {
         <header class="topbar">
           <div class="topbar-heading">
             <small>COMPÁS EVO 360</small>
-            <strong>${escapeHtml(navItems.find(([id]) => id === activeNav)?.[2] || (activeNav === 'admin' ? 'Administración' : 'Mi espacio'))}</strong>
+            <strong>${escapeHtml(navItems.find(([id]) => id === activeNav)?.[1] || (activeNav === 'admin' ? 'Administración' : 'Mi espacio'))}</strong>
           </div>
           <div class="search-box"><input id="global-search" aria-label="Buscar en el aula" placeholder="Buscar cursos, lecciones, libros o ayuda"></div>
           <div class="top-actions">
@@ -1096,13 +1117,33 @@ function renderShell(active) {
         <main class="content"><div class="page" id="page"></div></main>
       </section>
 
-      <nav class="mobile-nav">
-        ${mobileNavItems.map(([id,icon,label]) => `
-          <button class="${activeNav === id ? 'active' : ''}" onclick="location.hash='${id}'">
-            <span>${icon}</span><span>${label}</span>
-          </button>`).join('')}
+      <nav class="mobile-nav" aria-label="Navegación rápida del aula">
+        ${mobileNavItems.map(item=>campusNavLink(item,activeNav,'mobile')).join('')}
+        <button type="button" class="evo-mobile-link${moreCurrent?' active':''}" id="evo-menu-more" aria-haspopup="dialog" aria-controls="evo-mobile-menu" aria-expanded="false"><span class="nav-icon" aria-hidden="true">${campusNavIcon('more')}</span><span>Más</span></button>
       </nav>
+      <dialog id="evo-mobile-menu" class="evo-menu-dialog" aria-labelledby="evo-menu-title">
+        <header><h2 id="evo-menu-title" tabindex="-1">Más accesos</h2><button type="button" data-evo-menu-close>Cerrar</button></header>
+        <nav aria-label="Más destinos del aula">
+          ${moreItems.map(item=>campusNavLink(item,activeNav,'more')).join('')}
+          ${adminItem ? `<div class="evo-menu-management"><span>Gestión</span>${campusNavLink(adminItem,activeNav,'more')}</div>` : ''}
+        </nav>
+      </dialog>
     </div>`;
+
+  const moreButton = app.querySelector('#evo-menu-more');
+  const menuDialog = app.querySelector('#evo-mobile-menu');
+  moreButton.addEventListener('click', () => {
+    if (menuDialog.open) return;
+    menuDialog.showModal();
+    moreButton.setAttribute('aria-expanded','true');
+    menuDialog.querySelector('h2').focus();
+  });
+  menuDialog.querySelector('[data-evo-menu-close]').addEventListener('click',()=>menuDialog.close());
+  menuDialog.addEventListener('click',event=>{if(event.target===menuDialog || event.target.closest('a[href^="#"]')) menuDialog.close();});
+  menuDialog.addEventListener('close',()=>{
+    moreButton.setAttribute('aria-expanded','false');
+    if(moreButton.isConnected && moreButton.getClientRects().length) moreButton.focus({preventScroll:true});
+  });
 
   document.querySelectorAll('[data-install]').forEach(button => {
     button.addEventListener('click', installApp);

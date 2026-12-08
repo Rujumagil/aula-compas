@@ -83,6 +83,7 @@
   function markCurrentNavigation() {
     const current = (location.hash || '#home').replace(/^#/, '').split('/')[0] || 'home';
     document.querySelectorAll('a[href^="#"]').forEach(link => {
+      if (link.closest(".evo-menu-shell .sidebar-nav, .evo-menu-shell .mobile-nav, .evo-menu-shell .evo-menu-dialog")) return;
       const target = (link.getAttribute('href') || '').replace(/^#/, '').split('/')[0] || 'home';
       if (target === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
