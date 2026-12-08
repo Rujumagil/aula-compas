@@ -31,3 +31,8 @@ volvió a entrar en otra sesión limpia con vista móvil. El avance se recuperó
 abrió la segunda lección. No se mostró la matrícula separada de otra cuenta. El ensayo usó un
 catálogo sintético, no datos de producción; no incluyó recuperación de contraseña, notificaciones,
 foro, video definitivo ni despliegue.
+
+
+## Publicación del 8 de diciembre de 2026
+
+El aula se sirve desde `main` en GitHub Pages. El dominio configurado para la academia es `https://aula.proyectocompas.app/`; la portada del método se conserva por separado. No se cambia el proyecto de autenticación ni se abren inscripciones o pagos. Los materiales de LIA permanecen en almacenamiento privado y su permiso de lectura está documentado en `EVO360-LIA-LECTURA-BLOQUES.sql`.
