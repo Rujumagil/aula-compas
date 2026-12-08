@@ -13,7 +13,7 @@
     metric:'Cómo registraré consultas nuevas durante 7 días'
   };
   const limits = {project:100,audience:150,need:220,offer:260,action:100,limits:300,
-    choice:1,adA:500,adB:500,final:500,reason:380,posts:720,metric:500};
+    choice:1,adA:500,adB:500,final:500,reason:380,posts:720,metric:500,andySummary:350,andyCheck:280};
   const andy = ['project','audience','need','offer','action'];
   const complete = ['choice','final','reason','posts','metric'];
   const stages = ['Aprender','Gestionar','Practicar','Implementar'];
@@ -53,15 +53,16 @@
   function mount(host, client, userId) {
     const blockId=host.dataset.evoLia;
     const row=host.querySelector('.evo-lia-content');
-    let state=normalize(), busy=false, loaded=false, dirty=false;
+    let state=normalize(), busy=false, loaded=false, dirty=false, live=false, checking=false;
     const table=()=>client.from('block_responses');
     const briefText='Define a quién le vendes, qué puedes cumplir y cuál es la única acción que quieres que tome.';
     function say(msg) { const line=row.querySelector('[role=status]'); if(line)line.textContent=msg; }
     function draw() {
+      const liveButton = (action,label) => live ? '<p><small>Solo envía al proveedor de IA los datos de este encargo al pulsar el botón. No agregues datos personales ni información confidencial.</small></p><button type="button" data-live="'+action+'">'+label+'</button>' : '';
       const sections=[
         '<h3>Una oferta y una acción</h3><p>Abre con el caso Café Aurora: cambia “Calidad en cada taza” por una oferta concreta y pide una sola acción.</p><button type="button" data-fill>Usar el ejemplo Café Aurora</button><p>También puedes empezar con tu propio proyecto.</p>',
-        '<h3>Prepara el encargo</h3>'+andy.map(n=>field(n,['need','offer'].includes(n))).join('')+field('limits',true),
-        '<h3>Compara los mensajes A y B</h3><p>A abre con la oferta. B abre con la necesidad. Ajusta ambos sin agregar promesas que no puedas cumplir.</p><button type="button" data-propose>Crear dos borradores guiados</button>'+
+        '<h3>Prepara el encargo</h3>'+andy.map(n=>field(n,['need','offer'].includes(n))).join('')+field('limits',true)+liveButton('andy','Revisar encargo con ANDY')+'<p data-andy-summary></p><p data-andy-check></p>',
+        '<h3>Compara los mensajes A y B</h3><p>A abre con la oferta. B abre con la necesidad. Ajusta ambos sin agregar promesas que no puedas cumplir.</p><button type="button" data-propose>Crear dos borradores guiados</button>'+liveButton('lia','Pedir dos borradores a LIA')+
           field('adA',true)+field('adB',true)+'<fieldset><legend>¿Con cuál te quedas?</legend><label class="evo-choice"><input type="radio" name="choice" value="A"> A · Oferta</label><label class="evo-choice"><input type="radio" name="choice" value="B"> B · Necesidad</label></fieldset>'+
           '<button type="button" data-copy>Copiar elección al mensaje final</button>'+field('final',true)+field('reason',true),
         '<h3>Prepara la implementación</h3>'+field('final',true)+field('posts',true)+field('metric',true)+
@@ -74,11 +75,14 @@
         ['ANDY · Implementación','Decide tú qué publicas. Durante siete días cuenta las conversaciones nuevas que llegaron por tu página.']
       ][state.stage];
       row.innerHTML='<p class="evo-lia-eyebrow">COMPÁS EVO 360 · MODO PRÁCTICA</p><h2>De tu oferta a tu primera campaña</h2>'+
-        '<p>Práctica con guías y plantillas de ANDY y LIA. No usa agentes en vivo ni envía mensajes.</p>'+
+        (live?'<p>Piloto de ANDY y LIA. Sus sugerencias son borradores y nunca se publican ni se envían a terceros automáticamente.</p>':'<p>Práctica con guías y plantillas de ANDY y LIA. No usa agentes en vivo ni envía mensajes.</p>')+
         '<nav aria-label="Etapas del laboratorio">'+stages.map((text,i)=>'<button type="button" data-stage="'+i+'"'+(i===state.stage?' aria-current="step"':'')+'>'+text+'</button>').join('')+'</nav>'+
         '<div class="evo-lia-grid"><aside><b>'+guidance[0]+'</b><p>'+guidance[1]+'</p><small>No incluyas datos personales de clientes.</small></aside><form>'+sections[state.stage]+
         '<div class="evo-lia-actions"><button type="submit">Guardar borrador</button>'+(state.stage<3?'<button type="button" data-next>Siguiente etapa</button>':'')+'</div></form></div>'+
         '<p role="status" aria-live="polite">'+(state.portfolio?'Portafolio guardado.':'')+'</p>';
+      const summary=row.querySelector('[data-andy-summary]'), check=row.querySelector('[data-andy-check]');
+      if(summary&&state.andySummary)summary.textContent='Encargo: '+state.andySummary;
+      if(check&&state.andyCheck)check.textContent='Revisa: '+state.andyCheck;
       for (const input of row.querySelectorAll('[name]')) {
         if(input.type==='radio')input.checked=state.choice===input.value;
         else input.value=state[input.name]||'';
@@ -121,6 +125,13 @@
         const {data,error}=await table().select('response').eq('user_id',userId).eq('block_id',blockId).maybeSingle();
         if(error)throw error;
         state=normalize(data?.response?.kind===key?data.response:{});
+        if(client.functions && !checking) {
+          checking=true;
+          try {
+            const result=await client.functions.invoke('evo360-lia-pilot',{body:{action:'status'}});
+            live=result.error==null&&result.data?.enabled===true;
+          } catch { live=false; }
+        }
         loaded=true;draw();
         if(data?.response?.kind===key&&!state.portfolio)say('Borrador recuperado.');
       }catch{
@@ -134,6 +145,36 @@
       d.stage=target;
       await persist(d,'Borrador guardado.');
     }
+    async function liveSuggestion(d,mode) {
+      if(!live||!['andy','lia'].includes(mode))return;
+      if(!readyBrief(d)){say('Completa primero el encargo con los datos de tu proyecto.');return;}
+      if(mode==='lia'&&(d.adA||d.adB)){say('Conservé tus borradores. Puedes editarlos directamente.');return;}
+      const brief=Object.fromEntries([...andy,'limits'].map(n=>[n,d[n]]));
+      const locked=Array.from(row.querySelectorAll('button,input,textarea')).filter(el=>!el.disabled);
+      locked.forEach(el=>{el.disabled=true;});
+      busy=true;
+      say(mode==='andy'?'ANDY está revisando el encargo…':'LIA está preparando dos borradores…');
+      let response;
+      try {
+        const r=await client.functions.invoke('evo360-lia-pilot',{body:{action:mode,brief}});
+        if(r.error){
+          const status=r.error.context?.status;
+          say(status===429?'Llegaste al límite de práctica por hoy. Puedes seguir con las plantillas.':
+              status===400?'Revisa el encargo. No incluyas correos ni números de teléfono.':
+              'No se pudo obtener una sugerencia. Tu borrador sigue intacto.');
+          return;
+        }
+        if(!r.data?.ok||r.data.mode!==mode)throw new Error('unexpected');
+        response=r.data;
+      } catch {
+        say('No se pudo obtener una sugerencia. Tu borrador sigue intacto.');
+        return;
+      } finally {
+        busy=false;locked.forEach(el=>{el.disabled=false;});
+      }
+      const updated=mode==='andy'?{...d,andySummary:response.summary,andyCheck:response.check}:{...d,adA:response.adA,adB:response.adB};
+      await persist(normalize(updated),mode==='andy'?'Revisión guardada.':'Borradores de LIA guardados. Revísalos antes de usarlos.');
+    }
     row.addEventListener('input',()=>{dirty=true;say('Cambios sin guardar. Guarda antes de salir.');});
     row.addEventListener('submit',event=>{
       event.preventDefault();
@@ -144,6 +185,7 @@
       if('retry' in b.dataset){await hydrate();return;}
       if(!loaded)return;
       const d=read();
+      if(b.dataset.live){await liveSuggestion(d,b.dataset.live);return;}
       if(b.dataset.stage!==undefined||'next' in b.dataset){
         await advance('next' in b.dataset?Math.min(3,d.stage+1):Number(b.dataset.stage));return;
       }
