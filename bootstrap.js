@@ -132,7 +132,7 @@
       await loadScript('academy-notifications-v17.js?v=17.0.1-evo');
       await loadScript('academy-admin-dashboard-v18.js?v=18.0.0');
       await loadScript('academy-community-v21.js?v=21.0.0');
-      await loadScript('academy-accessibility-v22.js?v=22.0.0');
+      await loadScript('academy-accessibility-v22.js?v=22.0.1-evo');
       await loadScript('academy-experience-v30.js?v=30.0.1-evo');
       await loadScript('academy-learning-v31.js?v=31.0.0');
       await loadScript('academy-course-media-v37.js?v=37.0.0');
