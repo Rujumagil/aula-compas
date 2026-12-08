@@ -119,7 +119,8 @@
       await loadScript('supabase-compat-v1.js?v=1.1.0');
 
       await loadScript('academy-brand-v29.js?v=29.2.0-evo360.1');
-      await loadScript('app.js?v=evo360.1');
+      await loadScript('academy-evo360-lia-lab.js?v=1.0.0');
+      await loadScript('app.js?v=evo360.2-lia');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
       await loadScript('academy-freelance-v36.js?v=36.1.0-evo360.2');
