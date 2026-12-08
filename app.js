@@ -1057,7 +1057,7 @@ async function route() {
 }
 
 function renderShell(active) {
-  const activeNav = ['course', 'lesson'].includes(active)
+  const activeNav = ['login','signup'].includes(active) ? 'home' : ['course', 'lesson'].includes(active)
   ? 'courses'
   : ['builder', 'workspace'].includes(active)
     ? 'admin'
