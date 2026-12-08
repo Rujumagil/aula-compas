@@ -1,0 +1,147 @@
+(function(root,make){
+  const landing=make();
+  if(typeof module==='object'&&module.exports){module.exports=landing;return;}
+  const previousAuth=typeof renderAuth==='function'?renderAuth:null;
+  if(previousAuth)renderAuth=function evoPortalAccess(mode='login'){
+    const result=previousAuth(mode);
+    const story=app.querySelector('.academy-auth-story');
+    if(story){
+      const heading=story.querySelector('h2'),copy=story.querySelector('p');
+      if(heading)heading.textContent='Tu espacio de Compás EVO 360';
+      if(copy)copy.textContent='Retoma tu curso, practica con tus agentes y conserva los resultados en tu portafolio.';
+      for(const link of story.querySelectorAll('a')){
+        if(link.hostname==='www.proyectocompas.com')link.href='https://proyectocompas.app/';
+      }
+    }
+    const intro=app.querySelector('.auth-card .product-kicker');
+    if(intro)intro.textContent='COMPÁS EVO 360';
+    const submit=app.querySelector('#auth-form button[type=submit]');
+    if(submit&&mode==='login')submit.textContent='Ingresar';
+    return result;
+  };
+  const previous=typeof renderPublicCatalog==='function'?renderPublicCatalog:null;
+  if(previous)renderPublicCatalog=function evoPublicCatalog(section=''){
+    if(typeof state!=='undefined'&&state.session)return previous(section);
+    app.innerHTML=landing.markup();
+    landing.bind(app,section);
+  };
+})(globalThis,function(){
+  'use strict';
+  const courses=[
+    {name:'Posiciona tu marca con LIA',role:'Marketing · LIA',tag:'Curso piloto',theme:'pink',icon:'L',
+      goal:'Convierte una visita a tu página en una oportunidad de conversación.',
+      content:['Define a quién le vendes y qué puedes ofrecer.','Compara dos mensajes y elige el que mejor suene a tu marca.','Prepara tres publicaciones y mide consultas durante siete días.'],
+      result:'Una oferta lista para tu página y una forma de medirla.'},
+    {name:'Da seguimiento con NORA',role:'Seguimiento · NORA',tag:'En preparación',theme:'mint',icon:'N',
+      goal:'Sabe a quién dar seguimiento y qué paso dar después de cada conversación.',
+      content:['Distingue contactos nuevos, interesados y oportunidades activas.','Prepara mensajes de seguimiento con un siguiente paso claro.','Organiza tus pendientes por responsable y fecha.'],
+      result:'Un flujo de seguimiento que puedes aplicar en tu negocio.'},
+    {name:'Mide y decide con FARO',role:'Analítica · FARO',tag:'En preparación',theme:'blue',icon:'F',
+      goal:'Distingue lo que genera consultas de lo que solo recibe clics.',
+      content:['Establece tu punto de partida y elige qué medir.','Compara canales y registra el origen de las consultas.','Decide qué mantener, ajustar o dejar de hacer.'],
+      result:'Un tablero sencillo de resultados y una decisión de mejora.'},
+  ];
+  const plans=[
+    {name:'EVO Organiza',context:'Estás empezando a poner orden.',outcome:'Define tu oferta, documenta un proceso y mide un primer indicador.',agents:'LIA · CLARA · NORA · FARO'},
+    {name:'EVO Implementa',context:'Ya tienes una base y quieres aplicarla.',outcome:'Pon en marcha un flujo de captación, atención o seguimiento y compara resultados.',agents:'Suma ADRE · MARA · DELIVERY'},
+    {name:'EVO Dirige',context:'Quieres coordinar varias áreas.',outcome:'Define responsables, revisa indicadores y decide cómo mejorar varios procesos con ANDY.',agents:'Ruta ampliada con los especialistas del ecosistema'}
+  ];
+  const stages=[
+    ['Aprende','Ve el ejemplo y entiende para qué sirve el agente.'],
+    ['Gestiona','Con ANDY, define el encargo y el resultado que esperas.'],
+    ['Practica','Prueba, compara y corrige en el laboratorio.'],
+    ['Implementa','Lleva el trabajo a tu negocio y documenta qué pasó.']
+  ];
+  const anchors={programs:'cursos',routes:'metodo',instructor:'agentes'};
+  const contact='https://wa.me/5213336646803';
+  const choices=[
+    {key:'atraer',label:'Atraer más consultas',path:'LIA',description:'Empieza por una oferta clara para tu página y prueba dos mensajes.'},
+    {key:'seguimiento',label:'Dar seguimiento a mis prospectos',path:'NORA',description:'Empieza ordenando tus contactos, próximos pasos y fechas de seguimiento.'},
+    {key:'medir',label:'Saber qué está funcionando',path:'FARO',description:'Empieza por un indicador y separa las consultas del resto de la actividad.'}
+  ];
+  function resolveGoal(key){
+    const option=choices.find(goal=>goal.key===key);
+    if(!option)return null;
+    return {...option,href:contact+'?text='+encodeURIComponent('Hola, conocí Compás EVO 360 desde la portada de la academia. Mi objetivo es: '+option.label+'. Me interesa saber cómo empezar con '+option.path+' y consultar disponibilidad.')};
+  }
+  function cards(){
+    return courses.map(course=>`<article class="evo360-course" data-course-card>
+      <div class="evo360-course-top"><span class="evo360-avatar ${course.theme}" aria-hidden="true">${course.icon}</span><span class="evo360-status">${course.tag}</span></div>
+      <span class="evo360-label">${course.role}</span><h3>${course.name}</h3><p>${course.goal}</p>
+      <ul>${course.content.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <p class="evo360-result"><strong>Te llevas</strong><br>${course.result}</p></article>`).join('');
+  }
+  function markup(){
+    return `<div class="evo360-landing">
+      <header class="evo360-public-header">
+        <div class="evo360-container evo360-head">
+          <a class="evo360-logo" href="#catalog" aria-label="Compás EVO 360, inicio"><img src="brand/academy/icon.svg?v=29.2.0" alt="" width="42" height="42"><span>COMPÁS <b>EVO 360</b></span></a>
+          <nav class="evo360-nav" aria-label="Navegación de la portada"><a href="#catalog/metodo">El método</a><a href="#catalog/cursos">Cursos</a><a href="#catalog/agentes">Agentes</a><a href="#catalog/paquetes">Paquetes</a></nav>
+          <a class="evo360-button evo360-login" href="#login">Ingresar</a>
+        </div>
+      </header>
+      <main id="main-content">
+        <section class="evo360-container evo360-hero" aria-labelledby="evo360-headline">
+          <div class="evo360-hero-copy">
+            <span class="evo360-label">Escuela de dirección empresarial</span>
+            <h1 id="evo360-headline">Aprende con agentes.<br><em>Avanza en tu propio negocio.</em></h1>
+            <p>Compás EVO 360 es una academia para quienes dirigen un negocio. ANDY te ayuda a ordenar lo que quieres lograr y cada especialidad te enseña a usar un agente en un proyecto real.</p>
+            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/discovery">Encuentra tu ruta</a><a class="evo360-secondary" href="#catalog/cursos">Explorar los cursos</a></div>
+            <small>Discovery es gratis y no necesitas crear una cuenta.</small>
+          </div>
+          <aside class="evo360-project" aria-label="Ejemplo de proyecto">
+            <span class="evo360-label">Ejemplo · Café Aurora</span><h2>De tu oferta a tu primera campaña</h2>
+            <div class="evo360-project-row"><span class="evo360-avatar blue" aria-hidden="true">A</span><div><strong>ANDY · Define el encargo</strong><p>Atraer pedidos de desayuno de oficinas cercanas.</p></div></div>
+            <div class="evo360-project-row"><span class="evo360-avatar pink" aria-hidden="true">L</span><div><strong>LIA · Compara dos mensajes</strong><p>Uno abre con la oferta; el otro, con la necesidad.</p></div></div>
+            <div class="evo360-project-result"><span>Resultado</span><p>Una oferta para tu página y una forma de medir las consultas que genere.</p></div>
+          </aside>
+        </section>
+        <section class="evo360-band" id="metodo"><div class="evo360-container">
+          <div class="evo360-section-head"><div><span class="evo360-label">El método</span><h2>Tu negocio es el proyecto del curso.</h2></div><p>En cada especialidad pasas del ejemplo a una tarea que puedes poner en práctica. El resultado se guarda en tu portafolio.</p></div>
+          <div class="evo360-steps">${stages.map(([head,body],i)=>`<article><b>0${i+1}</b><h3>${head}</h3><p>${body}</p></article>`).join('')}</div>
+        </div></section>
+        <section class="evo360-container evo360-section" id="cursos">
+          <div class="evo360-section-head"><div><span class="evo360-label">Primeras especialidades</span><h2>Tres cursos, tres resultados.</h2></div><p>Un curso por especialista. El de LIA está en piloto; las otras especialidades siguen en preparación.</p></div>
+          <div class="evo360-grid">${cards()}</div>
+        </section>
+        <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">
+          <div><span class="evo360-label">Tu equipo de agentes</span><h2>ANDY coordina. Tú decides.</h2><p>Son 11 agentes en el ecosistema: ANDY y 10 especialistas. ANDY te ayuda a plantear la tarea, elegir el agente adecuado y revisar el resultado.</p><p>Practicar en el laboratorio no activa un agente en tu negocio. Tú decides qué aplicar, publicar o enviar.</p></div>
+          <ul class="evo360-agent-list"><li><strong>LIA</strong><span>Marketing y mensajes</span></li><li><strong>CLARA</strong><span>Operación y soporte</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>FARO</strong><span>Medición y análisis</span></li><li><strong>ADRE</strong><span>Ventas</span></li><li><strong>MARA</strong><span>Negociación y cierre</span></li><li><strong>DELIVERY</strong><span>Implementación</span></li></ul>
+        </div></section>
+        <section class="evo360-container evo360-section" id="paquetes">
+          <div class="evo360-section-head"><div><span class="evo360-label">Paquetes</span><h2>Elige cuánto quieres implementar.</h2></div><p>Los paquetes agrupan especialidades. ANDY y marketing forman parte de los tres. Consulta disponibilidad antes de inscribirte.</p></div>
+          <div class="evo360-grid">${plans.map(p=>`<article class="evo360-plan"><span class="evo360-label">${p.context}</span><h3>${p.name}</h3><p>${p.outcome}</p><small>${p.agents}</small></article>`).join('')}</div>
+        </section>
+        <section class="evo360-container evo360-section" id="discovery"><div class="evo360-discovery">
+          <div><span class="evo360-label">Discovery · primer paso gratuito</span><h2>¿Qué quieres mejorar primero?</h2><p>Elige un objetivo y te recomendamos por dónde empezar. Tú decides si quieres hablar con el equipo.</p></div>
+          <form><fieldset><legend>Elige tu objetivo</legend>${choices.map(c=>`<label><input type="radio" value="${c.key}" name="goal" required> ${c.label}</label>`).join('')}</fieldset>
+          <button class="evo360-button evo360-primary" type="submit">Ver mi recomendación</button>
+          <div class="evo360-recommend" hidden aria-live="polite"><strong data-route-name></strong><p data-route-copy></p>
+          <a data-contact href="${contact}" class="evo360-button evo360-login" target="_blank" rel="noopener noreferrer">Consultar disponibilidad por WhatsApp</a>
+          <small>La recomendación no pide tus datos ni envía un mensaje. Si abres WhatsApp, tú decides si lo envías.</small></div></form>
+        </div></section>
+      </main>
+      <footer class="evo360-container evo360-footer"><span>Compás EVO 360 · Compás Evolution</span><div><a href="#login">Ingresar</a><a href="https://proyectocompas.app/privacidad">Aviso de privacidad</a></div></footer>
+    </div>`;
+  }
+  function bind(root,section){
+    const shell=root.querySelector('.evo360-landing');
+    const form=shell.querySelector('form');
+    const result=shell.querySelector('.evo360-recommend');
+    form.addEventListener('change',()=>{result.hidden=true;});
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      const picked=resolveGoal(form.querySelector('input:checked')?.value);
+      if(!picked)return;
+      result.querySelector('[data-route-name]').textContent='Te recomendamos comenzar con '+picked.path+'.';
+      result.querySelector('[data-route-copy]').textContent=picked.description;
+      result.querySelector('[data-contact]').href=picked.href;
+      result.hidden=false;
+    });
+    const target=anchors[section]||section;
+    if(target && ['metodo','cursos','agentes','paquetes','discovery'].includes(target)){
+      requestAnimationFrame(()=>root.querySelector('#'+target)?.scrollIntoView({block:'start'}));
+    }else window.scrollTo({top:0});
+  }
+  return {markup,resolveGoal,bind};
+});

@@ -1,0 +1,62 @@
+.evo360-landing{--ink:#111d2c;--muted:#435365;--line:#dbe3eb;--blue:#1646b7;--soft:#f0f4fb;--white:#fff;background:#fbfcfe;color:var(--ink);min-height:100vh;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.evo360-landing *{box-sizing:border-box}
+.evo360-landing a{color:inherit;text-decoration:none}
+.evo360-landing :focus-visible{outline:3px solid #1c54cc;outline-offset:4px}
+.evo360-container{width:min(1160px,calc(100% - 44px));margin-inline:auto}
+.evo360-public-header{position:sticky;top:0;z-index:8;border-bottom:1px solid var(--line);background:#fbfcfe}
+.evo360-head{display:flex;justify-content:space-between;align-items:center;gap:1.2rem;min-height:4.5rem}
+.evo360-logo{display:inline-flex;align-items:center;gap:.55rem;font-weight:830;letter-spacing:.02em;white-space:nowrap}
+.evo360-logo b{color:var(--blue)}
+.evo360-nav{display:flex;gap:1.3rem;align-items:center;font-size:.92rem;font-weight:650}
+.evo360-nav a:hover,.evo360-footer a:hover,.evo360-secondary:hover{text-decoration:underline}
+.evo360-landing .evo360-button{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.66rem 1.05rem;border-radius:.65rem;border:1px solid transparent;font-weight:720;text-align:center;cursor:pointer}
+.evo360-landing .evo360-primary{background:var(--blue);color:#fff}
+.evo360-landing .evo360-login{background:#fff;color:var(--ink);border-color:#bdc9d7}
+.evo360-landing .evo360-button:hover{filter:brightness(.94)}
+.evo360-hero{display:grid;grid-template-columns:1.3fr .95fr;gap:clamp(2rem,5vw,5rem);align-items:center;padding-block:clamp(3.4rem,7vw,6.8rem)}
+.evo360-label{display:block;font-size:.8rem;font-weight:790;letter-spacing:.055em;text-transform:uppercase;color:var(--blue)}
+.evo360-landing h1,.evo360-landing h2,.evo360-landing h3{line-height:1.11;letter-spacing:-.038em;margin:0;color:var(--ink)}
+.evo360-landing h1{font-size:clamp(2.7rem,5.5vw,5.1rem);margin:.8rem 0 1.15rem}
+.evo360-landing h1 em{color:var(--blue);font-style:normal}
+.evo360-landing h2{font-size:clamp(2rem,3.3vw,3rem);margin:.35rem 0 .7rem}
+.evo360-landing h3{font-size:1.45rem;margin:.4rem 0 .6rem}
+.evo360-landing p{font-size:1rem;line-height:1.6;color:var(--muted);margin:.45rem 0 .85rem}
+.evo360-hero-copy>p{font-size:clamp(1.05rem,1.8vw,1.27rem);max-width:37rem}
+.evo360-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:1.5rem 0 .8rem}
+.evo360-secondary{font-weight:700}
+.evo360-landing small{font-size:.89rem;line-height:1.4;color:var(--muted)}
+.evo360-project{border:1px solid #c9d8f0;border-radius:1.35rem;padding:clamp(1.2rem,3vw,2rem);background:linear-gradient(150deg,#e7efff,#f9fbff 72%);box-shadow:0 18px 44px #173b7014}
+.evo360-project h2{font-size:clamp(1.7rem,2.9vw,2.4rem);margin:.62rem 0 1rem}
+.evo360-project-row{display:flex;gap:.75rem;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.85rem;margin:.55rem 0}
+.evo360-project-row p,.evo360-project-result p{margin:.2rem 0;font-size:.91rem}
+.evo360-project-result{padding:.85rem 0 0}
+.evo360-project-result span{font-size:.8rem;color:var(--blue);font-weight:800;text-transform:uppercase}
+.evo360-avatar{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:.75rem;font-size:1.05rem;font-weight:820}
+.evo360-avatar.blue{background:#dfebff;color:#1842a7}.evo360-avatar.pink{background:#f1e7fb;color:#6d3995}.evo360-avatar.mint{background:#d9f3e6;color:#176547}
+.evo360-section,.evo360-band{padding-block:clamp(2.9rem,5.6vw,5.4rem);scroll-margin-top:5rem}
+.evo360-band{background:var(--soft);border-block:1px solid var(--line)}
+.evo360-section-head{display:grid;grid-template-columns:1.2fr .7fr;align-items:end;gap:1.5rem;margin-bottom:1.45rem}
+.evo360-grid,.evo360-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.evo360-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.evo360-course,.evo360-plan,.evo360-steps article{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.25rem;min-width:0}
+.evo360-course{display:flex;flex-direction:column}
+.evo360-course-top{display:flex;align-items:center;justify-content:space-between;gap:.35rem;margin-bottom:.9rem}
+.evo360-status{font-weight:690;font-size:.8rem;padding:.25rem .5rem;border-radius:1rem;background:#edf2f9;color:#2f4765}
+.evo360-course ul{padding-inline-start:1.1rem;line-height:1.55;margin:.4rem 0 1.15rem}
+.evo360-course li+li{margin-top:.45rem}
+.evo360-landing .evo360-result{margin-top:auto;background:#eef4ff;border-radius:.7rem;padding:.8rem;color:#182b49}
+.evo360-steps b{color:var(--blue);font-size:1rem}
+.evo360-agents{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:start}
+.evo360-agent-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;padding:0;margin:0}
+.evo360-agent-list li{background:#fff;border-radius:.65rem;padding:.72rem .85rem;border:1px solid var(--line);display:grid;gap:.2rem}
+.evo360-agent-list span{color:var(--muted);font-size:.9rem}
+.evo360-discovery{display:grid;grid-template-columns:1fr 1fr;gap:2rem;background:#edf3ff;border:1px solid #c9d8f0;border-radius:1.3rem;padding:clamp(1.2rem,4vw,2.7rem)}
+.evo360-discovery fieldset{border:0;padding:0;margin:0 0 1rem;font-weight:650}
+.evo360-discovery label{display:flex;align-items:center;gap:.6rem;padding:.66rem .72rem;margin:.48rem 0;background:#fff;border:1px solid var(--line);border-radius:.6rem;line-height:1.4;cursor:pointer}
+.evo360-discovery input{accent-color:var(--blue)}
+.evo360-recommend{padding:1rem;margin-top:.85rem;background:#fff;border-radius:.6rem;border:1px solid var(--line)}
+.evo360-recommend small{display:block;margin-top:.6rem}
+.evo360-footer{padding-block:1.4rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;color:var(--muted)}
+.evo360-footer div{display:flex;gap:1rem}
+@media(max-width:860px){.evo360-hero,.evo360-section-head,.evo360-discovery{grid-template-columns:1fr;gap:1.25rem}.evo360-nav{gap:.65rem}.evo360-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.evo360-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.evo360-container{width:calc(100% - 30px)}.evo360-head{flex-wrap:wrap;gap:.4rem;padding:.5rem 0}.evo360-nav{order:3;width:100%;justify-content:space-between;font-size:.88rem}.evo360-nav a{padding:.35rem 0}.evo360-grid,.evo360-agents{grid-template-columns:1fr;gap:.9rem}.evo360-course,.evo360-plan,.evo360-steps article{padding:.95rem}.evo360-hero{padding-top:2.75rem}.evo360-section,.evo360-band{scroll-margin-top:7rem}}

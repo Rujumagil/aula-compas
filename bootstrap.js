@@ -145,6 +145,7 @@
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
       await loadScript('academy-evo360-home.js?v=1.0.0');
+      await loadScript('academy-evo360-landing.js?v=1.0.0');
 
       ensureVisualLayers();
 

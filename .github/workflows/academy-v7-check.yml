@@ -49,7 +49,7 @@ jobs:
           node --check sw.js
 
       - name: Test EVO 360 home and LIA lab
-        run: node --test tests/evo360-home.test.cjs tests/evo360-lia-lab.test.cjs
+        run: node --test tests/evo360-home.test.cjs tests/evo360-lia-lab.test.cjs tests/evo360-landing.test.cjs
 
       - name: Validate manifest
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest ok')"
