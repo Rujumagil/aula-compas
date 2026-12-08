@@ -98,12 +98,15 @@
         </section>
         <section class="evo360-container evo360-section" id="paquetes">
           <div class="evo360-section-head"><div><span class="evo360-label">Precios de lanzamiento</span><h2>Planes y precios</h2></div><p>Pago único por ${pricing.duration} días. Sin renovación automática. ANDY y marketing están previstos en los tres planes.</p></div>
-          <div class="evo360-grid">${pricing.plans.map(p=>`<article class="evo360-plan" data-price-plan="${p.id}">
+          <div class="evo360-grid">${pricing.plans.map(p=>{
+            const recommended=p.id==='implementa';
+            return `<article class="evo360-plan${recommended?' evo360-plan-recommended':''}" data-price-plan="${p.id}">
+            ${recommended?'<span class="evo360-recommended-badge">Plan recomendado</span>':''}
             <span class="evo360-label">${p.audience}</span><h3>${p.name}</h3>
             <div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>
             <p>${p.outcome}</p><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
             <a class="evo360-button evo360-login evo360-plan-cta" href="${pricing.contact(p)}" target="_blank" rel="noopener noreferrer">Me interesa <span class="evo360-sr-only">${p.name}</span></a>
-          </article>`).join('')}</div>
+          </article>`;}).join('')}</div>
           <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma cupos y especialidades disponibles. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. Los botones abren WhatsApp: no se realiza ningún cobro.</p>
         </section>
         <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">

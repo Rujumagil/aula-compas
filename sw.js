@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v6-precios';
+const CACHE = 'compas-evo360-v7-plan-azul';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -67,8 +67,8 @@ const STATIC_ASSETS = [
   './bootstrap.js?v=evo360.6-precios',
   './academy-evo360-plans.js?v=1.0.0',
   './academy-evo360-sales.js?v=1.1.0-precios',
-  './academy-evo360-landing.js?v=1.2.0-precios',
-  './academy-evo360-landing.css?v=1.2.0-precios',
+  './academy-evo360-landing.js?v=1.3.0-plan-azul',
+  './academy-evo360-landing.css?v=1.3.0-plan-azul',
   './supabase-config.js?v=7.0.0',
   './manifest.json?v=29.0.0',
   './brand/academy/icon.svg?v=29.2.0',

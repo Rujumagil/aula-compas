@@ -80,6 +80,12 @@
 .evo360-plan ul{padding-inline-start:1.15rem;line-height:1.55;margin:.45rem 0 1rem}
 .evo360-plan li+li{margin-top:.45rem}
 .evo360-plan .evo360-plan-cta{margin-top:auto;width:100%}
+.evo360-plan-recommended{position:relative;background:#14388f;border-color:#14388f;color:#fff;box-shadow:0 10px 24px #14388f2e}
+.evo360-landing .evo360-plan-recommended :is(h3,p,small,.evo360-price,.evo360-label){color:#fff}
+.evo360-recommended-badge{display:inline-flex;position:absolute;top:-.82rem;left:1rem;border-radius:999px;background:#dbe9ff;color:#142c69;padding:.24rem .64rem;font-size:.78rem;font-weight:800;line-height:1.35}
+.evo360-plan-recommended .evo360-plan-cta{color:#14388f;border-color:#fff}
+.evo360-landing .evo360-plan-recommended :focus-visible{outline-color:#fbd777}
+@media(max-width:580px){#paquetes>.evo360-grid{row-gap:1.3rem}.evo360-plan-recommended{padding-top:1.15rem}}
 .evo360-landing .evo360-pricing-note{margin:1.2rem 0 0;padding:1rem;background:var(--soft);border-radius:.7rem}
 .evo360-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .evo360-sales-cta [data-sales-prices]:not([hidden]){display:block;margin-top:.6rem}
