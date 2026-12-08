@@ -8,7 +8,7 @@
   const COURSE_MEDIA_HREF = 'academy-course-media-v37.css?v=37.0.0';
   const JOURNEY_HREF = 'academy-premium-journey-v32.css?v=32.0.0';
   const COMMUNITY_HREF = 'academy-premium-community-v33.css?v=33.0.0';
-  const EVO_HOME_HREF = 'academy-evo360-home.css?v=1.5.0-novedades';
+  const EVO_HOME_HREF = 'academy-evo360-home.css?v=1.6.0-portadas';
   const PUSH_HREF = 'academy-push-v34.css?v=34.0.0';
 
   function preservePasswordRecoveryIntent() {
@@ -141,7 +141,7 @@
       await loadScript('academy-premium-journey-v32.js?v=32.0.0');
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
-      await loadScript('academy-evo360-home.js?v=1.4.0-novedades');
+      await loadScript('academy-evo360-home.js?v=1.5.0-portadas');
       window.Evo360PublicLanding?.installAuth?.();
       await window.startEvoAcademy?.();
 

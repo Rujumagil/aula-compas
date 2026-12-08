@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#10253f"/><stop offset="1" stop-color="#235788"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#bdd8f3" opacity=".19"/></pattern>
+    <linearGradient id="sweep"><stop stop-color="#b9ddff" stop-opacity="0"/><stop offset="1" stop-color="#9dd7f8" stop-opacity=".33"/></linearGradient>
+  </defs>
+  <rect width="800" height="320" fill="url(#bg)"/>
+  <rect width="800" height="320" fill="url(#grid)"/>
+  <path d="M99 255H702M99 65H702" stroke="#9fc6ee" opacity=".2"/>
+  <g fill="none" stroke="#9dc5eb" opacity=".55">
+    <circle cx="400" cy="160" r="111"/><circle cx="400" cy="160" r="84"/><circle cx="400" cy="160" r="57"/>
+    <path d="M289 160h222M400 49v222"/><path d="m322 82 156 156m0-156L322 238" opacity=".55"/>
+  </g>
+  <path d="M400 160 420 51a111 111 0 0 1 87 80Z" fill="url(#sweep)"/>
+  <path d="M179 160h110l17-16 20 35 17-27 19 8 19-42 18 83 20-56 19 15 19-25 13 16h148" fill="none" stroke="#f8d274" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="468" cy="88" r="6" fill="#ffe08c"/><circle cx="468" cy="88" r="13" stroke="#f8d274" fill="none"/>
+  <path d="M148 238v20h20m464 0h20v-20M148 82V62h20m464 0h20v20" fill="none" stroke="#a4cbf4" opacity=".55"/>
+</svg>

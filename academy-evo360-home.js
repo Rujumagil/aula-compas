@@ -117,26 +117,35 @@
       <header><h2 id="evo-developments-title">Novedades y oportunidades</h2><p>Ideas para tu negocio, lo que viene en el aula y formas de conectar con otros negocios.</p></header>
       <div class="evo-development-grid">
         <article class="evo-development-card evo-radar">
-          <span class="evo-development-meta">NOTICIAS DE IA</span><h3>Google presenta Gemini 4 Live</h3>
-          <p>Google anunció mejoras en sus conversaciones de voz y traducción en tiempo real. Una forma de probarlo en tu negocio: ensaya cómo responderías una duda de venta con un cliente ficticio.</p>
-          <time datetime="2026-12-02">2 dic 2026 · Google</time>
-          <a class="evo-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">Leer anuncio de Google <span aria-hidden="true">↗</span></a>
+          <img class="evo-editorial-cover" src="brand/evo360/editorial/radar-ia.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
+          <div class="evo-card-editorial-body">
+            <span class="evo-development-meta">NOTICIAS DE IA</span><h3>Google presenta Gemini 4 Live</h3>
+            <p>Mejoras en voz y traducción en tiempo real. Para probarlo, ensaya una conversación de venta con un cliente ficticio.</p>
+            <time datetime="2026-12-02">2 dic 2026 · Google</time>
+            <footer><a class="evo-link" href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" target="_blank" rel="noopener noreferrer">Leer anuncio de Google <span aria-hidden="true">↗</span></a></footer>
+          </div>
         </article>
         <article class="evo-development-card">
-          <span class="evo-development-meta">LO QUE SIGUE</span><h3>Próximos cursos</h3>
-          ${upcoming.length ? `<ul class="evo-upcoming-list">${upcoming.map(x=>`<li><strong>${esc(x.name)}</strong><span>${esc(x.tag)}</span></li>`).join('')}</ul><p>Sin fecha de apertura confirmada.</p>` : '<p>Las especialidades nuevas aparecerán aquí cuando se anuncien.</p>'}
-          <a class="evo-link" href="#catalog">Ver especialidades <span aria-hidden="true">→</span></a>
+          <img class="evo-editorial-cover" src="brand/evo360/editorial/proximos-cursos.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
+          <div class="evo-card-editorial-body">
+            <span class="evo-development-meta">LO QUE SIGUE</span><h3>Próximos cursos</h3>
+            ${upcoming.length ? `<ul class="evo-upcoming-list">${upcoming.map(x=>`<li><strong>${esc(x.name)}</strong><span>${esc(x.tag)}</span></li>`).join('')}</ul><p>Sin fecha de apertura confirmada.</p>` : '<p>Las especialidades nuevas aparecerán aquí cuando se anuncien.</p>'}
+            <footer><a class="evo-link" href="#catalog">Ver especialidades <span aria-hidden="true">→</span></a></footer>
+          </div>
         </article>
         <article class="evo-development-card evo-network">
-          <span class="evo-development-meta">PILOTO DE VINCULACIÓN</span><h3>Red Comercial Compás</h3>
-          <p>¿Ofreces un producto o servicio, o buscas un proveedor para tu negocio? Cuéntale al equipo de Compás qué necesitas.</p>
-          <details><summary>Participar en la red</summary>
-            <div class="evo-network-options">
-              <a class="evo-link" href="${esc(offer)}" target="_blank" rel="noopener noreferrer">Quiero ofrecer un producto o servicio</a>
-              <a class="evo-link" href="${esc(request)}" target="_blank" rel="noopener noreferrer">Busco un proveedor</a>
-            </div>
-            <small>Cada opción abre WhatsApp. Tú decides si envías el mensaje; no se crea un perfil público.</small>
-          </details>
+          <img class="evo-editorial-cover" src="brand/evo360/editorial/red-comercial.svg" width="800" height="320" alt="" loading="lazy" decoding="async">
+          <div class="evo-card-editorial-body">
+            <span class="evo-development-meta">PILOTO DE VINCULACIÓN</span><h3>Red Comercial Compás</h3>
+            <p>Ofrece un producto o servicio, o cuéntale al equipo qué proveedor buscas para tu negocio.</p>
+            <footer><details><summary>Participar en la red</summary>
+              <div class="evo-network-options">
+                <a class="evo-link" href="${esc(offer)}" target="_blank" rel="noopener noreferrer">Quiero ofrecer un producto o servicio</a>
+                <a class="evo-link" href="${esc(request)}" target="_blank" rel="noopener noreferrer">Busco un proveedor</a>
+              </div>
+              <small>Cada opción abre WhatsApp. Tú decides si envías el mensaje; no se crea un perfil público.</small>
+            </details></footer>
+          </div>
         </article>
       </div>
     </section>`;
