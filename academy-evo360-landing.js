@@ -1,7 +1,13 @@
 (function(root,make){
   const landing=make();
   if(typeof module==='object'&&module.exports){module.exports=landing;return;}
+  root.Evo360PublicLanding=landing;
+  let authInstalled=false;
+  landing.installAuth=function(){
+  if(authInstalled)return;
   const previousAuth=typeof renderAuth==='function'?renderAuth:null;
+  if(!previousAuth)return;
+  authInstalled=true;
   if(previousAuth)renderAuth=function evoPortalAccess(mode='login'){
     const result=previousAuth(mode);
     const story=app.querySelector('.academy-auth-story');
@@ -19,11 +25,6 @@
     if(submit&&mode==='login')submit.textContent='Ingresar';
     return result;
   };
-  const previous=typeof renderPublicCatalog==='function'?renderPublicCatalog:null;
-  if(previous)renderPublicCatalog=function evoPublicCatalog(section=''){
-    if(typeof state!=='undefined'&&state.session)return previous(section);
-    app.innerHTML=landing.markup();
-    landing.bind(app,section);
   };
 })(globalThis,function(){
   'use strict';
@@ -41,11 +42,7 @@
       content:['Establece tu punto de partida y elige qué medir.','Compara canales y registra el origen de las consultas.','Decide qué mantener, ajustar o dejar de hacer.'],
       result:'Un tablero sencillo de resultados y una decisión de mejora.'},
   ];
-  const plans=[
-    {name:'EVO Organiza',context:'Estás empezando a poner orden.',outcome:'Define tu oferta, documenta un proceso y mide un primer indicador.',agents:'LIA · CLARA · NORA · FARO'},
-    {name:'EVO Implementa',context:'Ya tienes una base y quieres aplicarla.',outcome:'Pon en marcha un flujo de captación, atención o seguimiento y compara resultados.',agents:'Suma ADRE · MARA · DELIVERY'},
-    {name:'EVO Dirige',context:'Quieres coordinar varias áreas.',outcome:'Define responsables, revisa indicadores y decide cómo mejorar varios procesos con ANDY.',agents:'Ruta ampliada con los especialistas del ecosistema'}
-  ];
+  const pricing=typeof module==='object'&&module.exports?require('./academy-evo360-plans.js'):globalThis.Evo360Plans;
   const stages=[
     ['Aprende','Ve el ejemplo y entiende para qué sirve el agente.'],
     ['Gestiona','Con ANDY, define el encargo y el resultado que esperas.'],
@@ -76,7 +73,7 @@
       <header class="evo360-public-header">
         <div class="evo360-container evo360-head">
           <a class="evo360-logo" href="#catalog" aria-label="Compás EVO 360, inicio"><img src="brand/academy/icon.svg?v=29.2.0" alt="" width="42" height="42"><span>COMPÁS <b>EVO 360</b></span></a>
-          <nav class="evo360-nav" aria-label="Navegación de la portada"><a href="#catalog/metodo">El método</a><a href="#catalog/cursos">Cursos</a><a href="#catalog/agentes">Agentes</a><a href="#catalog/paquetes">Paquetes</a></nav>
+          <nav class="evo360-nav" aria-label="Navegación de la portada"><a href="#catalog/metodo">El método</a><a href="#catalog/cursos">Cursos</a><a href="#catalog/agentes">Agentes</a><a href="#catalog/paquetes">Planes y precios</a></nav>
           <a class="evo360-button evo360-login" href="#login">Ingresar</a>
         </div>
       </header>
@@ -86,7 +83,7 @@
             <span class="evo360-label">Escuela de dirección empresarial</span>
             <h1 id="evo360-headline">Aprende con agentes.<br><em>Avanza en tu propio negocio.</em></h1>
             <p>Compás EVO 360 es una academia para quienes dirigen un negocio. ANDY te ayuda a ordenar lo que quieres lograr y cada especialidad te enseña a usar un agente en un proyecto real.</p>
-            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/conversar">Probar a ANDY y ADRE</a><a class="evo360-secondary" href="#catalog/cursos">Explorar los cursos</a></div>
+            <div class="evo360-hero-actions"><a class="evo360-button evo360-primary" href="#catalog/conversar">Probar a ANDY y ADRE</a><a class="evo360-secondary" href="#catalog/paquetes">Ver planes y precios</a></div>
             <small>Pregunta sin costo y sin crear una cuenta.</small>
           </div>
           ${globalThis.Evo360Sales?.markup() || ''}
@@ -99,14 +96,20 @@
           <div class="evo360-section-head"><div><span class="evo360-label">Primeras especialidades</span><h2>Tres cursos, tres resultados.</h2></div><p>Un curso por especialista. El de LIA está en piloto; las otras especialidades siguen en preparación.</p></div>
           <div class="evo360-grid">${cards()}</div>
         </section>
+        <section class="evo360-container evo360-section" id="paquetes">
+          <div class="evo360-section-head"><div><span class="evo360-label">Precios de lanzamiento</span><h2>Planes y precios</h2></div><p>Pago único por ${pricing.duration} días. Sin renovación automática. ANDY y marketing están previstos en los tres planes.</p></div>
+          <div class="evo360-grid">${pricing.plans.map(p=>`<article class="evo360-plan" data-price-plan="${p.id}">
+            <span class="evo360-label">${p.audience}</span><h3>${p.name}</h3>
+            <div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>
+            <p>${p.outcome}</p><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
+            <a class="evo360-button evo360-login evo360-plan-cta" href="${pricing.contact(p)}" target="_blank" rel="noopener noreferrer">Me interesa <span class="evo360-sr-only">${p.name}</span></a>
+          </article>`).join('')}</div>
+          <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma cupos y especialidades disponibles. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. Los botones abren WhatsApp: no se realiza ningún cobro.</p>
+        </section>
         <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">
           <div><span class="evo360-label">Tu equipo de agentes</span><h2>ANDY coordina. Tú decides.</h2><p>Son 11 agentes en el ecosistema: ANDY y 10 especialistas. ANDY te ayuda a plantear la tarea, elegir el agente adecuado y revisar el resultado.</p><p>Practicar en el laboratorio no activa un agente en tu negocio. Tú decides qué aplicar, publicar o enviar.</p></div>
           <ul class="evo360-agent-list"><li><strong>ADRE</strong><span>Ventas y orientación comercial</span></li><li><strong>LIA</strong><span>Marketing y mensajes</span></li><li><strong>CLARA</strong><span>Operación y soporte</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>FARO</strong><span>Medición y análisis</span></li><li><strong>MARA</strong><span>Negociación y cierre</span></li><li><strong>DELIVERY</strong><span>Implementación</span></li></ul>
         </div></section>
-        <section class="evo360-container evo360-section" id="paquetes">
-          <div class="evo360-section-head"><div><span class="evo360-label">Paquetes</span><h2>Elige cuánto quieres implementar.</h2></div><p>Los paquetes agrupan especialidades. ANDY y marketing forman parte de los tres. Consulta disponibilidad antes de inscribirte.</p></div>
-          <div class="evo360-grid">${plans.map(p=>`<article class="evo360-plan"><span class="evo360-label">${p.context}</span><h3>${p.name}</h3><p>${p.outcome}</p><small>${p.agents}</small></article>`).join('')}</div>
-        </section>
         <section class="evo360-container evo360-section" id="discovery"><div class="evo360-discovery">
           <div><span class="evo360-label">Discovery · primer paso gratuito</span><h2>¿Qué quieres mejorar primero?</h2><p>Elige un objetivo y te recomendamos por dónde empezar. Tú decides si quieres hablar con el equipo.</p></div>
           <form><fieldset><legend>Elige tu objetivo</legend>${choices.map(c=>`<label><input type="radio" value="${c.key}" name="goal" required> ${c.label}</label>`).join('')}</fieldset>

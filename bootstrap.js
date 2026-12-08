@@ -120,7 +120,10 @@
 
       await loadScript('academy-brand-v29.js?v=29.2.0-evo360.1');
       await loadScript('academy-evo360-lia-lab.js?v=1.0.0');
-      await loadScript('app.js?v=evo360.2-lia');
+      await loadScript('academy-evo360-plans.js?v=1.0.0');
+      await loadScript('academy-evo360-sales.js?v=1.1.0-precios');
+      await loadScript('academy-evo360-landing.js?v=1.2.0-precios');
+      await loadScript('app.js?v=evo360.3-precios');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
       await loadScript('academy-freelance-v36.js?v=36.1.0-evo360.2');
@@ -145,16 +148,10 @@
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
       await loadScript('academy-evo360-home.js?v=1.0.0');
-      await loadScript('academy-evo360-sales.js?v=1.0.0');
-      await loadScript('academy-evo360-landing.js?v=1.1.0');
+      window.Evo360PublicLanding?.installAuth?.();
+      await window.startEvoAcademy?.();
 
       ensureVisualLayers();
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=37.2.0', { updateViaCache: 'none' })
-          .then(registration => registration.update())
-          .catch(error => console.warn('No se pudo actualizar el service worker V37.2:', error));
-      }
 
       setTimeout(() => {
         if (document.querySelector('.loading-card')) {

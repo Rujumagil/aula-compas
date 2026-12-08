@@ -9,9 +9,11 @@ test('responde dudas de cursos y distingue el piloto de próximas especialidades
 test('clasifica objetivos y recomienda el agente o plan acorde',()=>{
  for(const [question,target] of [['Necesito más consultas','attract'],['pierdo prospectos','follow'],['¿Cómo puedo medir resultados?','measure'],['Estoy empezando desde cero','organize'],['Ya tengo un proceso','implement'],['Coordino varias áreas','lead']])assert.equal(classify(question),target);
 });
-test('no cotiza ni inventa ofertas o cupos',()=>{
+test('ADRE usa los tres precios autorizados, sin inventar cupos',()=>{
  const v=answer('¿Cuánto cuesta la promoción?');
- assert.equal(v.key,'price');assert(!/\$|\d{3}/.test(v.answer));assert(v.contact);
+ assert.equal(v.key,'price');assert(v.contact&&v.seePlans);
+ for(const price of ['$2,990 MXN','$6,490 MXN','$12,490 MXN'])assert(v.answer.includes(price));
+ assert(v.answer.includes('pago único')&&v.answer.includes('90 días'));
 });
 test('impide copiar contacto personal a WhatsApp y no obedece temas inventados',()=>{
  const email='cliente@example.com';

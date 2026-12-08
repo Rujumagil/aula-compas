@@ -8,6 +8,7 @@ test('muestra tres cursos, tres paquetes y un ingreso separado de captación',()
  for(const name of ['EVO Organiza','EVO Implementa','EVO Dirige'])assert(html.includes(name));
  assert.match(html,/<header[^>]*>[\s\S]+href="#login">Ingresar<\/a>[\s\S]*<\/header>/);
  assert.match(html,/href="#catalog\/conversar">Probar a ANDY y ADRE/);
+ assert.match(html,/href="#catalog\/paquetes">Ver planes y precios/);
  assert(!html.includes('Capacitación oficial para crecer como Freelance'));
  assert.equal((html.match(/En preparación/g)||[]).length,2);
 });

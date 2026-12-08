@@ -279,7 +279,7 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=6.0.15', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=evo360.6', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(console.error);
   }
@@ -947,7 +947,12 @@ async function route() {
   const [page, id, lessonId] = hash.split('/');
 
   if (!state.session) {
-    if (page === 'catalog') return renderPublicCatalog(id);
+    if (page === 'catalog') {
+      const publicLanding = window.Evo360PublicLanding;
+      if (!publicLanding) return renderPublicCatalog(id);
+      app.innerHTML = publicLanding.markup();
+      return publicLanding.bind(app, id);
+    }
     return renderAuth();
   }
 
@@ -4309,8 +4314,10 @@ function bindBlockBuilder(course, lesson, initialBlocks) {
 }
 
 window.addEventListener('hashchange', route);
-window.addEventListener('load', () => {
-  init().catch(error => {
+let evoAcademyInit;
+window.startEvoAcademy = function startEvoAcademy() {
+  if (evoAcademyInit) return evoAcademyInit;
+  evoAcademyInit = init().catch(error => {
     console.error('Fallo al iniciar Aula Compás:', error);
     app.innerHTML = `
       <main class="login-screen">
@@ -4325,4 +4332,6 @@ window.addEventListener('load', () => {
         </section>
       </main>`;
   });
-});
+  return evoAcademyInit;
+};
+window.addEventListener('load', window.startEvoAcademy, { once: true });

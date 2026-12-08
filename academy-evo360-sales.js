@@ -5,6 +5,7 @@
 })(globalThis,function(){
   'use strict';
   const CONTACT='https://wa.me/5213336646803';
+  const pricing=typeof module==='object'&&module.exports?require('./academy-evo360-plans.js'):globalThis.Evo360Plans;
   const chips=[
     ['course','¿Qué cursos hay?'],['plans','¿Qué incluye cada paquete?'],['recommend','¿Por dónde empiezo?'],['price','¿Cuánto cuesta?']
   ];
@@ -12,7 +13,7 @@
     method:{answer:'Compás EVO 360 es una academia para dueños de negocio. Aprendes, preparas el encargo con ANDY, practicas con un especialista y aplicas el resultado a tu propio proyecto.',next:'¿Qué quieres mejorar primero: atraer consultas, dar seguimiento o medir resultados?'},
     course:{answer:'El piloto es «Posiciona tu marca con LIA»: trabajas una oferta para tu página, comparas dos mensajes y defines cómo medir las consultas. NORA (seguimiento) y FARO (medición) son las dos especialidades propuestas que siguen en preparación.',next:'¿Te interesa empezar por atraer consultas o ya recibes y quieres darles seguimiento?'},
     plans:{answer:'EVO Organiza te ayuda a ordenar tu oferta y un primer proceso. EVO Implementa añade práctica para poner un flujo en marcha y medirlo. EVO Dirige se enfoca en coordinar varias áreas con ANDY. Marketing está previsto en las tres rutas.',next:'¿Ya tienes un proceso definido o quieres armarlo desde cero?'},
-    price:{answer:'Hoy no hay un precio confirmado en la portada. Puedes probar esta orientación sin costo; para tarifa, cupos y fechas te paso con el equipo comercial si quieres. No necesitas pagar ni crear una cuenta para preguntar.',contact:true},
+    price:{answer:pricing?.summary()||'Consulta con el equipo los precios y la disponibilidad de lanzamiento.',contact:true,seePlans:true},
     agents:{answer:'ANDY coordina tu recorrido. ADRE es el especialista comercial: te orienta antes de inscribirte. LIA trabaja marketing, CLARA operación, NORA seguimiento, FARO medición, MARA cierre y DELIVERY implementación. El acceso depende de la especialidad o paquete.',next:'¿Quieres saber qué agente te conviene según tu objetivo?'},
     website:{answer:'La propuesta para alumnos incluye el diseño de una página para aplicar lo aprendido. El alojamiento corre por cuenta del negocio; el dominio, si hace falta uno nuevo, se cotiza por separado. El equipo te puede confirmar el alcance antes de inscribirte.',contact:true},
     access:{answer:'Si ya tienes cuenta, usa «Ingresar» arriba. Si quieres conocer cupos, fechas o cómo entrar al piloto de LIA, el equipo comercial te puede orientar. No te inscribo ni tomo pagos desde este chat.',contact:true,login:true},
@@ -72,7 +73,7 @@
       <form class="evo360-sales-form"><label for="evo360-sales-question">Tu pregunta</label>
       <div><input id="evo360-sales-question" name="question" maxlength="350" autocomplete="off" required placeholder="Ej. Ya tengo clientes, ¿qué curso me sirve?"><button class="evo360-button evo360-primary" type="submit">Preguntar</button></div></form>
       <p class="evo360-sales-note">No escribas datos personales. El chat no envía mensajes a terceros.</p>
-      <div class="evo360-sales-cta" hidden><a data-sales-contact class="evo360-button evo360-login" href="${CONTACT}" target="_blank" rel="noopener noreferrer">Continuar con el equipo por WhatsApp</a><small>Tú decides si envías el mensaje.</small></div>
+      <div class="evo360-sales-cta" hidden><a data-sales-contact class="evo360-button evo360-login" href="${CONTACT}" target="_blank" rel="noopener noreferrer">Continuar con el equipo por WhatsApp</a><a data-sales-prices href="#catalog/paquetes" class="evo360-secondary" hidden>Ver planes y precios</a><small>Tú decides si envías el mensaje.</small></div>
     </aside>`;
   }
   const turns=[{who:'ANDY',text:greeting}];let last=null;
@@ -89,7 +90,8 @@
       }));
       log.scrollTop=log.scrollHeight;
       cta.hidden=!last?.contact;
-      if(last?.contact)cta.querySelector('a').href=contactFor(last);
+      if(last?.contact)cta.querySelector('[data-sales-contact]').href=contactFor(last);
+      cta.querySelector('[data-sales-prices]').hidden=!last?.seePlans;
     };
     async function send(question,key){
       if(busy)return;
