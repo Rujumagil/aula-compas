@@ -101,7 +101,7 @@ test('inicio de LIA muestra etapas y avance real sin inventar un borrador',()=>{
  assert.match(html,/value="25"/);
  assert.match(html,/aria-current="step">[\s\S]*?<strong>Gestionar<\/strong>/);
  assert.match(html,/#lesson\/lia\/two/);
- assert.match(html,/Entregable del curso/);
+ assert.match(html,/Entregables del curso/);
  assert.doesNotMatch(html,/Retomar mi práctica|Mi biblioteca/);
 });
 
@@ -111,7 +111,9 @@ test('novedades muestran fuente oficial, estados y dos acciones voluntarias dist
  assert.match(html,/https:\/\/blog\.google/);
  assert.match(html,/Da seguimiento con NORA[\s\S]*En preparación/);
  assert.match(html,/Sin fecha de apertura confirmada/);
- assert.match(html,/<summary>Participar en la red<\/summary>/);
+ assert(html.indexOf("Red Comercial Compás") < html.indexOf("Google presenta Gemini 4 Live"));
+ assert.match(html,/Ofrecer un producto o servicio/);
+ assert.match(html,/Buscar un proveedor/);
  const links=[...html.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map(m=>new URL(m[1]).searchParams.get('text'));
  assert.equal(links.length,2);
  assert.match(links[0],/ofrecer un producto o servicio/);
@@ -126,7 +128,7 @@ test('cada tarjeta informativa tiene su portada decorativa y conserva su acción
  }
  assert.match(html,/Leer anuncio de Google/);
  assert.match(html,/Ver especialidades/);
- assert.match(html,/Participar en la red/);
+ assert.match(html,/Buscar un proveedor/);
 });
 
 test('la frase cambia a medianoche de México sin duplicar texto ni tocar los cursos',()=>{
@@ -138,4 +140,16 @@ test('la frase cambia a medianoche de México sin duplicar texto ni tocar los cu
  assert.match(nextDay,/ia-frase-diaria\.webp" alt=""/);
  assert.doesNotMatch(nextDay,/Bienvenido,|CEO CAMPUS/);
  assert.match(nextDay,/Continuar lección/);
+});
+
+test('estados del proyecto se derivan solo de una nota o datos persistidos del laboratorio',()=>{
+ const a=source.indexOf('  function projectStatus');
+ const b=source.indexOf('  async function showProjectStatus',a);
+ const f=vm.runInNewContext(source.slice(a,b)+'projectStatus');
+ const lab=require('../academy-evo360-lia-lab.js');
+ const status=(...inputs)=>JSON.parse(JSON.stringify(f(...inputs,lab)));
+ assert.deepEqual(status('',null,null,null),{offer:'pending',message:'pending',measurement:'pending'});
+ assert.deepEqual(status('Una oferta',null,{kind:lab.key,choice:'A',final:'Texto',metric:'Registra consultas'},null),{offer:'saved',message:'saved',measurement:'saved'});
+ assert.deepEqual(status('Una oferta',null,{kind:lab.key,choice:'X',final:'Texto'},null),{offer:'saved',message:'pending',measurement:'pending'});
+ assert.deepEqual(status('',true,{kind:'otro',choice:'A',final:'Ajeno'},true),{offer:'unknown',message:'unknown',measurement:'unknown'});
 });
