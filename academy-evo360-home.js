@@ -109,6 +109,7 @@
     if (!project || !lab || !userId) return;
     const lessons = allLessons(course);
     const first = lessons.find(item => item.lesson_code === 'evo-lia-03') || lessons[0];
+    const original = lessons.find(item => item.lesson_code === 'evo-lia-01');
     const practice = lessons.find(item => item.lesson_code === 'evo-lia-07') || lessons[2];
     const stillHere = () => project.isConnected && state.user?.id === userId;
     const apply = status => {
@@ -121,14 +122,16 @@
       project.removeAttribute('aria-busy');
     };
     try {
-      const [firstNote, blocks] = await Promise.all([
+      const [firstNote, blocks, originalNote] = await Promise.all([
         db.from('lesson_notes').select('note').eq('user_id',userId).eq('lesson_id',first.id).maybeSingle(),
-        db.from('lesson_blocks').select('id,block_type,content').eq('lesson_id',practice.id)
+        db.from('lesson_blocks').select('id,block_type,content').eq('lesson_id',practice.id),
+        original && original.id!==first.id ? db.from('lesson_notes').select('note').eq('user_id',userId).eq('lesson_id',original.id).maybeSingle() : null
       ]);
       if (!stillHere()) return;
       const block = (blocks.data || []).find(item => lab.matches(course,practice,item));
       const result = block ? await db.from('block_responses').select('response').eq('user_id',userId).eq('block_id',block.id).maybeSingle() : null;
-      apply(projectStatus(firstNote.data?.note, firstNote.error, result?.data?.response, blocks.error || !block || result?.error, lab));
+      const decoded = globalThis.Evo360LiaProject?.offer(originalNote?.data?.note);
+      apply(projectStatus(firstNote.data?.note || decoded, firstNote.error || originalNote?.error, result?.data?.response, blocks.error || !block || result?.error, lab));
     } catch {
       apply({offer:'unknown',message:'unknown',measurement:'unknown'});
     }

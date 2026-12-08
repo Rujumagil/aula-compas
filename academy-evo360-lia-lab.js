@@ -50,7 +50,7 @@
   function render(blockId) {
     return '<details class="student-content-block evo-lia-lab" data-evo-lia="'+blockId+'"><summary>Abrir mi laboratorio de LIA</summary><div class="evo-lia-content"></div></details>';
   }
-  function mount(host, client, userId) {
+  function mount(host, client, userId, handoff = {}) {
     const blockId=host.dataset.evoLia;
     const row=host.querySelector('.evo-lia-content');
     let state=normalize(), busy=false, loaded=false, dirty=false;
@@ -79,6 +79,23 @@
         '<div class="evo-lia-grid"><aside><b>'+guidance[0]+'</b><p>'+guidance[1]+'</p><small>No incluyas datos personales de clientes.</small></aside><form>'+sections[state.stage]+
         '<div class="evo-lia-actions"><button type="submit">Guardar borrador</button>'+(state.stage<3?'<button type="button" data-next>Siguiente etapa</button>':'')+'</div></form></div>'+
         '<p role="status" aria-live="polite">'+(state.portfolio?'Portafolio guardado.':'')+'</p>';
+      if(handoff.offer||handoff.brief){
+        const card=document.createElement('details');
+        card.className='lia-workshop-support';
+        const summary=document.createElement('summary');
+        summary.textContent='Trae el trabajo que ya guardaste';
+        card.append(summary);
+        for(const [label,value] of [['Oferta anterior',handoff.offer],['Encargo con ANDY',handoff.brief]]){
+          if(!value)continue;
+          const name=document.createElement('strong');name.textContent=label;
+          const text=document.createElement('p');text.className='lia-saved-offer';text.textContent=String(value).slice(0,6000);
+          card.append(name,text);
+        }
+        if(state.stage===1 && handoff.offer && !state.offer && handoff.offer.length<=limits.offer){
+          const use=document.createElement('button');use.type='button';use.dataset.importOffer='true';use.textContent='Copiar mi oferta al encargo';card.append(use);
+        }
+        row.querySelector('.evo-lia-grid').before(card);
+      }
       for (const input of row.querySelectorAll('[name]')) {
         if(input.type==='radio')input.checked=state.choice===input.value;
         else input.value=state[input.name]||'';
@@ -120,7 +137,7 @@
       try {
         const {data,error}=await table().select('response').eq('user_id',userId).eq('block_id',blockId).maybeSingle();
         if(error)throw error;
-        state=normalize(data?.response?.kind===key?data.response:{});
+        state=normalize(data?.response?.kind===key?data.response:handoff.offer||handoff.brief?{stage:1}:{});
         loaded=true;draw();
         if(data?.response?.kind===key&&!state.portfolio)say('Borrador recuperado.');
       }catch{
@@ -144,6 +161,14 @@
       if('retry' in b.dataset){await hydrate();return;}
       if(!loaded)return;
       const d=read();
+      if('importOffer' in b.dataset){
+        const input=row.querySelector('[name=offer]');
+        if(input && !input.value.trim()){
+          input.value=shorten(handoff.offer,limits.offer);
+          dirty=true; say('Oferta copiada. Revisa el resto del encargo y guarda.');
+        }
+        return;
+      }
       if(b.dataset.stage!==undefined||'next' in b.dataset){
         await advance('next' in b.dataset?Math.min(3,d.stage+1):Number(b.dataset.stage));return;
       }
