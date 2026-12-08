@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v28-lia-revision';
+const CACHE = 'compas-evo360-v29-lia-asesoria';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -40,9 +40,9 @@ const STATIC_ASSETS = [
   './academy-evo360-home.js?v=2.0.0-lia-revision',
   './academy-evo360-home.css?v=1.8.0-movil',
   './academy-evo360-lia-workshop.js?v=1.1.0',
-  './academy-evo360-lia-project.js?v=1.0.0',
+  './academy-evo360-lia-project.js?v=1.1.0',
   './academy-evo360-lia-lab.js?v=1.2.0',
-  './academy-evo360-lia-workshop.css?v=1.2.0',
+  './academy-evo360-lia-workshop.css?v=1.3.0',
   './academy-evo360-welcome.js?v=2.4.0',
   './academy-evo360-welcome.css?v=2.2.0',
   './brand/evo360/editorial/radar-ia.svg',
@@ -70,7 +70,7 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.28-lia-revision',
+  './bootstrap.js?v=evo360.29-lia-asesoria',
   './academy-evo360-plans.js?v=1.2.0',
   './academy-evo360-sales.js?v=1.3.0-adre-ventana',
   './academy-evo360-landing.js?v=1.9.0-novedades',
