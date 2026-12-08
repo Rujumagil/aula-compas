@@ -97,13 +97,18 @@
           <div class="evo360-grid">${cards()}</div>
         </section>
         <section class="evo360-container evo360-section" id="paquetes">
-          <div class="evo360-section-head"><div><span class="evo360-label">Precios de lanzamiento</span><h2>Planes y precios</h2></div><p>Pago único por ${pricing.duration} días. Sin renovación automática. ANDY y marketing están previstos en los tres planes.</p></div>
+          <div class="evo360-section-head"><div><span class="evo360-label">Precios de lanzamiento</span><h2>Planes y precios</h2></div><p>${pricing.duration} días de acceso. Sin renovación automática. ANDY y marketing están previstos en los tres planes.</p></div>
           <div class="evo360-grid">${pricing.plans.map(p=>{
             const recommended=p.id==='implementa';
+            const payment=pricing.paymentOptions(p);
             return `<article class="evo360-plan${recommended?' evo360-plan-recommended':''}" data-price-plan="${p.id}">
             ${recommended?'<span class="evo360-recommended-badge">Plan recomendado</span>':''}
             <span class="evo360-label">${p.audience}</span><h3>${p.name}</h3>
-            <div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>
+            ${payment?`<div class="evo360-price">${payment.cash}</div><small>De contado · Ahorras ${payment.savings}</small>
+            <div class="evo360-payment-options">
+              <strong>${payment.total} en 3 pagos mensuales</strong>
+              <small>${payment.monthly}</small>
+            </div>`:`<div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>`}
             <p>${p.outcome}</p><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
             <a class="evo360-button evo360-login evo360-plan-cta" href="${pricing.contact(p)}" target="_blank" rel="noopener noreferrer">Me interesa <span class="evo360-sr-only">${p.name}</span></a>
           </article>`;}).join('')}</div>
