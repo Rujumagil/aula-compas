@@ -91,7 +91,7 @@
     const assessmentResult = await db.from('assessments').select('*').eq('id', id).maybeSingle();
     if (assessmentResult.error) throw assessmentResult.error;
     const assessment = assessmentResult.data;
-    if (!assessment) throw new Error('Evaluación no disponible.');
+    if (!assessment || !campusCourseForLink(assessment.course_id)) return null;
 
     const questionsResult = await db.from('assessment_questions')
       .select('id,assessment_id,prompt,question_type,explanation,points,position')
@@ -154,6 +154,7 @@
 
     try {
       const model = await loadAssessment(id);
+      if (!model) return replaceWithCampus();
       const { assessment, questions, options, attempts } = model;
       let active = attempts.find(a => a.status === 'in_progress') || null;
       const latest = attempts[0] || null;

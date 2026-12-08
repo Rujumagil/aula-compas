@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v12-aula-evo';
+const CACHE = 'compas-evo360-v13-enlaces';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ const STATIC_ASSETS = [
   './academy-premium-journey-v32.css?v=32.0.0',
   './academy-premium-community-v33.css?v=33.0.0',
   './academy-push-v34.css?v=34.0.0',
-  './app.js?v=evo360.4-aula-evo',
+  './app.js?v=evo360.5-enlaces',
   './academy-evo360-home.js?v=1.1.0',
   './academy-evo360-home.css?v=1.1.0',
   './academy-brand-v29.js?v=29.2.0',
@@ -44,14 +44,13 @@ const STATIC_ASSETS = [
   './academy-sidebar-user-v29-3.js?v=29.3.0',
   './academy-v7.js?v=7.0.0',
   './academy-premium.js?v=8.0.0',
-  './academy-assessments-v14.js?v=14.0.0',
+  './academy-assessments-v14.js?v=14.0.1-evo',
   './academy-assessment-admin-v15.js?v=15.0.0',
   './academy-certificates-v16.js?v=16.0.1-evo',
   './academy-notifications-v17.js?v=17.0.1-evo',
   './academy-admin-dashboard-v18.js?v=18.0.0',
   './academy-community-v21.js?v=21.0.0',
   './academy-accessibility-v22.js?v=22.0.0',
-  './academy-course-landings-v27.js?v=27.0.0',
   './academy-experience-v30.js?v=30.0.1-evo',
   './academy-learning-v31.js?v=31.0.0',
   './academy-course-media-v37.js?v=37.0.0',
@@ -61,7 +60,7 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.12-aula-evo',
+  './bootstrap.js?v=evo360.13-enlaces',
   './academy-evo360-plans.js?v=1.2.0',
   './academy-evo360-sales.js?v=1.3.0-adre-ventana',
   './academy-evo360-landing.js?v=1.8.0-aula-evo',
