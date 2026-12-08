@@ -46,3 +46,22 @@ body.premium-ui-v8 .evo-menu-shell .sidebar .admin-nav-link{margin:0!important}
  .evo-menu-shell .mobile-nav .evo-mobile-link.active{background:#eaf1fd;color:#164779;font-weight:750!important}
 }
 @media print{.evo-menu-dialog{display:none!important}}
+
+/* One next step per enrollment state. */
+.evo-next-home{max-width:69rem;gap:clamp(.85rem,2vw,1.25rem)}
+.evo-next-home .evo-welcome{background:linear-gradient(115deg,#142f52,#22518a);min-height:0}
+.evo-next-home .evo-welcome h1{margin:0;color:#fff!important}
+.evo-next-home .evo-welcome .evo-label{color:#dce9ff!important}
+.evo-next-home .evo-resume{padding:clamp(1rem,3vw,1.8rem);gap:.85rem 1.2rem;grid-template-columns:minmax(0,1fr) auto}
+.evo-next-home .evo-resume h2{font-size:clamp(1.4rem,2.7vw,2rem)}
+.evo-next-home .evo-resume p{line-height:1.55}
+.evo-first-step .evo-pill{display:inline-flex;margin-top:.8rem}
+.evo-start-action{display:grid;justify-items:center;gap:.34rem}
+.evo-start-help{grid-column:1/-1;border-top:1px solid #dae6f4;padding-top:.75rem}
+.evo-home-utilities{display:flex;flex-wrap:wrap;gap:.55rem 1.1rem;padding:.35rem .1rem}
+.evo-home-utilities .evo-link{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:640px){
+ .evo-next-home .evo-resume{grid-template-columns:minmax(0,1fr)}
+ .evo-next-home .evo-resume .btn{justify-self:start}
+ .evo-start-action{justify-items:start}
+}
