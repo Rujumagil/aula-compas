@@ -117,3 +117,13 @@ test('novedades muestran fuente oficial, estados y dos acciones voluntarias dist
  assert.match(links[1],/buscando un proveedor/);
  assert(links.every(x=>!x.includes('Ana')));
 });
+
+test('cada tarjeta informativa tiene su portada decorativa y conserva su acción',()=>{
+ const html=render();
+ for(const file of ['radar-ia.svg','proximos-cursos.svg','red-comercial.svg']){
+  assert(html.includes('src="brand/evo360/editorial/'+file+'" width="800" height="320" alt=""'));
+ }
+ assert.match(html,/Leer anuncio de Google/);
+ assert.match(html,/Ver especialidades/);
+ assert.match(html,/Participar en la red/);
+});

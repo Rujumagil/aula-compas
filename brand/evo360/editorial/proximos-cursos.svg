@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#174468"/><stop offset="1" stop-color="#1e626e"/></linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#c0e8f4" opacity=".16"/></pattern>
+    <linearGradient id="pages" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#c4e9f5" stop-opacity=".26"/><stop offset="1" stop-color="#d8f3ff" stop-opacity=".07"/></linearGradient>
+  </defs>
+  <rect width="800" height="320" fill="url(#bg)"/><rect width="800" height="320" fill="url(#grid)"/>
+  <circle cx="401" cy="158" r="112" fill="none" stroke="#acd6e5" opacity=".23"/><circle cx="401" cy="158" r="138" fill="none" stroke="#acd6e5" opacity=".17"/>
+  <path d="M332 233H215v-26h-77m330 26h117v-26h77M282 109h-83V84h-60m379 25h83V84h60" fill="none" stroke="#add9ee" opacity=".5"/>
+  <path d="M401 216c-30-25-69-35-114-26V97c45-9 84 1 114 26 30-25 69-35 114-26v93c-45-9-84 1-114 26Z" fill="url(#pages)" stroke="#cceaf1" stroke-width="2.5"/>
+  <path d="M401 123v93m-92-95c24-2 48 6 69 20m-69 6c24-2 48 6 69 20m115-46c-24-2-48 6-69 20m69 6c-24-2-48 6-69 20" fill="none" stroke="#bbdfe9" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <path d="M401 257h30v-15h30v-15h30v-15h30l24-24m-15 0h15v15" fill="none" stroke="#ffd87c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="139" cy="84" r="5" fill="#c0e6ee"/><circle cx="661" cy="84" r="5" fill="#c0e6ee"/>
+</svg>
