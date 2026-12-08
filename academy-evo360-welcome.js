@@ -26,7 +26,7 @@
     const lesson = next || lessons[0];
     const action = next && next.id !== lessons[0]?.id ? 'Continuar mi proyecto' : !next && lesson ? 'Repasar la primera lección' : 'Empezar mi proyecto';
     const courseUrl = '#course/' + path(course.id);
-    return `<section class="evo-welcome" aria-labelledby="evo-welcome-title">
+    return `<section class="evo-project-welcome" aria-labelledby="evo-welcome-title">
       <a class="back-link" href="${courseUrl}">← Volver al curso</a>
       <header class="evo-welcome-head">
         <span>Compás EVO 360 · ${esc(project.name)}</span>

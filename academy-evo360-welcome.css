@@ -1,7 +1,7 @@
-.evo-welcome{max-width:1000px;margin:0 auto 1.5rem;color:#173756}
+.evo-project-welcome{max-width:1000px;margin:0 auto 1.5rem;color:#173756}
 .evo-welcome-head{background:linear-gradient(130deg,#101e37,#1c4a78);color:#fff;border-radius:22px;padding:clamp(1rem,4vw,2.4rem);border:1px solid #234873}
 .evo-welcome-head>span{display:block;color:#bcd6f2;font-size:.83rem;font-weight:750;letter-spacing:.035em}
-.evo-welcome .evo-welcome-head h1{margin:.4rem 0 .72rem;color:#fff!important;font-size:clamp(1.85rem,5vw,3.25rem)!important;line-height:1.08;letter-spacing:-.04em}
+.evo-project-welcome .evo-welcome-head h1{margin:.4rem 0 .72rem;color:#fff!important;font-size:clamp(1.85rem,5vw,3.25rem)!important;line-height:1.08;letter-spacing:-.04em}
 .evo-welcome-head p{margin:.47rem 0 0;max-width:72ch;color:#edf5ff!important;line-height:1.56}
 .evo-welcome-head small{display:inline-block;margin-top:.85rem;padding:.26rem .54rem;border:1px solid #7198bd;border-radius:8px;color:#e8f3ff;font-size:.74rem}
 .evo-welcome-sections{display:grid;gap:.78rem;margin-top:.8rem}
