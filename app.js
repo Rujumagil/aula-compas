@@ -305,37 +305,41 @@ async function init() {
   state.session = data?.session || null;
   state.user = state.session?.user || null;
 
+  let authWork = Promise.resolve();
   db.auth.onAuthStateChange((event, session) => {
-    state.session = session;
-    state.user = session?.user || null;
-
-    // Evita llamar a otras funciones de Supabase dentro del callback inmediato.
-    setTimeout(async () => {
-      if (event === 'PASSWORD_RECOVERY' || state.recoveryMode) {
-        state.recoveryMode = true;
-        renderPasswordUpdate();
-        return;
-      }
-
-      if (session) {
-        await loadApplicationData();
-        route();
-      } else {
-        clearUserData();
-        route();
-      }
+    // Refrescar el token (o reenfocar la pestaña) no es una navegación.
+    // No desmontes el reproductor, el formulario ni la posición de lectura.
+    setTimeout(() => {
+      authWork = authWork.then(async () => {
+        const changedUser = (state.user?.id || null) !== (session?.user?.id || null);
+        state.session = session;
+        state.user = session?.user || null;
+        if (event === 'PASSWORD_RECOVERY') {
+          state.recoveryMode = true;
+          renderPasswordUpdate();
+        } else if (changedUser) {
+          clearUserData();
+          if (!session) state.recoveryMode = false;
+          if (session && state.recoveryMode) return renderPasswordUpdate();
+          if (session) {
+            loadingScreen();
+            await loadApplicationData();
+          } else state.loading = false;
+          await route();
+        }
+      }).catch(error => console.error('No se pudo actualizar la sesión del aula:', error));
     }, 0);
   });
 
-  if (state.session) {
-    if (state.recoveryMode) {
-      renderPasswordUpdate();
-    } else {
-      await loadApplicationData();
-      route();
-    }
+  if (state.session && state.recoveryMode) renderPasswordUpdate();
+  else if (!state.session && state.recoveryMode) {
+    state.loading = false;
+    state.recoveryMode = false;
+    renderAuth('recover');
   } else {
-    route();
+    if (state.session) await loadApplicationData();
+    else state.loading = false;
+    await route();
   }
 
   if ('serviceWorker' in navigator) {
@@ -1010,6 +1014,7 @@ function renderPublicCatalog(section = '') {
 }
 
 async function route() {
+  if (state.loading || state.recoveryMode) return;
   const hash = location.hash.replace('#','') || (state.session ? 'home' : 'catalog');
   const [page, rawId, lessonId] = hash.split('/');
   let id = rawId;
@@ -1512,36 +1517,35 @@ async function renderLesson(courseId, lessonId) {
 
   const { lesson, module } = found;
   const page = document.querySelector('#page');
-  const noteResult = await db
-    .from('lesson_notes')
-    .select('note')
-    .eq('user_id', state.user.id)
-    .eq('lesson_id', lesson.id)
-    .maybeSingle();
-
+  const userId = state.user.id;
+  const routeHash = location.hash;
+  const workshop = window.Evo360LiaWorkshop?.context(course, lesson);
+  const readNote = id => db.from('lesson_notes').select('note').eq('user_id', userId).eq('lesson_id', id).maybeSingle();
+  const [noteResult, blocksResult, offerResult] = await Promise.all([
+    readNote(lesson.id),
+    db.from('lesson_blocks').select('*').eq('lesson_id', lesson.id).order('position', { ascending: true }),
+    workshop?.index === 1 ? readNote(workshop.lessons[0].id) : null
+  ]);
   if (noteResult.error) console.error(noteResult.error);
   const note = noteResult.data?.note || '';
-
-  const blocksResult = await db
-    .from('lesson_blocks')
-    .select('*')
-    .eq('lesson_id', lesson.id)
-    .order('position', { ascending: true });
   if (blocksResult.error && blocksResult.error.code !== '42P01') console.error('Blocks error:', blocksResult.error);
   const lessonBlocks = await hydrateLessonBlockMedia(blocksResult.data || []);
+  if (!page.isConnected || location.hash !== routeHash || state.user?.id !== userId) return;
   const lab = window.Evo360LiaLab;
   const pilotLab = lessonBlocks.find(block => lab?.matches(course, lesson, block));
   const isLia = course.slug === 'evo360-lia-posiciona-tu-marca';
+  const material = state.resources.find(item => item.course_id === course.id);
   const showVideoShell = !isLia || Boolean(lesson.video_url || (lesson.lesson_type === 'video' && !lessonBlocks.some(block => block.block_type === 'video' && block.content?.resolved_url)));
 
   page.innerHTML = `
-    <a class="back-link" href="#course/${course.id}">← Volver al contenido</a>
+    ${workshop ? workshop.header() : `<a class="back-link" href="#course/${course.id}">← Volver al contenido</a>
     <span class="eyebrow">${escapeHtml(course.title)}</span>
     <h1 class="page-title">${escapeHtml(lesson.title)}</h1>
-    <p class="page-subtitle">Módulo: ${escapeHtml(module.title)}</p>
+    <p class="page-subtitle">Módulo: ${escapeHtml(module.title)}</p>`}
 
-    <section class="lesson-layout">
-      <div>
+    <section class="lesson-layout${workshop ? ' lia-workshop' : ''}">
+      ${workshop ? workshop.route() : ''}
+      <div class="lia-lesson-main">
         ${showVideoShell ? `<div class="video-shell">
           ${lesson.video_url ? `
             <iframe
@@ -1559,9 +1563,10 @@ async function renderLesson(courseId, lessonId) {
 
         ${pilotLab ? lab.render(pilotLab.id) : ''}
         ${lessonBlocks.length ? `<section class="student-block-stream">${lessonBlocks.filter(block => block !== pilotLab).map(renderStudentBlock).join('')}</section>` : ''}
-        ${lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
+        ${workshop?.index === 1 ? workshop.previousOffer(offerResult?.data?.note) : ''}
+        ${workshop?.index === 0 ? workshop.exercise(note, Boolean(noteResult.error)) : lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
 
-        <div class="lesson-actions">
+        ${workshop ? workshop.tools(note, material) : `<div class="lesson-actions">
           <button class="action-card" id="complete-current">
             <strong>${isLessonCompleted(lesson.id) ? '✓ Lección completada' : '○ Marcar como completada'}</strong>
             <small>Guarda tu progreso en tu cuenta</small>
@@ -1575,33 +1580,49 @@ async function renderLesson(courseId, lessonId) {
         </div>
 
         <textarea id="lesson-notes" class="notes" placeholder="Escribe aquí tus notas personales...">${escapeHtml(note)}</textarea>
-        <small class="autosave-note">Tus notas se guardan automáticamente.</small>
+        <small class="autosave-note">Tus notas se guardan automáticamente.</small>`}
       </div>
 
-      <aside class="module-panel glass">
+      ${workshop ? '' : `<aside class="module-panel glass">
         <h2>Contenido del curso</h2>
         ${course.modules.map((item, index) => moduleMarkup(course, item, index, lesson.id)).join('')}
-      </aside>
+      </aside>`}
     </section>`;
 
   document.querySelectorAll('[data-complete]').forEach(button => {
     button.addEventListener('click', () => toggleLesson(button.dataset.complete));
   });
 
+  if (workshop) window.Evo360LiaWorkshop.bind(page);
   const labHost = page.querySelector('[data-evo-lia]');
   if (labHost) lab.mount(labHost, db, state.user.id);
 
-  document.querySelector('#complete-current').addEventListener('click', () => completeLesson(lesson.id, true));
-  document.querySelector('#focus-notes').addEventListener('click', () => document.querySelector('#lesson-notes').focus());
-  document.querySelector('#material-button').addEventListener('click', () => {
-    const resource = state.resources.find(item => item.course_id === course.id);
-    if (resource) openResource(resource.id);
+  const notes = page.querySelector('#lesson-notes');
+  const complete = page.querySelector('#complete-current');
+  complete?.addEventListener('click', async () => {
+    if (workshop?.index === 0) {
+      if (!notes.reportValidity()) return;
+      if (!notes.value.trim()) { notes.focus(); return showToast('Escribe tu oferta antes de continuar.', 'error'); }
+      complete.disabled = true;
+      if (!await saveNote(lesson.id, notes.value.trim(), userId, 'Oferta guardada.')) {
+        complete.disabled = false;
+        return;
+      }
+      if (!page.isConnected || location.hash !== routeHash || state.user?.id !== userId) return;
+      await completeLesson(lesson.id, true);
+      complete.disabled = false;
+    } else await completeLesson(lesson.id, true);
   });
-  document.querySelector('#video-placeholder')?.addEventListener('click', () => showToast('Agrega el enlace de video desde Supabase.'));
+  page.querySelector('#focus-notes')?.addEventListener('click', () => notes?.focus());
+  page.querySelector('#material-button')?.addEventListener('click', () => {
+    if (material) openResource(material.id);
+  });
+  page.querySelector('#video-placeholder')?.addEventListener('click', () => showToast('Agrega el enlace de video desde Supabase.'));
 
-  document.querySelector('#lesson-notes').addEventListener('input', event => {
+  if (workshop?.index !== 0) notes?.addEventListener('input', event => {
     clearTimeout(notesTimer);
-    notesTimer = setTimeout(() => saveNote(lesson.id, event.target.value), 700);
+    const value = event.target.value;
+    notesTimer = setTimeout(() => saveNote(lesson.id, value, userId), 700);
   });
 
   document.querySelectorAll('[data-save-activity]').forEach(button => button.addEventListener('click', async () => {
@@ -1645,11 +1666,12 @@ async function toggleLesson(lessonId) {
   await completeLesson(lessonId, !isLessonCompleted(lessonId));
 }
 
-async function saveNote(lessonId, note) {
+async function saveNote(lessonId, note, userId = state.user?.id, success = 'Nota guardada.') {
+  if (!userId || userId !== state.user?.id) return false;
   const { error } = await db
     .from('lesson_notes')
     .upsert({
-      user_id: state.user.id,
+      user_id: userId,
       lesson_id: lessonId,
       note,
       updated_at: new Date().toISOString()
@@ -1658,9 +1680,10 @@ async function saveNote(lessonId, note) {
   if (error) {
     console.error(error);
     showToast('No se pudo guardar la nota.', 'error');
-  } else {
-    showToast('Nota guardada.', 'success');
+    return false;
   }
+  showToast(success, 'success');
+  return true;
 }
 
 function renderProgress() {

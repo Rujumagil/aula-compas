@@ -83,7 +83,7 @@
   function markCurrentNavigation() {
     const current = (location.hash || '#home').replace(/^#/, '').split('/')[0] || 'home';
     document.querySelectorAll('a[href^="#"]').forEach(link => {
-      if (link.closest(".evo-menu-shell .sidebar-nav, .evo-menu-shell .mobile-nav, .evo-menu-shell .evo-menu-dialog")) return;
+      if (link.closest(".lia-workshop-rail, .evo-menu-shell .sidebar-nav, .evo-menu-shell .mobile-nav, .evo-menu-shell .evo-menu-dialog")) return;
       const target = (link.getAttribute('href') || '').replace(/^#/, '').split('/')[0] || 'home';
       if (target === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -133,8 +133,11 @@
   }
 
   function renderTranscript() {
-    document.querySelectorAll('.academy-transcript-v22[data-generated="true"]').forEach(el => el.remove());
     const context = currentLesson();
+    const contextKey = context?.lesson?.id || '';
+    const previous = document.querySelector('.academy-transcript-v22[data-generated="true"]');
+    if (previous?.dataset.lessonId === contextKey) return;
+    previous?.remove();
     const transcript = String(context?.lesson?.transcript_text || '').trim();
     const note = String(context?.lesson?.accessibility_notes || '').trim();
     if (!context || (!transcript && !note)) return;
@@ -144,6 +147,7 @@
     const details = document.createElement('details');
     details.className = 'academy-transcript-v22';
     details.dataset.generated = 'true';
+    details.dataset.lessonId = contextKey;
 
     const summary = document.createElement('summary');
     summary.textContent = transcript ? 'Transcripción de la lección' : 'Apoyos de accesibilidad';
@@ -169,7 +173,7 @@
     }
 
     details.appendChild(body);
-    main.appendChild(details);
+    (main.querySelector('[data-lia-transcript]') || main).appendChild(details);
   }
 
   function activeModal() {

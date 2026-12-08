@@ -1,0 +1,54 @@
+.lia-workshop-head{margin:0 0 20px}
+.lia-workshop-head .back-link{margin-bottom:12px}
+.lia-workshop-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 22px;background:linear-gradient(120deg,#101f3a,#193459);color:#fff;border:1px solid #26446a;border-radius:20px}
+.lia-workshop-id{display:block;color:#b7d6ef;font-size:.79rem;font-weight:750;letter-spacing:.055em}
+body .lia-workshop-head .page-title{margin:5px 0 6px!important;color:#fff!important;font-size:clamp(1.55rem,3vw,2.35rem)!important;letter-spacing:-.032em;line-height:1.12}
+.lia-workshop-heading p{margin:0;color:#e5eef9;font-size:.96rem;line-height:1.5}
+.lia-workshop-progress{min-width:136px;display:grid;gap:5px}
+.lia-workshop-progress span{font-weight:750}
+.lia-workshop-progress small{color:#c3d8ee}
+.lia-workshop-progress progress{width:100%;height:7px;accent-color:#78cde7;appearance:none;border:0;border-radius:20px;overflow:hidden;background:#355170}
+.lia-workshop-progress progress::-webkit-progress-bar{background:#355170}
+.lia-workshop-progress progress::-webkit-progress-value{background:#78cde7}
+.lia-workshop-progress progress::-moz-progress-bar{background:#78cde7}
+body .lesson-layout.lia-workshop{grid-template-columns:minmax(0,1fr) minmax(245px,300px)!important;grid-template-areas:"main route";align-items:start;gap:20px!important}
+.lia-workshop .lia-lesson-main{grid-area:main;min-width:0}
+.lia-workshop-rail{grid-area:route;position:sticky;top:16px;background:#f7fafc;border:1px solid #d5e1ed;border-radius:20px;color:#182c48}
+.lia-workshop-rail summary{padding:15px 16px;cursor:pointer}
+.lia-workshop-rail summary span{display:inline-grid;vertical-align:middle;margin-left:5px;gap:3px}
+.lia-workshop-rail summary small,.lia-workshop-rail li small{color:#495f7d;font-size:.78rem}
+.lia-workshop-rail ol{list-style:none;margin:0;padding:0 10px 10px;display:grid;gap:5px}
+.lia-workshop-rail li a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:9px;align-items:start;padding:10px;color:#183150;border:1px solid transparent;border-radius:12px;text-decoration:none}
+.lia-workshop-rail li a:hover,.lia-workshop-rail li a:focus-visible{background:#eaf2fa}
+.lia-workshop-rail li a[aria-current="step"]{background:#e2effb;border-color:#99b9d8}
+.lia-workshop-rail li strong,.lia-step-goal{display:block;margin-bottom:3px}
+.lia-step-goal{font-size:.84rem;line-height:1.36}
+.lia-step-index{display:grid;place-items:center;min-height:32px;background:#dfeaf5;color:#19375b;border-radius:9px;font-size:.78rem;font-weight:800}
+.lia-workshop-rail [aria-current="step"] .lia-step-index{background:#19375b;color:white}
+.lia-workshop-case,.lia-workshop-exercise,.lia-workshop-support{padding:16px 17px;background:#fff;color:#1b304e;border:1px solid #d5e1ed;border-radius:16px;margin:0 0 14px}
+.lia-workshop-case h2,.lia-workshop-exercise h2{color:#122749;font-size:1.3rem;margin:4px 0 10px}
+.lia-workshop-case small,.lia-workshop-exercise small{color:#48607e}
+.lia-case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lia-case-grid div{background:#f4f6fa;border-radius:12px;padding:12px}
+.lia-case-grid div:last-child{background:#eaf5fb}
+.lia-case-grid p{margin:5px 0 0;line-height:1.5}
+.lia-workshop-exercise label,.lia-workshop-support label{display:block;font-weight:700;margin:8px 0 4px}
+.lia-workshop-exercise .notes{margin:0;width:100%;min-height:106px}
+.lia-workshop-exercise small{display:block;margin:7px 0}
+.lia-workshop-exercise .btn,.lia-workshop-tools>.btn{margin:6px 0 12px;white-space:normal;text-align:center}
+.lia-workshop-support summary{cursor:pointer;font-weight:700}
+.lia-workshop-support[data-lia-community] .community-v21{margin:12px 0 0}
+.lia-saved-offer{white-space:pre-wrap;overflow-wrap:anywhere}
+.lia-workshop .student-block-stream:empty{display:none}
+.lia-workshop [data-lia-transcript] .academy-transcript-v22{margin:0}
+@media(max-width:1080px){
+  body .lesson-layout.lia-workshop{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"route" "main";gap:12px!important}
+  .lia-workshop-rail{position:static}
+}
+@media(max-width:560px){
+  .lia-workshop-heading{display:grid;gap:10px;padding:13px 14px}
+  .lia-workshop-progress{grid-template-columns:auto minmax(42px,1fr) auto;align-items:center;gap:8px;font-size:.78rem}
+  .lia-workshop-heading p{font-size:.88rem}
+  .lia-workshop-rail summary{padding:11px 13px}
+  .lia-case-grid{grid-template-columns:1fr}
+}

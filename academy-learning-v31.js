@@ -66,6 +66,10 @@
     if (!course || !found || !layout) return;
 
     document.body.dataset.academyView = 'lesson';
+    if (layout.classList.contains('lia-workshop')) {
+      document.title = `${document.querySelector('.lia-workshop-head h1')?.textContent || 'Taller de LIA'} | Compás EVO 360`;
+      return;
+    }
     const lessons = lessonList(course);
     const index = lessons.findIndex(item => String(item.id) === String(lessonId));
     const current = index >= 0 ? lessons[index] : found.lesson;
