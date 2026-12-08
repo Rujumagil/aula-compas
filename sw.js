@@ -64,7 +64,7 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.6-precios',
+  './bootstrap.js?v=evo360.7-plan-azul',
   './academy-evo360-plans.js?v=1.0.0',
   './academy-evo360-sales.js?v=1.1.0-precios',
   './academy-evo360-landing.js?v=1.3.0-plan-azul',
