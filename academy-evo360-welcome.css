@@ -29,3 +29,34 @@
  .evo-welcome-footer{align-items:stretch;flex-direction:column}
  .evo-welcome-footer .btn{justify-content:center;text-align:center}
 }
+
+/* Two doors into the same journey: orientation first, specialist and modules next. */
+.evo-intro-stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.48rem;list-style:none;margin:0 0 .65rem;padding:0}
+.evo-intro-stages li{display:flex;align-items:center;gap:.43rem;padding:.49rem .6rem;background:#f1f5fb;color:#385672;border-radius:10px;border:1px solid #dfebf7;font-size:.83rem;font-weight:650;line-height:1.2}
+.evo-intro-stages li[aria-current="step"]{background:#e0edfc;border-color:#9cbbdc;color:#143e69;font-weight:800}
+.evo-intro-stages b{display:grid;place-items:center;flex:0 0 25px;min-height:25px;background:#e1ebf7;border-radius:7px;font-size:.7rem}
+.evo-intro-stages li[aria-current="step"] b{background:#194771;color:#fff}
+.evo-intro-video,.evo-intro-agent{display:grid;grid-template-columns:60px minmax(0,1fr);gap:.75rem;align-items:start;padding:clamp(.85rem,3vw,1.3rem);border:1px solid #d6e3f1;border-radius:16px;background:#fff}
+.evo-intro-video{grid-template-columns:80px minmax(0,1fr);align-items:center}
+.evo-intro-video>img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:center 27%;border-radius:13px;background:#e8f0fb}
+.evo-intro-video h2,.evo-intro-agent h2{margin:0 0 .25rem;color:#132e4c;font-size:clamp(1.05rem,3vw,1.4rem);line-height:1.22}
+.evo-intro-video p,.evo-intro-agent p{margin:.2rem 0 0;color:#344f6a;line-height:1.47}
+.evo-intro-tag,.evo-intro-role{display:inline-block;color:#315781;font-weight:700;font-size:.78rem}
+.evo-intro-tag{margin-top:.48rem;padding:.25rem .5rem;background:#eef3fa;border-radius:7px}
+.evo-intro-agent{background:#eef5fd;border-color:#d4e5f7}
+.evo-intro-agent-light{background:white}
+.evo-intro-avatar{display:grid;place-items:center;min-height:60px;background:#183f67;color:#e3f2ff;border-radius:14px}
+.evo-intro-avatar svg{width:65%;height:auto}
+.evo-intro-avatar-lia{background:#dfedf9;color:#174570}
+.evo-intro-module{border:1px solid #d3e3f3;border-radius:12px;margin-top:.62rem;padding:.55rem .65rem}
+.evo-intro-module summary{cursor:pointer;color:#153f69;font-weight:750;line-height:1.3}
+.evo-intro-module summary span{margin-left:.22rem}
+.evo-intro-module summary small{margin-left:.45rem;color:#3a5e82;font-size:.75rem;font-weight:650}
+.evo-intro-return{display:inline-flex;align-items:center;min-height:44px;color:#204d7a;font-weight:700;font-size:.86rem}
+@media(max-width:560px){
+ .evo-intro-video{grid-template-columns:58px minmax(0,1fr)}
+ .evo-intro-agent{grid-template-columns:44px minmax(0,1fr)}
+ .evo-intro-avatar{min-height:44px;border-radius:10px}
+ .evo-intro-module summary small{display:block;margin:.13rem 0 0 1.03rem}
+ .evo-intro-path .evo-welcome-footer .evo-intro-return{order:1;justify-content:center}
+}

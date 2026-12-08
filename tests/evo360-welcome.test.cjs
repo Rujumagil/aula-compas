@@ -4,25 +4,38 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../academy-evo360-welcome.js'),'utf8');
 const window={};
-vm.runInNewContext(source,{window,escapeHtml:String});
+vm.runInNewContext(source,{window,escapeHtml:text=>String(text).replaceAll('<','&lt;')});
 const welcome=window.Evo360Welcome;
-const course={id:'lia',slug:'evo360-lia-posiciona-tu-marca'};
-const lessons=['uno','dos','tres','cuatro'].map(id=>({id}));
-test('bienvenida separada de las cuatro lecciones y con resultados sin prometer ventas',()=>{
+const lessons=['uno','dos','tres','cuatro'].map(id=>({id,title:id}));
+const course={id:'lia',slug:'evo360-lia-posiciona-tu-marca',modules:[{title:'De tu oferta a tu primera campaña',lessons}]};
+test('etapa 1 presenta a Rubén y a ANDY y abre la introducción, no una lección',()=>{
  const html=welcome.markup(course,lessons,lessons[0]);
  assert.equal(welcome.href(course),'#course/lia/bienvenida');
+ assert.equal(welcome.href(course,'introduccion'),'#course/lia/introduccion');
+ assert.equal(welcome.href(course,'otra'),'');
+ assert.match(html,/Bienvenida al Taller y Asesoría Digital/);
+ assert.match(html,/Bienvenida por Rubén Martínez[\s\S]*Hola, soy ANDY/);
+ assert.match(html,/Video de bienvenida · Próximamente/);
+ assert.match(html,/No prometemos un número de ventas/);
+ assert.match(html,/#course\/lia\/introduccion">Ir a mi primer curso/);
+ assert.doesNotMatch(html,/NORA|FARO|#lesson\//);
+});
+test('etapa 2 tiene presentación de LIA, módulo real y la primera lección existente',()=>{
+ const html=welcome.markup(course,lessons,lessons[0],'introduccion');
+ assert.match(html,/ANDY te presenta a LIA[\s\S]+Hola, soy LIA/);
+ assert.match(html,/Laboratorio guiado/);
+ assert.match(html,/No cuenta como lección/);
+ assert.match(html,/Módulo 1 · De tu oferta a tu primera campaña/);
+ assert.match(html,/4 lecciones/);
+ assert.match(html,/Aprender[\s\S]*Gestionar[\s\S]*Practicar[\s\S]*Implementar/);
+ assert.match(html,/#lesson\/lia\/uno">Empezar el taller con LIA/);
+ assert.match(html,/#course\/lia\/bienvenida">← Volver a la bienvenida/);
+});
+test('respeta el avance; no fabrica acceso a otras especialidades',()=>{
+ assert.match(welcome.markup(course,lessons,lessons[1],'introduccion'),/#lesson\/lia\/dos">Continuar mi proyecto/);
+ assert.match(welcome.markup(course,lessons,null,'introduccion'),/Repasar la primera lección/);
+ assert.doesNotMatch(welcome.markup(course,[],null,'introduccion'),/#lesson\//);
  assert.equal(welcome.href(null),'');
  assert.equal(welcome.href({id:'no-activo',slug:'nora'}),'');
- assert.match(html,/no vienes a comprar una página web/);
- assert.match(html,/Qué esperamos de ti[\s\S]*Cómo vas a trabajar[\s\S]*Qué obtendrás al terminar/);
- assert.match(html,/No prometemos un número de ventas/);
- assert.match(html,/No cuenta como lección/);
- assert.match(html,/4 lecciones · Un proyecto real/);
- assert.match(html,/#lesson\/lia\/uno">Empezar mi proyecto/);
-});
-test('respeta el avance y no fabrica acceso a lecciones ausentes ni a otros proyectos',()=>{
- assert.match(welcome.markup(course,lessons,lessons[1]),/#lesson\/lia\/dos">Continuar mi proyecto/);
- assert.match(welcome.markup(course,lessons,null),/Repasar la primera lección/);
- assert.doesNotMatch(welcome.markup(course,[],null),/#lesson\//);
- assert.equal(welcome.markup({slug:'nora'},lessons,lessons[0]),'');
+ assert.equal(welcome.markup({slug:'nora'},lessons,lessons[0],'introduccion'),'');
 });

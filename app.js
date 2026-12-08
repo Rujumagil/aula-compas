@@ -1050,10 +1050,10 @@ async function route() {
   else if (page === 'course') {
     const course = campusCourseForLink(id);
     const welcome = window.Evo360Welcome;
-    if (lessonId === 'bienvenida' && welcome?.href(course)) {
+    if (lessonId && welcome?.href(course, lessonId)) {
       const lessons = allLessons(course);
-      document.querySelector('#page').innerHTML = welcome.markup(course, lessons, lessons.find(lesson => !isLessonCompleted(lesson.id)));
-      document.title = 'Bienvenida al proyecto | Compás EVO 360';
+      document.querySelector('#page').innerHTML = welcome.markup(course, lessons, lessons.find(lesson => !isLessonCompleted(lesson.id)), lessonId);
+      document.title = welcome.title(lessonId);
     } else renderCourse(id);
   }
   else if (page === 'lesson') await renderLesson(id, lessonId);
@@ -1466,6 +1466,7 @@ function renderCourse(id) {
   const page = document.querySelector('#page');
   const progress = courseProgress(course);
   const welcomeHref = window.Evo360Welcome?.href(course);
+  const introHref = window.Evo360Welcome?.href(course, 'introduccion');
 
   page.innerHTML = `
     <a class="back-link" href="#courses">← Volver a mis cursos</a>
@@ -1491,7 +1492,8 @@ function renderCourse(id) {
 
       <aside class="module-panel glass">
         <h2>Contenido del curso</h2>
-        ${welcomeHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(welcomeHref)}"><strong>Bienvenida e introducción al proyecto →</strong><small>Qué esperamos de ti, el proceso y lo que te llevas.</small></a>` : ''}
+        ${welcomeHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(welcomeHref)}"><strong>Etapa 1 · Bienvenida al taller →</strong><small>Rubén Martínez y tu acompañamiento con ANDY.</small></a>` : ''}
+        ${introHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(introHref)}"><strong>Etapa 2 · Introducción al curso →</strong><small>Conoce a LIA, el proyecto y las lecciones.</small></a>` : ''}
         ${course.modules.length ? course.modules.map((module, index) => moduleMarkup(course, module, index)).join('') : `
           <div class="empty-module"><p>Este curso todavía no tiene módulos publicados.</p></div>`}
       </aside>
