@@ -1538,7 +1538,7 @@ async function renderLesson(courseId, lessonId) {
   const [noteResult, blocksResult, offerResult] = await Promise.all([
     readNote(lesson.id),
     db.from('lesson_blocks').select('*').eq('lesson_id', lesson.id).order('position', { ascending: true }),
-    workshop?.index === 1 ? readNote(workshop.lessons[0].id) : null
+    Promise.all((workshop?.offerLessonIds || []).map(readNote))
   ]);
   if (noteResult.error) console.error(noteResult.error);
   const note = noteResult.data?.note || '';
@@ -1549,7 +1549,10 @@ async function renderLesson(courseId, lessonId) {
   const pilotLab = lessonBlocks.find(block => lab?.matches(course, lesson, block));
   const isLia = course.slug === 'evo360-lia-posiciona-tu-marca';
   const material = state.resources.find(item => item.course_id === course.id);
-  const showVideoShell = !isLia || Boolean(lesson.video_url || (lesson.lesson_type === 'video' && !lessonBlocks.some(block => block.block_type === 'video' && block.content?.resolved_url)));
+  const actualVideo = Boolean(lesson.video_url || lessonBlocks.some(block => block.block_type === 'video' && safeMediaUrl(block.content?.resolved_url || block.content?.url)));
+  const sampleVideo = lessonBlocks.some(block => block.block_type === 'video' && /(?:^|\/)Video-LIA\.mp4$/i.test(block.content?.file_path || block.content?.file_name || ''));
+  const showVideoShell = !isLia || Boolean(lesson.video_url || (!workshop?.expanded && lesson.lesson_type === 'video' && !actualVideo));
+  const offer = offerResult.find(item => item.data?.note?.trim())?.data.note;
 
   page.innerHTML = `
     ${workshop ? workshop.header() : `<a class="back-link" href="#course/${course.id}">← Volver al contenido</a>
@@ -1560,6 +1563,7 @@ async function renderLesson(courseId, lessonId) {
     <section class="lesson-layout${workshop ? ' lia-workshop' : ''}">
       ${workshop ? workshop.route() : ''}
       <div class="lia-lesson-main">
+        ${workshop?.recording(actualVideo,sampleVideo) || ''}
         ${showVideoShell ? `<div class="video-shell">
           ${lesson.video_url ? `
             <iframe
@@ -1577,8 +1581,9 @@ async function renderLesson(courseId, lessonId) {
 
         ${pilotLab ? lab.render(pilotLab.id) : ''}
         ${lessonBlocks.length ? `<section class="student-block-stream">${lessonBlocks.filter(block => block !== pilotLab).map(renderStudentBlock).join('')}</section>` : ''}
-        ${workshop?.index === 1 ? workshop.previousOffer(offerResult?.data?.note) : ''}
-        ${workshop?.index === 0 ? workshop.exercise(note, Boolean(noteResult.error)) : lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
+        ${offer ? workshop.previousOffer(offer) : ''}
+        ${(!workshop?.isOffer || workshop.expanded) && lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
+        ${workshop?.isOffer ? workshop.exercise(note, Boolean(noteResult.error)) : ''}
 
         ${workshop ? workshop.tools(note, material) : `<div class="lesson-actions">
           <button class="action-card" id="complete-current">
@@ -1614,16 +1619,22 @@ async function renderLesson(courseId, lessonId) {
   const notes = page.querySelector('#lesson-notes');
   const complete = page.querySelector('#complete-current');
   complete?.addEventListener('click', async () => {
-    if (workshop?.index === 0) {
+    if (workshop?.isOffer) {
       if (!notes.reportValidity()) return;
-      if (!notes.value.trim()) { notes.focus(); return showToast('Escribe tu oferta antes de continuar.', 'error'); }
+      if (!notes.value.trim()) { notes.focus(); return showToast('Escribe tu práctica antes de continuar.', 'error'); }
       complete.disabled = true;
-      if (!await saveNote(lesson.id, notes.value.trim(), userId, 'Oferta guardada.')) {
+      if (!await saveNote(lesson.id, notes.value.trim(), userId, 'Práctica guardada.')) {
         complete.disabled = false;
         return;
       }
       if (!page.isConnected || location.hash !== routeHash || state.user?.id !== userId) return;
       await completeLesson(lesson.id, true);
+      complete.disabled = false;
+    } else if (workshop?.expanded && notes && notes.value.trim() !== note.trim()) {
+      clearTimeout(notesTimer);
+      complete.disabled = true;
+      const saved = await saveNote(lesson.id, notes.value.trim(), userId, 'Práctica guardada.');
+      if (saved && page.isConnected && location.hash === routeHash && state.user?.id === userId) await completeLesson(lesson.id,true);
       complete.disabled = false;
     } else await completeLesson(lesson.id, true);
   });
@@ -1633,7 +1644,7 @@ async function renderLesson(courseId, lessonId) {
   });
   page.querySelector('#video-placeholder')?.addEventListener('click', () => showToast('Agrega el enlace de video desde Supabase.'));
 
-  if (workshop?.index !== 0) notes?.addEventListener('input', event => {
+  if (!workshop?.isOffer) notes?.addEventListener('input', event => {
     clearTimeout(notesTimer);
     const value = event.target.value;
     notesTimer = setTimeout(() => saveNote(lesson.id, value, userId), 700);

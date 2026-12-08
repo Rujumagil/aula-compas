@@ -107,7 +107,9 @@
     const lab = globalThis.Evo360LiaLab;
     const userId = state.user?.id;
     if (!project || !lab || !userId) return;
-    const [first,,practice] = allLessons(course);
+    const lessons = allLessons(course);
+    const first = lessons.find(item => item.lesson_code === 'evo-lia-03') || lessons[0];
+    const practice = lessons.find(item => item.lesson_code === 'evo-lia-07') || lessons[2];
     const stillHere = () => project.isConnected && state.user?.id === userId;
     const apply = status => {
       if (!stillHere()) return;
@@ -136,17 +138,17 @@
     const href = next ? '#lesson/' + encodeURIComponent(course.id) + '/' + encodeURIComponent(next.id) : courseHref(course);
     const welcomeHref = next && !done ? globalThis.Evo360Welcome?.href(course) : '';
     const action = next ? (done ? 'Continuar lección' : welcomeHref ? 'Empezar mi proyecto' : 'Empezar primera lección') : completed ? 'Repasar curso' : 'Ver programa';
+    const sections = course.modules?.length === 4 ? course.modules.map(item => item.lessons) : lessons.map(item => [item]);
+    const currentIndex = sections.findIndex(items => items.some(item => item.id === next?.id));
+    const finished = i => sections[i]?.length && sections[i].every(item => isLessonCompleted(item.id));
     const steps = liaStages.map(([title, description], index) => {
-      const lesson = lessons[index];
-      const finished = isLessonCompleted(lesson.id);
-      const current = lesson.id === next?.id;
+      const current = index === currentIndex;
       return `<li class="evo-route-step${current ? ' is-current' : ''}"${current ? ' aria-current="step"' : ''}>
         <span class="evo-stage-index" aria-hidden="true">0${index + 1}</span><div><strong>${title}</strong><p>${description}</p></div>
-        <small>${finished ? 'Completada' : current ? 'Ahora' : 'Pendiente'}</small></li>`;
+        <small>${finished(index) ? 'Completado' : current ? 'Ahora' : 'Pendiente'}</small></li>`;
     }).join('');
-    const currentIndex = lessons.findIndex(item => item.id === next?.id);
     const strip = liaStages.map(([title], index) =>
-      `<span class="${index === currentIndex ? 'is-current' : ''}${isLessonCompleted(lessons[index].id) ? ' is-complete' : ''}"><b>${isLessonCompleted(lessons[index].id) ? '✓' : index + 1}</b>${title}</span>`
+      `<span class="${index === currentIndex ? 'is-current' : ''}${finished(index) ? ' is-complete' : ''}"><b>${finished(index) ? '✓' : index + 1}</b>${title}</span>`
     ).join('');
     return `<div class="evo-lia-workbench">
       <section class="evo-lia-hero" aria-label="Continúa tu formación">
@@ -196,7 +198,7 @@
     const current = courses.find(item => item.next && item.percent) ||
       courses.find(item => item.next) || courses[0];
     const others = courses.filter(item => item !== current);
-    const isLia = current.course.slug === 'evo360-lia-posiciona-tu-marca' && current.lessons.length === liaStages.length;
+    const isLia = current.course.slug === 'evo360-lia-posiciona-tu-marca' && (current.course.modules?.length === 4 || current.lessons.length === liaStages.length);
     return (isLia ? liaOverview(current) : resumeCard(current)) + (others.length ? `
       <section aria-labelledby="evo-courses"><header class="evo-section-heading"><h2 id="evo-courses">Otros cursos inscritos</h2>
       <a class="evo-link" href="#courses">Mis cursos <span aria-hidden="true">→</span></a></header>
