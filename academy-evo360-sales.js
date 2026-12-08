@@ -6,13 +6,10 @@
   'use strict';
   const CONTACT='https://wa.me/5213336646803';
   const pricing=typeof module==='object'&&module.exports?require('./academy-evo360-plans.js'):globalThis.Evo360Plans;
-  const chips=[
-    ['course','¿Qué cursos hay?'],['plans','¿Qué incluye cada paquete?'],['recommend','¿Por dónde empiezo?'],['price','¿Cuánto cuesta?']
-  ];
   const topics={
     method:{answer:'Compás EVO 360 es una academia para dueños de negocio. Aprendes, preparas el encargo con ANDY, practicas con un especialista y aplicas el resultado a tu propio proyecto.',next:'¿Qué quieres mejorar primero: atraer consultas, dar seguimiento o medir resultados?'},
     course:{answer:'El piloto es «Posiciona tu marca con LIA»: trabajas una oferta para tu página, comparas dos mensajes y defines cómo medir las consultas. NORA (seguimiento) y FARO (medición) son las dos especialidades propuestas que siguen en preparación.',next:'¿Te interesa empezar por atraer consultas o ya recibes y quieres darles seguimiento?'},
-    plans:{answer:'EVO Organiza te ayuda a ordenar tu oferta y un primer proceso. EVO Implementa añade práctica para poner un flujo en marcha y medirlo. EVO Dirige se enfoca en coordinar varias áreas con ANDY. Marketing está previsto en las tres rutas.',next:'¿Ya tienes un proceso definido o quieres armarlo desde cero?'},
+    plans:{answer:'EVO Organiza se enfoca en ordenar tu oferta; EVO Implementa, en poner en marcha un flujo; EVO Dirige, en coordinar varias áreas. LIA está en piloto; NORA y FARO siguen en preparación. El equipo confirma qué especialidades están habilitadas para cada inscripción.',next:'¿Ya tienes un proceso definido o quieres armarlo desde cero?'},
     price:{answer:pricing?.summary()||'Consulta con el equipo los precios y la disponibilidad de lanzamiento.',contact:true,seePlans:true},
     agents:{answer:'ANDY coordina tu recorrido. ADRE es el especialista comercial: te orienta antes de inscribirte. LIA trabaja marketing, CLARA operación, NORA seguimiento, FARO medición, MARA cierre y DELIVERY implementación. El acceso depende de la especialidad o paquete.',next:'¿Quieres saber qué agente te conviene según tu objetivo?'},
     website:{answer:'La propuesta para alumnos incluye el diseño de una página para aplicar lo aprendido. El alojamiento corre por cuenta del negocio; el dominio, si hace falta uno nuevo, se cotiza por separado. El equipo te puede confirmar el alcance antes de inscribirte.',contact:true},
@@ -60,64 +57,153 @@
     const key=Object.prototype.hasOwnProperty.call(topics,selected)?selected:classify(question);
     return {key,...topics[key]};
   }
-  function contactFor(result){
-    const label=result?.label||'conocer cursos, paquetes y disponibilidad de Compás EVO 360';
-    return CONTACT+'?text='+encodeURIComponent('Hola, llegué desde la portada de Compás EVO 360. Me interesa '+label+'. ¿Me pueden orientar?');
-  }
-  const greeting='Hola, soy ANDY. Te presento a ADRE, nuestro agente de ventas. Pregúntale qué puedes aprender, qué incluye cada ruta o cuál te conviene.';
-  function markup(){
-    return `<aside class="evo360-project evo360-sales" id="conversar" aria-labelledby="evo360-sales-title">
-      <span class="evo360-label" data-sales-mode>Demostración guiada</span><h2 id="evo360-sales-title" tabindex="-1">Pregunta a ADRE</h2>
-      <div class="evo360-sales-log" role="log" aria-label="Conversación con ANDY y ADRE" aria-live="polite"></div>
-      <div class="evo360-sales-chips" aria-label="Preguntas sugeridas">${chips.map(([k,t])=>`<button type="button" data-sales-chip="${k}">${t}</button>`).join('')}</div>
-      <form class="evo360-sales-form"><label for="evo360-sales-question">Tu pregunta</label>
-      <div><input id="evo360-sales-question" name="question" maxlength="350" autocomplete="off" required placeholder="Ej. Ya tengo clientes, ¿qué curso me sirve?"><button class="evo360-button evo360-primary" type="submit">Preguntar</button></div></form>
-      <p class="evo360-sales-note">No escribas datos personales. El chat no envía mensajes a terceros.</p>
-      <div class="evo360-sales-cta" hidden><a data-sales-contact class="evo360-button evo360-login" href="${CONTACT}" target="_blank" rel="noopener noreferrer">Continuar con el equipo por WhatsApp</a><a data-sales-prices href="#catalog/paquetes" class="evo360-secondary" hidden>Ver planes y precios</a><small>Tú decides si envías el mensaje.</small></div>
-    </aside>`;
-  }
-  const turns=[{who:'ANDY',text:greeting}];let last=null;
-  function mount(root,{getLive}={}){
-    const chat=root.querySelector('.evo360-sales');if(!chat)return;
-    const log=chat.querySelector('[role=log]'),form=chat.querySelector('form'),input=chat.querySelector('input');
-    const cta=chat.querySelector('.evo360-sales-cta'), mode=chat.querySelector('[data-sales-mode]');
-    let busy=false;
-    const render=()=>{
-      log.replaceChildren(...turns.map(turn=>{
-        const el=document.createElement('div');el.className='evo360-sales-turn'+(turn.who==='Tú'?' is-visitor':'');
-        const who=document.createElement('strong');who.textContent=turn.who;
-        const p=document.createElement('p');p.textContent=turn.text;el.append(who,p);return el;
-      }));
-      log.scrollTop=log.scrollHeight;
-      cta.hidden=!last?.contact;
-      if(last?.contact)cta.querySelector('[data-sales-contact]').href=contactFor(last);
-      cta.querySelector('[data-sales-prices]').hidden=!last?.seePlans;
-    };
-    async function send(question,key){
-      if(busy)return;
-      const text=typeof question==='string'?question.trim().slice(0,350):'';
-      if(!text)return;
-      turns.push({who:'Tú',text:personal(text)?'[Pregunta con datos personales omitida]':text});
-      busy=true;
-      form.querySelector('button').disabled=true;
-      input.disabled=true;
-      render();
-      let result=answer(text,key);
-      const visitorInput=normal(text);
-      if(getLive&&!key&&!personal(text)&&visitorInput){
-        let selected;
-        try{selected=await getLive(text);}catch{}
-        if(selected&&Object.prototype.hasOwnProperty.call(topics,selected)){
-          mode.textContent='Piloto asistido por IA';
-          result=answer(text,selected);
-        }
-      }
-      turns.push({who:'ADRE',text:result.answer+(result.next?' '+result.next:'')});if(turns.length>15)turns.splice(1,2);
-      last=result;busy=false;input.value='';input.disabled=false;form.querySelector('button').disabled=false;render();
+
+  const goals={
+    attract:{label:'Atraer más consultas',reply:'Empecemos por afinar tu oferta y medir las consultas.'},
+    follow:{label:'Dar seguimiento a prospectos',reply:'Conviene ordenar a quién seguir y cuál es el siguiente paso. NORA todavía está en preparación.'},
+    measure:{label:'Medir qué funciona',reply:'Empecemos por un indicador que puedas usar para decidir. FARO sigue en preparación.'}
+  };
+  const stages={
+    organize:{label:'Estoy empezando',plan:'organiza',why:'te ayuda a ordenar la oferta y definir tu primer proceso'},
+    implement:{label:'Ya tengo un proceso',plan:'implementa',why:'te ayuda a poner ese flujo en marcha y medirlo'},
+    lead:{label:'Coordino varias áreas',plan:'dirige',why:'está pensado para coordinar prioridades e indicadores entre áreas'}
+  };
+  const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key)?obj[key]:null;
+  const findPlan=id=>pricing?.plans.find(p=>p.id===id);
+  const stateFor=plan=>({plan:findPlan(plan)?.id||null,payment:null,goal:null,stage:null});
+  const goalPrompt='¿Qué quieres mejorar primero: atraer consultas, dar seguimiento o medir resultados?';
+  const stagePrompt='¿Estás empezando, ya tienes un proceso o coordinas varias áreas?';
+  function respond(state,question,selected){
+    const result=answer(question,selected);
+    const next={...state};
+    if(result.key==='personal')return {state:next,result};
+    const q=normal(question);
+    const named=pricing?.plans.filter(p=>new RegExp('\\bevo '+p.id+'\\b').test(q)||q===p.id)||[];
+    const plan=named.length===1?named[0]:null;
+    if(plan&&plan.id!==state.plan){
+      next.plan=plan.id;
+      next.payment=null;
     }
-    render();
-    form.addEventListener('submit',event=>{event.preventDefault();send(input.value);});
-    chat.querySelectorAll('[data-sales-chip]').forEach(b=>b.addEventListener('click',()=>send(b.textContent,b.dataset.salesChip)));
+    if(result.key==='price'){
+      const cash=/\bcontado\b/.test(q);
+      const installments=/\b(tres pagos|3 pagos|tres plazos|3 plazos|mensualidades?|cuotas?|parcialidades?)\b/.test(q);
+      if(next.plan==='implementa'&&cash!==installments)next.payment=cash?'contado':'mensualidades';
+      const chosen=findPlan(next.plan);
+      if(chosen){
+        const options=pricing.paymentOptions(chosen);
+        result.answer=chosen.name+': '+(options
+          ?options.cash+' de contado (ahorras '+options.savings+') o '+options.total+' en 3 pagos mensuales: '+options.monthly
+          :pricing.money(chosen.price)+' en pago único')+'. Incluye '+pricing.duration+' días de acceso, sin renovación automática. No se cobra en esta ventana.';
+      }
+      return {state:next,result};
+    }
+    const goal=own(goals,result.key);
+    const stage=!plan?own(stages,result.key):null;
+    if(goal){
+      next.goal=result.key;
+      result.answer=goal.reply;
+      result.next=next.stage?'':stagePrompt;
+    }
+    if(stage){
+      next.stage=result.key;
+      result.answer='Te recomiendo '+findPlan(stage.plan).name+': '+stage.why+'. LIA está en piloto; el equipo confirma las especialidades disponibles antes de inscribirte.';
+      result.next=next.goal?'':goalPrompt;
+      result.contact=true;
+    }
+    return {state:next,result};
   }
-  return {answer,classify,contactFor,markup,mount};
+  function contactFor(result,state=stateFor()){
+    const plan=findPlan(state.plan)||findPlan(own(stages,state.stage)?.plan);
+    const goal=own(goals,state.goal)?.label;
+    const intent=plan?.id==='implementa'&&['contado','mensualidades'].includes(state.payment)?state.payment:null;
+    const label=plan?'conocer '+plan.name:result?.label||'conocer cursos, paquetes y disponibilidad de Compás EVO 360';
+    const message='Hola, llegué desde Compás EVO 360. Me interesa '+label+'.'+
+      (intent?' Quiero información sobre '+(intent==='contado'?'el pago de contado':'los tres pagos mensuales')+'.':'')+
+      (goal?' Mi objetivo: '+goal+'.':'')+' ¿Me pueden orientar?';
+    return CONTACT+'?text='+encodeURIComponent(message);
+  }
+  const greeting='Hola, soy ADRE, la agente de ventas de Compás EVO 360. Puedo responder tus dudas o ayudarte a elegir un plan.';
+  function markup(){
+    return`<dialog class="evo360-sales-dialog" id="conversar" aria-labelledby="evo360-sales-title">
+      <div class="evo360-sales-frame">
+        <header class="evo360-sales-header">
+          <div><span class="evo360-label" data-sales-mode>Asistente de ventas · Demostración guiada 24/7</span><h2 id="evo360-sales-title" tabindex="-1">Habla con ADRE</h2></div>
+          <button class="evo360-button evo360-login" type="button" data-sales-close aria-label="Cerrar ventana de ventas">Cerrar</button>
+        </header>
+        <p class="evo360-sales-context" data-sales-context></p>
+        <div class="evo360-sales-log" role="log" aria-label="Conversación con ADRE" tabindex="0"></div>
+        <div class="evo360-sales-bottom">
+          <div class="evo360-sales-chips" aria-label="Respuestas y preguntas sugeridas"></div>
+          <form class="evo360-sales-form"><label for="evo360-sales-question">Tu mensaje</label>
+          <div><input id="evo360-sales-question" name="question" maxlength="350" autocomplete="off" required placeholder="Ej. ¿Puedo pagar en tres plazos?"><button class="evo360-button evo360-primary" type="submit">Enviar</button></div></form>
+          <p class="evo360-sales-note">No escribas datos personales. El chat no envía mensajes a terceros.</p>
+          <div class="evo360-sales-cta" hidden><a data-sales-contact class="evo360-button evo360-login" href="${CONTACT}" target="_blank" rel="noopener noreferrer">Continuar con el equipo por WhatsApp</a><small>Solo se prepara un mensaje breve. Tú decides si lo envías.</small></div>
+        </div>
+      </div>
+    </dialog>`;
+  }
+  function mount(root){
+    const dialog=root.querySelector('.evo360-sales-dialog');if(!dialog)return;
+    const title=dialog.querySelector('h2'), log=dialog.querySelector('[role=log]'), form=dialog.querySelector('form'), input=dialog.querySelector('input');
+    const suggestions=dialog.querySelector('.evo360-sales-chips'), context=dialog.querySelector('[data-sales-context]');
+    const cta=dialog.querySelector('.evo360-sales-cta'), contact=cta.querySelector('[data-sales-contact]');
+    let state=stateFor(), opener, entry, last;
+    function add(who,text){
+      const el=document.createElement('div');
+      el.className='evo360-sales-turn'+(who==='Tú'?' is-visitor':'');
+      const tag=document.createElement('strong'),content=document.createElement('p');
+      tag.textContent=who;content.textContent=text;el.append(tag,content);log.append(el);
+      if(log.children.length>24)log.firstElementChild.remove();
+      log.scrollTop=log.scrollHeight;
+    }
+    function render(){
+      const plan=findPlan(state.plan);
+      context.textContent=plan?'Estás consultando '+plan.name:'Orientación para elegir un plan';
+      cta.hidden=!last?.contact;
+      if(last?.contact)contact.href=contactFor(last,state);
+      const choices=!state.goal?Object.entries(goals).map(([k,v])=>[k,v.label]):
+        !state.stage?Object.entries(stages).map(([k,v])=>[k,v.label]):[];
+      const list=[...choices,['price','¿Cuánto cuesta?'],['course','¿Qué está disponible?'],['contact','Hablar con el equipo']];
+      if(suggestions.dataset.stage===list[0][0])return;
+      const focusWasHere=suggestions.contains(document.activeElement);
+      suggestions.dataset.stage=list[0][0];
+      suggestions.replaceChildren(...list.map(([id,label])=>{
+        const b=document.createElement('button');b.type='button';b.dataset.salesChip=id;b.textContent=label;
+        b.addEventListener('click',()=>send(label,id));return b;
+      }));
+      if(focusWasHere)title.focus({preventScroll:true});
+    }
+    function send(question,key){
+      const text=question.trim().slice(0,350);if(!text)return;
+      const privateInput=personal(text);
+      add('Tú',privateInput?'[Pregunta con datos personales omitida]':text);
+      const response=respond(state,text,key);
+      state=response.state;last=response.result;
+      const continuation=!privateInput&&!last.next&&(last.key==='price'||last.key==='course')
+        ?(!state.goal?goalPrompt:!state.stage?stagePrompt:''):'';
+      add('ADRE',[last.answer,last.next,continuation].filter(Boolean).join(' '));
+      input.value='';render();log.scrollTop=log.scrollHeight;
+    }
+    function open(el,planId){
+      if(typeof dialog.showModal!=='function')return;
+      opener=el||document.activeElement;
+      const newEntry=findPlan(planId)?.id||null;
+      if(entry!==newEntry){
+        entry=newEntry;state=stateFor(entry);last=null;log.replaceChildren();input.value='';
+        const plan=findPlan(entry);
+        add('ADRE',greeting+(plan?' Vienes de '+plan.name+'.':'')+' '+goalPrompt);
+      }
+      render();
+      if(!dialog.open)dialog.showModal();
+      title.focus({preventScroll:true});log.scrollTop=log.scrollHeight;
+    }
+    dialog.querySelector('[data-sales-close]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});});
+    form.addEventListener('submit',event=>{event.preventDefault();send(input.value);});
+    root.querySelectorAll('[data-sales-open]').forEach(el=>el.addEventListener('click',event=>{
+      event.preventDefault();open(el,el.dataset.salesOpen);
+    }));
+    return {open};
+  }
+  return {answer,classify,contactFor,markup,mount,stateFor,respond};
 });

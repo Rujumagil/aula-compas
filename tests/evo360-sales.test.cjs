@@ -1,6 +1,6 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {answer,classify,contactFor,markup}=require('../academy-evo360-sales.js');
+const {answer,classify,contactFor,markup,stateFor,respond}=require('../academy-evo360-sales.js');
 test('responde dudas de cursos y distingue el piloto de próximas especialidades',()=>{
  const v=answer('¿Qué cursos tienen?');
  assert.equal(v.key,'course');assert(v.answer.includes('piloto'));
@@ -29,4 +29,28 @@ test('cta comercial oculto hasta la sugerencia y no confunde la versión con IA 
  assert.match(markup(),/role="log"/);
  assert.match(markup(),/evo360-sales-cta" hidden/);
  assert.doesNotMatch(markup(),/method="post"|fetch\(/i);
+});
+
+test('ADRE usa el plan de entrada y la consulta expresa de pago en un mensaje predefinido',()=>{
+ const a=respond(stateFor('implementa'),'¿Puedo pagar en tres plazos?');
+ assert.match(a.result.answer,/\$6,490 MXN/);
+ assert.doesNotMatch(a.result.answer,/EVO Organiza/);
+ const msg=new URL(contactFor(a.result,a.state)).searchParams.get('text');
+ assert.match(msg,/EVO Implementa/);assert.match(msg,/tres pagos mensuales/);
+ assert.doesNotMatch(msg,/¿Puedo pagar/);
+ const b=respond(stateFor('implementa'),'Mi correo es persona@example.com');
+ assert.equal(b.result.key,'personal');
+ assert.doesNotMatch(contactFor(b.result,b.state),/persona/);
+});
+test('ADRE conserva el objetivo y recomienda según el avance',()=>{
+ const a=respond(stateFor(),'Dar seguimiento a prospectos','follow');
+ assert.equal(a.state.goal,'follow');
+ assert.match(a.result.next,/ya tienes un proceso/);
+ const b=respond(a.state,'Ya tengo un proceso','implement');
+ assert.match(b.result.answer,/recomiendo EVO Implementa/);
+ assert.match(decodeURIComponent(contactFor(b.result,b.state)),/EVO Implementa.*Dar seguimiento a prospectos/);
+});
+test('la ventana de ventas tiene contenedor modal y un control de cierre',()=>{
+ assert.match(markup(),/<dialog .*aria-labelledby="evo360-sales-title"/);
+ assert.match(markup(),/data-sales-close/);
 });
