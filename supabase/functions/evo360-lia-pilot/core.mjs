@@ -1,10 +1,16 @@
 const fields = {project:100,audience:150,need:220,offer:260,action:100,limits:300};
 const origin = 'https://aula.proyectocompas.app';
 const pii = /[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:\+?\d[\d\s().-]{7,}\d)/i;
+const link = /(?:https?:\/\/|www\.)/i;
+const safeText = (value,min,max) => typeof value==='string' && value.length>=min && value.length<=max && !pii.test(value) && !link.test(value);
 const roles = {
   review: {
     keys:{question:300,suggestion:950},
     instruction:'Eres LIA, especialista académica de marketing para pequeños negocios en México. El alumno está en la primera lección. Formula solo una pregunta sobre su mayor ambigüedad: cliente, beneficio comprobable o una sola acción. Sugiere una versión editable en español que conserve únicamente los hechos escritos por el alumno. Si falta un dato necesario, deja un marcador [por confirmar] o conserva el texto en lugar de adivinar. No inventes precios, horarios, testimonios, plazos, descuentos, garantías, lugares ni disponibilidad. No tengas acceso a sistemas externos ni sugieras publicar automáticamente.',
+  },
+  refine: {
+    keys:{suggestion:950,note:260},
+    instruction:'Eres LIA, especialista académica de marketing en México. Es la segunda y última intervención del ejercicio. Usa únicamente los hechos de la propuesta y la aclaración del alumno para escribir una sola propuesta breve, editable y específica en español mexicano. Incluye cliente, situación o ventaja comprobable, y una sola acción únicamente cuando el alumno haya dado esos datos. No hagas otra pregunta ni pongas marcadores en la propuesta. Si la aclaración es insuficiente, conserva los hechos conocidos y explica en note qué detalle todavía falta. Si es suficiente, explica brevemente qué mejoró. No inventes datos, beneficios, precios, horarios, testimonios, plazos, descuentos, garantías, lugares ni disponibilidad. No sugieras publicar automáticamente.',
   },
   andy: {
     keys:{summary:350,check:280},
@@ -74,24 +80,29 @@ export function createHandler({authenticate,reserve,generate,configured,reviewCo
       const user=await authenticate(auth);
       if(!user)return reply(401,{error:'auth'});
       const body=await requestJson(req);
-      if(!body||!['status','andy','lia','review_status','review'].includes(body.action))return reply(400,{error:'request'});
+      if(!body||!['status','andy','lia','review_status','review','refine'].includes(body.action))return reply(400,{error:'request'});
       if(body.action==='review_status'){
         if(!reviewConfigured)return reply(200,{enabled:false});
-        return reply(200,{enabled:(await reserve(user.id,'status'))==='ok'});
+        const enabled=(await reserve(user.id,'status'))==='ok';
+        return reply(200,enabled?{enabled:true,followUp:true}:{enabled:false});
       }
-      if(body.action==='review'){
+      if(body.action==='review'||body.action==='refine'){
         if(!reviewConfigured)return reply(503,{error:'not_enabled'});
         const draft=typeof body.draft==='string'?body.draft.trim():'';
-        if(draft.length<8||draft.length>1400||pii.test(draft)||/https?:\/\//i.test(draft))return reply(400,{error:'draft'});
+        if(!safeText(draft,8,1400))return reply(400,{error:'draft'});
+        const mode=body.action;
+        const clarification=typeof body.clarification==='string'?body.clarification.trim():'';
+        if(mode==='refine'&&!safeText(clarification,5,500))return reply(400,{error:'clarification'});
         const verdict=await reserve(user.id,'lia');
         if(verdict!=='ok')return reply(verdict==='quota'?429:403,{error:verdict==='quota'?'quota':'pilot_access'});
-        const role=roles.review;
-        const generated=await generate({instruction:role.instruction,keys:Object.keys(role.keys),brief:{draft}});
-        const result=cleanResult(generated,'review');
-        const originalNumbers=new Set(draft.match(/\d+(?:[.,]\d+)*/g)||[]);
+        const role=roles[mode];
+        const brief=mode==='refine'?{draft,clarification}:{draft};
+        const generated=await generate({instruction:role.instruction,keys:Object.keys(role.keys),brief});
+        const result=cleanResult(generated,mode);
+        const originalNumbers=new Set(Object.values(brief).flatMap(value=>value.match(/\d+(?:[.,]\d+)*/g)||[]));
         const newNumbers=result?.suggestion.match(/\d+(?:[.,]\d+)*/g)||[];
-        if(!result||newNumbers.some(token=>!originalNumbers.has(token)))return reply(502,{error:'invalid_suggestion'});
-        return reply(200,{ok:true,mode:'review',...result});
+        if(!result||link.test(result.suggestion)||(mode==='refine'&&(link.test(result.note)||/\[[^\]]+\]/.test(result.suggestion)))||newNumbers.some(token=>!originalNumbers.has(token)))return reply(502,{error:'invalid_suggestion'});
+        return reply(200,{ok:true,mode,...result});
       }
       if(body.action==='status'){
         if(!configured)return reply(200,{enabled:false});

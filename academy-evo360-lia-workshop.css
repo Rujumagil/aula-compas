@@ -69,4 +69,9 @@ body .lesson-layout.lia-workshop{grid-template-columns:minmax(0,1fr) minmax(245p
 .lia-project-review{padding:.78rem;margin:.62rem 0 0;border:1px solid #cfdeed;border-radius:.7rem;background:#f2f7fe}
 .lia-project-review summary{cursor:pointer;font-weight:780;color:#174976}
 .lia-project-status:empty,.lia-project-review [role=status]:empty{display:none}
-.lia-recording-slot h2{color:#fff!important}
+body.premium-ui-v8 .lesson-layout.lia-workshop .lia-lesson-main .lia-recording-slot h2,.lesson-layout.lia-workshop .lia-recording-slot h2{color:#fff!important}
+.lia-project-navigation{margin-top:.9rem}
+.lia-project-reply{padding:.7rem;margin:.65rem 0;background:#fff;border:1px solid #cfdeed;border-radius:.65rem}
+.lia-project-reply p{margin:.3rem 0 .5rem}
+.lia-project-review [data-lia-refine-note]{margin:.7rem 0;color:#18375b}
+.lia-project-buttons .btn,.lia-project-reply .btn{max-width:100%;white-space:normal}

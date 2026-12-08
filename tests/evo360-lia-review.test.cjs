@@ -37,3 +37,33 @@ test('review requires authenticated membership before provider; only sends selec
  assert.equal((await call('review_status',null,'ok')).body.enabled,true);
  assert.equal((await call('status',null)).body.enabled,false);
 });
+test('the follow-up shares only the draft and explicit clarification, using the same quota',async()=>{
+ const {createHandler}=await import('../supabase/functions/evo360-lia-pilot/core.mjs');
+ const draft='Zapatos y camisas', clarification='Para personal de restaurante; tallas de la 24 a la 28.';
+ const requests=[],reservations=[];
+ let verdict='ok', suggestion='Zapatos y camisas para personal de restaurante, en tallas 24 a 28.';
+ const handler=createHandler({configured:false,reviewConfigured:true,authenticate:async()=>({id:'test'}),
+  reserve:async(id,mode)=>{reservations.push([id,mode]);return verdict;},
+  generate:async args=>{requests.push(args);return {suggestion,note:'Ahora dices a quién le hablas y qué tallas ofreces.'};}});
+ const call=async(overrides={},authorized=true)=>{
+  const r=await handler(new Request('https://test.invalid',{method:'POST',headers:authorized?{authorization:'Bearer '+'a'.repeat(30)}:{},
+    body:JSON.stringify({action:'refine',draft,clarification,before:'No transmitir',question:'No transmitir',...overrides})}));
+  return [r.status,await r.json()];
+ };
+ assert.deepEqual(await call({action:'review_status'}),[200,{enabled:true,followUp:true}]);
+ assert.equal((await call({},false))[0],401);
+ for(const override of [{clarification:'Sí'},{clarification:'Un correo a hola@example.com'},{clarification:'Mi página es www.example.com'},{draft:'Visita https://example.com'}]){
+  assert.equal((await call(override))[0],400);
+ }
+ verdict='denied';assert.equal((await call())[0],403);
+ verdict='quota';assert.equal((await call())[0],429);
+ assert.equal(requests.length,0);
+ verdict='ok';
+ assert.deepEqual(await call(),[200,{ok:true,mode:'refine',suggestion,note:'Ahora dices a quién le hablas y qué tallas ofreces.'}]);
+ assert.deepEqual(requests[0].brief,{draft,clarification});
+ assert.deepEqual(reservations,[['test','status'],['test','lia'],['test','lia'],['test','lia']]);
+ suggestion='Zapatos y camisas para personal de restaurante, en tallas 24 a 29.';
+ assert.equal((await call())[0],502);
+ suggestion='Zapatos para [por confirmar]';
+ assert.equal((await call())[0],502);
+});
