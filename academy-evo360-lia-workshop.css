@@ -75,3 +75,16 @@ body.premium-ui-v8 .lesson-layout.lia-workshop .lia-lesson-main .lia-recording-s
 .lia-project-reply p{margin:.3rem 0 .5rem}
 .lia-project-review [data-lia-refine-note]{margin:.7rem 0;color:#18375b}
 .lia-project-buttons .btn,.lia-project-reply .btn{max-width:100%;white-space:normal}
+
+.lia-project-workspace [hidden]{display:none!important}
+.lia-project-chat{min-width:0;max-width:100%;margin:0 0 1rem;padding:clamp(.7rem,2vw,1rem);border:1px solid #c5d6ec;border-radius:14px;background:#f2f7fe;color:#18375b}
+.lia-project-chat summary{cursor:pointer;color:#173b66;font-weight:800}
+.lia-project-chat p{margin:.45rem 0}
+.lia-project-chat label{display:block;margin:.75rem 0 .3rem;font-weight:750}
+.lia-project-chat textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;resize:vertical;padding:.65rem;border:1px solid #bdcfe1;border-radius:.6rem;color:#132f50;font:inherit;background:#fff}
+.lia-project-chat [role="log"]{display:grid;gap:.5rem;overflow:auto;max-height:23rem;overscroll-behavior:contain}
+.lia-project-chat [role="log"]:empty,.lia-project-chat [role="status"]:empty{display:none}
+.lia-project-chat [role="log"]>div{padding:.6rem .75rem;background:#fff;border:1px solid #d9e4f1;border-radius:.65rem;overflow-wrap:anywhere}
+.lia-project-chat [role="log"]>div:nth-child(odd){background:#e3eefb;margin-left:.7rem}
+.lia-project-chat [role="log"] p{white-space:pre-wrap;margin:.2rem 0 0}
+.lia-project-chat #lia-chat-privacy{font-size:.88rem;line-height:1.45}

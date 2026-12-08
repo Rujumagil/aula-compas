@@ -32,7 +32,27 @@
   const html = v => root.escapeHtml ? root.escapeHtml(v) : escapeHtml(v);
   function markup(raw,blocked=false){
     const data=decode(raw);
-    return `<section class="lia-workshop-exercise lia-project-exercise" data-lia-project-review aria-labelledby="lia-review-title">
+    return `<div data-lia-project-review class="lia-project-workspace">
+    <details class="lia-project-chat" data-lia-chat hidden>
+      <summary>Pregúntale a LIA sobre esta clase</summary>
+      <p>Pregunta sobre el tema o pide otro ejemplo. La conversación no se publica en la comunidad ni cambia tu ejercicio.</p>
+      <form data-lia-chat-form>
+        <div data-lia-messages role="log" aria-label="Conversación con LIA"></div>
+        <div class="lia-project-buttons" data-lia-starters>
+          <button type="button" class="btn btn-secondary" data-lia-starter="¿Cuál es la diferencia entre posicionamiento e identidad visual?">Posicionamiento vs. identidad</button>
+          <button type="button" class="btn btn-secondary" data-lia-starter="¿Puedes darme otro ejemplo de posicionamiento?">Ver otro ejemplo</button>
+        </div>
+        <label for="lia-class-question">Tu pregunta para LIA</label>
+        <textarea id="lia-class-question" maxlength="600" rows="2" required aria-describedby="lia-chat-privacy" placeholder="Escribe tu duda o una pregunta de seguimiento."></textarea>
+        <p id="lia-chat-privacy">Al enviar, el proveedor de IA recibe tu pregunta y el último intercambio para dar seguimiento. No se envían tus apuntes ni tu borrador. No incluyas datos personales. Cada respuesta usa una consulta de tu cupo diario.</p>
+        <p role="status" data-lia-chat-status></p>
+        <div class="lia-project-buttons">
+          <button type="submit" class="btn btn-primary">Enviar pregunta</button>
+          <button type="button" class="btn btn-secondary" data-lia-reset hidden>Empezar otra conversación</button>
+        </div>
+      </form>
+    </details>
+    <section class="lia-workshop-exercise lia-project-exercise" aria-labelledby="lia-review-title">
       <h2 id="lia-review-title">Haz tu antes y después</h2>
       <p>Copia tu mensaje actual en «Antes». En «Después», escribe para quién es, qué puedes ofrecer de verdad y qué quieres que haga esa persona. Puedes guardar sin completar la lección.</p>
       <fieldset ${blocked ? 'disabled' : ''}>
@@ -71,7 +91,7 @@
         <button type="button" class="btn btn-primary" id="complete-current" ${blocked ? 'disabled' : ''}>Completar y continuar</button>
       </div>
       <p role="status" class="lia-project-status" data-lia-save-status>${blocked ? 'No se pudo cargar tu borrador. Vuelve a abrir la lección para intentar otra vez.' : ''}</p>
-    </section>`;
+    </section></div>`;
   }
 
   function bind(host,{userId,lessonId,save,complete,canSave,invoke}){
@@ -143,18 +163,22 @@
       try{if(await persist(encode(draft()),true) && host.isConnected && canSave())await complete();}
       finally{completeBtn.disabled=false;}
     });
-    let checked=false;
+    let availabilityRequest;
+    const availability=()=>availabilityRequest??=(Promise.resolve().then(()=>invoke({action:'review_status'}))
+      .catch(()=>{availabilityRequest=undefined;return null;}));
     detail.addEventListener('toggle',async event=>{
-      if(!event.currentTarget.open||checked)return;
-      checked=true;
-      try{
-        const availability=await invoke({action:'review_status'});
-        if(availability?.enabled===true && host.isConnected && canSave()){
-          followUp=availability.followUp===true;
-          livePanel.hidden=false;
-        }
-      }catch{checked=false;}
+      if(!event.currentTarget.open||!livePanel.hidden)return;
+      const access=await availability();
+      if(access?.enabled===true && active()){
+        followUp=access.followUp===true;
+        livePanel.hidden=false;
+      }
     });
+    const chat=host.querySelector('[data-lia-chat]');
+    void availability().then(access=>{
+      if(active()&&access?.enabled===true&&access.lessonChat===true)chat.hidden=false;
+    });
+    bindClassChat(chat,{active,invoke});
     const request=host.querySelector('[data-lia-request]');
     function active(){return host.isConnected&&canSave();}
     function setBusy(value){
@@ -239,6 +263,54 @@
     });
   }
 
+  function bindClassChat(chat,{active,invoke}){
+    const form=chat.querySelector('form');
+    const input=chat.querySelector('#lia-class-question');
+    const status=chat.querySelector('[data-lia-chat-status]');
+    const log=chat.querySelector('[data-lia-messages]');
+    const reset=chat.querySelector('[data-lia-reset]');
+    const starters=chat.querySelector('[data-lia-starters]');
+    const submit=chat.querySelector('[type=submit]');
+    let previous=null,sending=false;
+    function addMessage(who,body){
+      const msg=document.createElement('div');
+      const label=document.createElement('strong');
+      const text=document.createElement('p');
+      label.textContent=who;text.textContent=body;msg.append(label,text);log.append(msg);
+    }
+    for(const starter of starters.querySelectorAll('[data-lia-starter]')){
+      starter.addEventListener('click',()=>{
+        input.value=starter.dataset.liaStarter;input.focus();
+      });
+    }
+    reset.addEventListener('click',()=>{
+      if(sending)return;
+      previous=null;input.value='';log.replaceChildren();reset.hidden=true;starters.hidden=false;
+      status.textContent='';input.focus();
+    });
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(sending||chat.hidden||!active())return;
+      const question=input.value.trim();
+      if(question.length<3){status.textContent='Escribe tu duda antes de enviarla.';input.focus();return;}
+      if(contact.test(question)){status.textContent='Quita los datos de contacto y enlaces antes de enviarla.';input.focus();return;}
+      sending=true;submit.disabled=true;reset.disabled=true;input.readOnly=true;starters.hidden=true;
+      status.textContent='LIA está respondiendo…';
+      try{
+        const data=await invoke({action:'ask',lesson:'evo-lia-01',question,...(previous?{previous}:{})});
+        if(!data?.ok||typeof data.answer!=='string'||!data.answer.trim())throw Error('lesson_chat');
+        if(!active())return;
+        addMessage('Tú',question);addMessage('LIA',data.answer);
+        while(log.childElementCount>6){log.firstElementChild.remove();log.firstElementChild.remove();}
+        previous={question,answer:data.answer};
+        input.value='';reset.hidden=false;status.textContent='';
+      }catch(error){
+        if(active())status.textContent=error?.context?.status===429
+          ?'Ya usaste tus consultas de hoy. Tu pregunta no se borró.'
+          :'LIA no pudo responder ahora. Puedes reintentar sin escribir la pregunta de nuevo.';
+      }finally{sending=false;submit.disabled=false;reset.disabled=false;input.readOnly=false;}
+    });
+  }
   function comparison(before,after,chosen){
     return `<section class="lia-workshop-case" aria-labelledby="lia-compare-title">
       <h2 id="lia-compare-title">Antes y después de mi proyecto</h2>
