@@ -103,3 +103,12 @@
  .evo-intro-controls .btn-secondary,.evo-intro-controls .evo-intro-return{font-size:.76rem}
  .evo-intro-controls .btn-primary{font-size:.79rem}
 }
+
+.evo-intro-media{max-width:660px;margin:0 0 .8rem}
+.evo-intro-video-player{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:13px;background:#101f36;border:1px solid #173a60;object-fit:contain}
+.evo-intro-media figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:.28rem .55rem;margin-top:.38rem;font-size:.77rem;color:#456582}
+.evo-intro-media figcaption strong{font-size:.78rem;color:#214e75}
+.evo-intro-media-transcript{margin:.34rem 0 0;color:#284f76;font-size:.81rem}
+.evo-intro-media-transcript summary{cursor:pointer;width:fit-content;min-height:32px;padding:.35rem 0;color:#254f7b;font-weight:650}
+.evo-intro-media-transcript ol{margin:.4rem 0 .52rem;padding-left:1.3rem}
+.evo-intro-media-transcript li+li{margin-top:.25rem}

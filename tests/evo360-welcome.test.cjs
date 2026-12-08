@@ -15,7 +15,16 @@ test('etapa 1 presenta a Rubén y a ANDY y abre la introducción, no una lecció
  assert.equal(welcome.href(course,'otra'),'');
  assert.match(html,/Bienvenida al Taller y Asesoría Digital/);
  assert.match(html,/Bienvenida por Rubén Martínez[\s\S]*Hola, soy ANDY/);
- assert.match(html,/Video de bienvenida · Próximamente/);
+ assert.equal((html.match(/data-intro-video/g)||[]).length,3);
+ for (const slug of ['presentacion-ruben','compromiso','andy']) {
+  assert(fs.existsSync(require('node:path').join(__dirname,'../brand/evo360/bienvenida',slug+'-muestra.mp4')));
+  assert(html.includes(slug+'-muestra.webp'));
+  assert(html.includes(slug+'-muestra.mp4'));
+ }
+ assert.match(html,/Video de muestra/);
+ assert.match(html,/Sin audio/);
+ assert.match(html,/Leer el texto del video/);
+ assert.doesNotMatch(html,/autoplay/);
  assert.match(html,/Paso 1 de 3/);
  assert.equal((html.match(/data-next-label="[^"]*" hidden/g)||[]).length,2);
  assert.match(html,/No prometemos un número de ventas/);
@@ -26,6 +35,7 @@ test('etapa 2 tiene presentación de LIA, módulo real y la primera lección exi
  const html=welcome.markup(course,lessons,lessons[0],'introduccion');
  assert.match(html,/ANDY te presenta a LIA[\s\S]+Hola, soy LIA/);
  assert.match(html,/Laboratorio guiado/);
+ assert.doesNotMatch(html,/data-intro-video/);
  assert.match(html,/no cuenta como lección/i);
  assert.match(html,/Módulo 1 · De tu oferta a tu primera campaña/);
  assert.match(html,/4 lecciones/);
