@@ -136,7 +136,7 @@ jobs:
           grep -q "academy-sidebar-user-v29-3.css?v=29.3.0" bootstrap.js
           grep -q "academy-sidebar-user-v29-3.js?v=29.3.0" bootstrap.js
           grep -q "academy-experience-v30.css?v=30.0.0" bootstrap.js
-          grep -q "academy-experience-v30.js?v=30.0.0" bootstrap.js
+          grep -q "academy-experience-v30.js?v=30.0.1-evo" bootstrap.js
           grep -q "academy-learning-v31.css?v=31.0.0" bootstrap.js
           grep -q "academy-learning-v31.js?v=31.0.0" bootstrap.js
           grep -q "academy-accessibility-v22.css?v=22.0.0" index.html
@@ -180,7 +180,7 @@ jobs:
           grep -q "academy-sidebar-user-v29-3.js?v=29.3.0" sw.js
           grep -q "academy-sidebar-user-v29-6.css?v=29.6.0" sw.js
           grep -q "academy-experience-v30.css?v=30.0.0" sw.js
-          grep -q "academy-experience-v30.js?v=30.0.0" sw.js
+          grep -q "academy-experience-v30.js?v=30.0.1-evo" sw.js
           grep -q "academy-learning-v31.css?v=31.0.0" sw.js
           grep -q "academy-learning-v31.js?v=31.0.0" sw.js
           grep -q "brand/academy/icon-ice.svg?v=29.2.0" sw.js

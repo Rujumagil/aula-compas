@@ -38,9 +38,9 @@
     if (!page) return;
     page.innerHTML = `<section class="cert-v16-loading"><div class="spinner"></div><p>Revisando tus requisitos y certificados…</p></section>`;
 
-    const courses = (state.courses || []).filter(c => allLessons(c).length > 0);
+    const courses = campusCourses().filter(c => allLessons(c).length > 0);
     if (!courses.length) {
-      page.innerHTML = `<section class="empty-state glass"><h1>Mis certificados</h1><p>Cuando tengas un curso con lecciones asignadas, aquí aparecerán sus requisitos y reconocimientos.</p><a class="btn btn-primary" href="#catalog">Explorar Academy</a></section>`;
+      page.innerHTML = `<section class="empty-state glass"><h1>Mis certificados</h1><p>Cuando tengas un curso con lecciones asignadas, aquí aparecerán sus requisitos y reconocimientos.</p><a class="btn btn-primary" href="#catalog">Ver especialidades</a></section>`;
       return;
     }
 
@@ -57,7 +57,7 @@
     const available = rows.filter(r => r.cert || r.elig?.eligible).length;
     page.innerHTML = `<section class="cert-v16-page">
       <header class="cert-v16-head">
-        <div><span class="eyebrow">Credenciales Compás Academy</span><h1>Mis certificados</h1><p>Los certificados verificables se habilitan cuando completas todas las lecciones y apruebas las evaluaciones publicadas del curso.</p></div>
+        <div><span class="eyebrow">Credenciales Compás EVO 360</span><h1>Mis certificados</h1><p>Los certificados verificables se habilitan cuando completas todas las lecciones y apruebas las evaluaciones publicadas del curso.</p></div>
         <aside><strong>${available}</strong><span>listos o emitidos</span></aside>
       </header>
       <div class="cert-v16-grid">

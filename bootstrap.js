@@ -8,7 +8,7 @@
   const COURSE_MEDIA_HREF = 'academy-course-media-v37.css?v=37.0.0';
   const JOURNEY_HREF = 'academy-premium-journey-v32.css?v=32.0.0';
   const COMMUNITY_HREF = 'academy-premium-community-v33.css?v=33.0.0';
-  const EVO_HOME_HREF = 'academy-evo360-home.css?v=1.0.0';
+  const EVO_HOME_HREF = 'academy-evo360-home.css?v=1.1.0';
   const PUSH_HREF = 'academy-push-v34.css?v=34.0.0';
 
   function preservePasswordRecoveryIntent() {
@@ -122,24 +122,19 @@
       await loadScript('academy-evo360-lia-lab.js?v=1.0.0');
       await loadScript('academy-evo360-plans.js?v=1.2.0');
       await loadScript('academy-evo360-sales.js?v=1.3.0-adre-ventana');
-      await loadScript('academy-evo360-landing.js?v=1.7.0-acceso-limpio');
-      await loadScript('app.js?v=evo360.3-precios');
+      await loadScript('academy-evo360-landing.js?v=1.8.0-aula-evo');
+      await loadScript('app.js?v=evo360.4-aula-evo');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
-      await loadScript('academy-freelance-v36.js?v=36.1.0-evo360.2');
-      await loadScript('academy-dashboard-v9.js?v=9.2.0');
-      await loadScript('academy-ai-v10.js?v=10.0.0');
       await loadScript('academy-assessments-v14.js?v=14.0.0');
       await loadScript('academy-assessment-admin-v15.js?v=15.0.0');
-      await loadScript('academy-certificates-v16.js?v=16.0.0');
-      await loadScript('academy-notifications-v17.js?v=17.0.0');
+      await loadScript('academy-certificates-v16.js?v=16.0.1-evo');
+      await loadScript('academy-notifications-v17.js?v=17.0.1-evo');
       await loadScript('academy-admin-dashboard-v18.js?v=18.0.0');
-      await loadScript('academy-onboarding-v19.js?v=19.0.0');
-      await loadScript('academy-ai-personalization-v20.js?v=20.0.0');
       await loadScript('academy-community-v21.js?v=21.0.0');
       await loadScript('academy-accessibility-v22.js?v=22.0.0');
       await loadScript('academy-course-landings-v27.js?v=27.0.0');
-      await loadScript('academy-experience-v30.js?v=30.0.0');
+      await loadScript('academy-experience-v30.js?v=30.0.1-evo');
       await loadScript('academy-learning-v31.js?v=31.0.0');
       await loadScript('academy-course-media-v37.js?v=37.0.0');
       await loadScript('academy-card-learning-v35.js?v=35.0.1');
@@ -147,7 +142,7 @@
       await loadScript('academy-premium-journey-v32.js?v=32.0.0');
       await loadScript('academy-premium-community-v33.js?v=33.0.0');
       await loadScript('academy-push-v34.js?v=34.1.0');
-      await loadScript('academy-evo360-home.js?v=1.0.0');
+      await loadScript('academy-evo360-home.js?v=1.1.0');
       window.Evo360PublicLanding?.installAuth?.();
       await window.startEvoAcademy?.();
 

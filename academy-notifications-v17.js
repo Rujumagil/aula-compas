@@ -9,11 +9,17 @@
     assessment_failed: { label: 'Evaluación', icon: '↻', tone: 'orange' },
     certificate_ready: { label: 'Certificado', icon: '◇', tone: 'green' },
     inactivity: { label: 'Recordatorio', icon: '◷', tone: 'blue' },
-    system: { label: 'Academy', icon: '◎', tone: 'blue' }
+    system: { label: 'EVO 360', icon: '◎', tone: 'blue' }
   };
 
   function notifications() {
-    return Array.isArray(state?.academyNotifications) ? state.academyNotifications : [];
+    const ids = new Set(campusCourses().map(course => course.id));
+    const items = Array.isArray(state?.academyNotifications) ? state.academyNotifications : [];
+    return items.filter(item => {
+      const [, courseId] = String(item.target_path || '').split('/');
+      if (/^#(?:course|lesson|certificate)\//.test(item.target_path || '')) return ids.has(courseId);
+      return item.notification_type === 'system' && /^#(?:home|profile|help)$/.test(item.target_path || '');
+    });
   }
 
   function unreadCount() {
@@ -88,12 +94,14 @@
   }
 
   async function markAllNotificationsRead() {
-    if (!state?.user?.id || unreadCount() === 0) return;
+    const ids = notifications().filter(item => !item.read_at).map(item => item.id);
+    if (!state?.user?.id || ids.length === 0) return;
     const readAt = new Date().toISOString();
     const { error } = await db
       .from('academy_notifications')
       .update({ read_at: readAt })
       .eq('user_id', state.user.id)
+      .in('id', ids)
       .is('read_at', null);
     if (error) {
       console.error('Mark all notifications read:', error);

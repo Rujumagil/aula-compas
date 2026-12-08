@@ -20,13 +20,13 @@
     const strong = brand.querySelector('strong');
     const subtitle = brand.querySelector(':scope > span > span');
     if (strong) strong.textContent = 'COMPÁS';
-    if (subtitle) subtitle.textContent = 'ACADEMY';
-    brand.setAttribute('aria-label', 'Compás Academy · Inicio');
+    if (subtitle) subtitle.textContent = 'EVO 360';
+    brand.setAttribute('aria-label', 'Compás EVO 360 · Inicio');
   }
 
   function decorateTopbar() {
     const kicker = document.querySelector('.topbar-heading small');
-    if (kicker) kicker.textContent = 'COMPÁS ACADEMY';
+    if (kicker) kicker.textContent = 'COMPÁS EVO 360';
 
     const search = document.querySelector('#global-search');
     if (search) {
