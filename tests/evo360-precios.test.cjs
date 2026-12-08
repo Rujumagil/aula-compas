@@ -18,3 +18,11 @@ test('cada plan enlaza al canal comercial con el nombre, sin carrito ni cobro',(
  }
  assert(!/stripe\.com|checkout|comprar ahora/i.test(markup()));
 });
+
+test('solo EVO Implementa destaca como plan recomendado',()=>{
+ const html=markup();
+ assert.equal((html.match(/Plan recomendado/g)||[]).length,1);
+ assert.match(html,/class="evo360-plan evo360-plan-recommended" data-price-plan="implementa">\s*<span class="evo360-recommended-badge">Plan recomendado<\/span>/);
+ assert.match(html,/class="evo360-plan" data-price-plan="organiza"/);
+ assert.match(html,/class="evo360-plan" data-price-plan="dirige"/);
+});

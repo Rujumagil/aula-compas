@@ -122,7 +122,7 @@
       await loadScript('academy-evo360-lia-lab.js?v=1.0.0');
       await loadScript('academy-evo360-plans.js?v=1.0.0');
       await loadScript('academy-evo360-sales.js?v=1.1.0-precios');
-      await loadScript('academy-evo360-landing.js?v=1.2.0-precios');
+      await loadScript('academy-evo360-landing.js?v=1.3.0-plan-azul');
       await loadScript('app.js?v=evo360.3-precios');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
