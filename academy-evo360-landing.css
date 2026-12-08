@@ -129,13 +129,14 @@
 .evo360-access .login-brand h1{font-size:clamp(1.8rem,3.7vw,2.45rem);line-height:1.12;letter-spacing:-.035em;margin:0 0 .5rem}
 .evo360-access .login-brand p{font-size:.96rem;line-height:1.45;margin:0;color:#455a72!important}
 .evo360-access-mobile-brand{display:none;color:#153e62;margin:0 0 1.2rem}
+.evo360-access .evo360-access-mobile-brand img{width:42px!important;height:42px!important;margin:0!important}
 .evo360-access .field label{font-size:.89rem;color:#29435d!important;font-weight:650}
 .evo360-access .field input{height:46px;font-size:16px}
 .evo360-access .password-control button{min-height:44px;color:#204d7a;font-size:.86rem}
 .evo360-access .evo360-access-recover{justify-self:end;padding:.4rem .15rem;font-size:.86rem;line-height:1.3;min-height:35px;background:transparent}
 .evo360-access .auth-link{color:#244f7f!important}
 .evo360-access .auth-options{display:flex;align-items:center;justify-content:space-between;gap:.4rem .85rem;flex-wrap:wrap;margin:1rem 0 0}
-.evo360-access .auth-options .auth-link{font-size:.9rem;min-height:42px;display:inline-flex;align-items:center}
+.evo360-access .auth-options .auth-link{font-size:.9rem;min-height:42px;width:auto;display:inline-flex;align-items:center}
 .evo360-access .auth-link:hover{text-decoration:underline}
 .evo360-access :focus-visible{outline:3px solid #1b5fa5;outline-offset:3px}
 .evo360-access .password-control:focus-within{outline:2px solid #1b5fa5;outline-offset:2px}

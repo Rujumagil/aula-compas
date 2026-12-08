@@ -44,6 +44,11 @@
         brand?.querySelector('.official-lockup')?.remove();
         intro?.remove();
         brand?.insertAdjacentHTML('afterbegin',`<div class="evo360-access-mobile-brand"><img src="brand/academy/icon.svg?v=29.2.0" width="40" height="40" alt=""><span>Compás EVO 360</span></div>`);
+        const toggle=card.querySelector('[data-toggle-password]');
+        toggle?.addEventListener('click',()=>{
+          const visible=card.querySelector('#password')?.type==='text';
+          toggle.setAttribute('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');
+        });
         const recover=card.querySelector('[data-mode="recover"]');
         const passwordField=card.querySelector('#password')?.closest('.field');
         if(recover&&passwordField){
