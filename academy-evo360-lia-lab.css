@@ -1,0 +1,19 @@
+.evo-lia-lab { padding: clamp(1rem, 3vw, 1.6rem); border-radius: 1rem; background: var(--surface, #fff); color: var(--text, #152445); border: 1px solid #b7c8e4; }
+.evo-lia-lab summary { font-size: 1.15rem; font-weight: 750; cursor: pointer; }
+.evo-lia-content { padding-top: .7rem; }
+.evo-lia-content h2 { margin: .15rem 0 .4rem; }
+.evo-lia-eyebrow { font-size: .875rem; font-weight: 750; letter-spacing: .04em; }
+.evo-lia-lab nav,.evo-lia-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.evo-lia-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.7fr); gap: 1rem; align-items: start; }
+.evo-lia-grid aside { border: 1px solid #b7c8e4; border-radius: .75rem; padding: 1rem; }
+.evo-lia-grid p, .evo-lia-grid small { overflow-wrap: anywhere; }
+.evo-lia-lab button { border: 1px solid #859bc2; color: #142e57; background: #fff; min-height: 44px; border-radius: .65rem; padding: .5rem .75rem; font: inherit; font-weight: 650; cursor: pointer; }
+.evo-lia-lab [aria-current=step], .evo-lia-lab button[type=submit], .evo-lia-lab [data-portfolio] { background: #1e45a5; color: #fff; border-color: #1e45a5; }
+.evo-lia-grid h3 { margin: 0 0 .5rem; }
+.evo-lia-grid label { display: block; font-weight: 650; margin: .7rem 0; }
+.evo-lia-grid input[type=text], .evo-lia-grid textarea { display: block; width: 100%; box-sizing: border-box; padding: .65rem; border-radius: .45rem; border: 1px solid #859bc2; color: #142e57; background: #fff; font: inherit; }
+.evo-lia-grid fieldset { border: 0; margin: .4rem 0; padding: 0; }
+.evo-lia-grid .evo-choice { display: inline-flex; gap: .4rem; margin-right: .6rem; align-items: center; }
+.evo-lia-lab :focus-visible { outline: 3px solid #527af2; outline-offset: 3px; }
+.evo-lia-lab button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 660px) { .evo-lia-grid { grid-template-columns: 1fr; } }

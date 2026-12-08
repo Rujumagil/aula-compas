@@ -1422,6 +1422,10 @@ async function renderLesson(courseId, lessonId) {
     .order('position', { ascending: true });
   if (blocksResult.error && blocksResult.error.code !== '42P01') console.error('Blocks error:', blocksResult.error);
   const lessonBlocks = await hydrateLessonBlockMedia(blocksResult.data || []);
+  const lab = window.Evo360LiaLab;
+  const pilotLab = lessonBlocks.find(block => lab?.matches(course, lesson, block));
+  const isLia = course.slug === 'evo360-lia-posiciona-tu-marca';
+  const showVideoShell = !isLia || Boolean(lesson.video_url || (lesson.lesson_type === 'video' && !lessonBlocks.some(block => block.block_type === 'video' && block.content?.resolved_url)));
 
   page.innerHTML = `
     <a class="back-link" href="#course/${course.id}">← Volver al contenido</a>
@@ -1431,7 +1435,7 @@ async function renderLesson(courseId, lessonId) {
 
     <section class="lesson-layout">
       <div>
-        <div class="video-shell">
+        ${showVideoShell ? `<div class="video-shell">
           ${lesson.video_url ? `
             <iframe
               class="lesson-frame"
@@ -1444,9 +1448,10 @@ async function renderLesson(courseId, lessonId) {
             <div class="video-center"><button class="play-button" type="button" id="video-placeholder">▶</button></div>
             <div class="video-bar"><span>Video pendiente</span><div class="video-timeline"><span></span></div><span>⚙ ⛶</span></div>
           `}
-        </div>
+        </div>` : ''}
 
-        ${lessonBlocks.length ? `<section class="student-block-stream">${lessonBlocks.map(renderStudentBlock).join('')}</section>` : ''}
+        ${pilotLab ? lab.render(pilotLab.id) : ''}
+        ${lessonBlocks.length ? `<section class="student-block-stream">${lessonBlocks.filter(block => block !== pilotLab).map(renderStudentBlock).join('')}</section>` : ''}
         ${lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
 
         <div class="lesson-actions">
@@ -1475,6 +1480,9 @@ async function renderLesson(courseId, lessonId) {
   document.querySelectorAll('[data-complete]').forEach(button => {
     button.addEventListener('click', () => toggleLesson(button.dataset.complete));
   });
+
+  const labHost = page.querySelector('[data-evo-lia]');
+  if (labHost) lab.mount(labHost, db, state.user.id);
 
   document.querySelector('#complete-current').addEventListener('click', () => completeLesson(lesson.id, true));
   document.querySelector('#focus-notes').addEventListener('click', () => document.querySelector('#lesson-notes').focus());
