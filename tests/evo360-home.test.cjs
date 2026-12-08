@@ -20,9 +20,10 @@ function render(overrides = {}) {
     isLessonCompleted: id => id === 'one',
     canManageContent: () => false,
     displayName: () => 'Ana Prueba',
+    whatsappUrl: message => 'https://wa.me/5213336646803?text='+encodeURIComponent(message),
     state: {session:true,user:{id:'me'},courses:[a,b],myEnrollments:[{course_id:'lia',user_id:'me',status:'active'},{course_id:'previous',user_id:'me',status:'active'}]},
     location: {hash:'#home'},
-    document: {querySelector: () => page},
+    document: {querySelector: selector => selector === '#page' ? page : null},
     ...overrides
   };
   vm.runInNewContext(selectors + source,context,{timeout:1000});
@@ -31,7 +32,9 @@ function render(overrides = {}) {
 test('bienvenida, avance y reanudación del curso del alumno',()=>{
   const html = render();
   assert.match(html,/Bienvenido, Ana/);
-  assert.match(html,/Mis cursos inscritos/);
+  assert.match(html,/Continuar lección/);
+  assert.match(html,/Mi biblioteca/);
+  assert.doesNotMatch(html,/CEO CAMPUS|Consultar disponibilidad|Ver todos/);
   assert.match(html,/Siguiente lección: Siguiente/);
   assert.match(html,/#lesson\/lia\/two/);
   assert.match(html,/value="50"/);
@@ -40,12 +43,18 @@ test('bienvenida, avance y reanudación del curso del alumno',()=>{
 test('sin consulta de inscripciones no muestra cursos ajenos ni da acceso aparente',()=>{
   const course = {id:'prior',slug:'evo360-lia-posiciona-tu-marca',status:'published',title:'Acceso sin confirmar',lessons:[]};
   const html = render({state:{session:true,user:{id:'me'},courses:[course],myEnrollments:null}});
-  assert.match(html,/No pudimos confirmar/);
+  assert.match(html,/No pudimos comprobar/);
+  assert.match(html,/Reintentar/);
+  assert.doesNotMatch(html,/Consultar disponibilidad/);
   assert.doesNotMatch(html,/Acceso sin confirmar|#lesson\//);
 });
 test('alumno sin cursos no recibe contenidos o progreso ficticios',()=>{
   const html = render({state:{session:true,user:{id:'me'},courses:[],myEnrollments:[]}});
-  assert.match(html,/Tus cursos aparecerán aquí/);
+  assert.match(html,/Posiciona tu marca con LIA/);
+  assert.equal((html.match(/Consultar disponibilidad/g)||[]).length,1);
+  assert.match(html,/Ya me inscribí y no veo mi curso/);
+  assert.doesNotMatch(html,/Ver todos|Mis cursos inscritos|CEO CAMPUS/);
+  assert.match(html,/https:\/\/wa\.me\/5213336646803/);
   assert.doesNotMatch(html,/#lesson\//);
 });
 test('el inicio de administradores también es EVO 360 y se escapa el nombre',()=>{
