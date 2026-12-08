@@ -121,7 +121,7 @@
       await loadScript('academy-brand-v29.js?v=29.2.0-evo360.1');
       await loadScript('academy-evo360-lia-lab.js?v=1.0.0');
       await loadScript('academy-evo360-lia-workshop.js?v=1.0.0');
-      await loadScript('academy-evo360-welcome.js?v=2.2.0');
+      await loadScript('academy-evo360-welcome.js?v=2.3.0');
       await loadScript('academy-evo360-plans.js?v=1.2.0');
       await loadScript('academy-evo360-sales.js?v=1.3.0-adre-ventana');
       await loadScript('academy-evo360-landing.js?v=1.9.0-novedades');

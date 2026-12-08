@@ -98,7 +98,7 @@
   });
 
   // Each slot can take its own recording. These original sample clips have no audio.
-  const demoContent = {"presentacion-ruben":[["Tu bienvenida","Rubén Martínez"],["Conecta tus herramientas","Página, procesos y agentes"],["Elige un proyecto","Trae un negocio real al taller"]],"compromiso":[["Tu parte en el taller","Avanza una lección a la vez"],["Aplica lo aprendido","Haz el ejercicio y guarda tu trabajo"],["Nuestro compromiso","Ejemplos, práctica y un entregable"]],"andy":[["Conoce a ANDY","Tu agente de acompañamiento"],["Ordena tu proyecto","Prepara el encargo del especialista"],["Tu primera especialista","LIA · Marketing"]]};
+  const demoContent = {"presentacion-ruben":[["Tu bienvenida","Rubén Martínez"],["Conecta tus herramientas","Página, procesos y agentes"],["Elige un proyecto","Trae un negocio real al taller"]],"compromiso":[["Tu parte en el taller","Avanza una lección a la vez"],["Aplica lo aprendido","Haz el ejercicio y guarda tu trabajo"],["Nuestro compromiso","Ejemplos, práctica y un entregable"]],"andy":[["Conoce a ANDY","Tu agente de acompañamiento"],["Ordena tu proyecto","Prepara el encargo del especialista"],["Tu primera especialista","LIA · Marketing"]],"presentacion-lia":[["ANDY presenta a LIA","Primero ordenamos el encargo"],["Hola, soy LIA","Especialista en marketing"],["Probemos tu mensaje","Compara dos versiones de tu oferta"]],"resultado-lia":[["Tu entrega final","Una oferta y un mensaje elegido"],["Llévalo a tu página","Tú decides qué probar y publicar"],["Mide las consultas","Registra lo que pasó en siete días"]],"modulo-lia":[["Tu ruta Compás","Un módulo · Cuatro lecciones"],["Aprender → Gestionar","Entiende la oferta y arma el encargo"],["Practicar → Implementar","Compara, aplica y mide"]]};
 
   function sampleVideo(key,label) {
     const slides = demoContent[key];
@@ -160,12 +160,13 @@
       </details>`).join('');
     const steps = [
       {label:'LIA',heading:'ANDY te presenta a LIA',body:`
+        ${sampleVideo('presentacion-lia','ANDY presenta a LIA')}
         <p>Yo te ayudo a ordenar el encargo. Para probar y mejorar tu mensaje, te presento a nuestra especialista en marketing.</p>
         <div class="evo-intro-agent evo-intro-agent-light">${avatar(project.agent)}<div><h3>Hola, soy ${esc(project.agent)}</h3>
         <span class="evo-intro-role">${esc(project.role)} · Laboratorio guiado</span>
         <p>Te guiaré para revisar tu oferta y comparar dos versiones de tu mensaje. Tú decides qué probar y qué publicar.</p></div></div>`},
-      {label:'Resultado',heading:'Qué obtendrás al terminar',body:`<ul class="evo-intro-outcomes">${project.outcomes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`},
-      {label:'Módulo',heading:'Cómo vas a trabajar',body:moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>'}
+      {label:'Resultado',heading:'Qué obtendrás al terminar',body:`${sampleVideo('resultado-lia','Qué obtendrás al terminar')}<ul class="evo-intro-outcomes">${project.outcomes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`},
+      {label:'Módulo',heading:'Cómo vas a trabajar',body:sampleVideo('modulo-lia','Módulo y lecciones de LIA') + (moduleMarkup || '<p>Consulta las lecciones en el contenido del curso.</p>')}
     ];
     return frame(course,2,`
       <header class="evo-intro-heading"><span>Introducción al primer curso</span>
