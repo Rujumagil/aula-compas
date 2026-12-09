@@ -154,8 +154,8 @@ test('estados del proyecto se derivan solo de una nota o datos persistidos del l
  assert.deepEqual(status('',true,{kind:'otro',choice:'A',final:'Ajeno'},true),{offer:'unknown',message:'unknown',measurement:'unknown'});
 });
 
-test('las seis vistas requieren curso publicado y su propia inscripción',()=>{
-  const courses = [{"id":"2c360000-a710-4e60-8600-0e0c0a000001","slug":"evo360-faro-prospeccion","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000002","slug":"evo360-adre-calificacion","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000003","slug":"evo360-nora-seguimiento","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000004","slug":"evo360-mara-cierre","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000005","slug":"evo360-ivo-entrega","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000006","slug":"evo360-clara-cobranza","category":"Vista de revisión","status":"published"}];
+test('las diez vistas requieren curso publicado y su propia inscripción',()=>{
+  const courses = [{"id":"2c360000-a710-4e60-8600-0e0c0a000001","slug":"evo360-faro-prospeccion","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000002","slug":"evo360-adre-calificacion","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000003","slug":"evo360-nora-seguimiento","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000004","slug":"evo360-mara-cierre","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000005","slug":"evo360-ivo-entrega","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000006","slug":"evo360-clara-cobranza","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000007","slug":"evo360-andy-coordinacion","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000008","slug":"evo360-alma-contenido","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000009","slug":"evo360-lupa-analitica","category":"Vista de revisión","status":"published"},{"id":"2c360000-a710-4e60-8600-0e0c0a000010","slug":"evo360-vera-calidad","category":"Vista de revisión","status":"published"}];
   const state = {user:{id:'owner'},courses,myEnrollments:[]};
   const ctx = {state,canManageContent:()=>false,findCourse:id=>courses.find(c=>[c.id,c.slug].includes(id))};
   vm.runInNewContext(selectors + `
@@ -167,6 +167,6 @@ test('las seis vistas requieren curso publicado y su propia inscripción',()=>{
       if (campusCourseForLink(course.id) !== course) throw Error('ruta inscrita no disponible');
     }
     state.courses[0].status = 'draft';
-    if (campusCourseForLink(state.courses[0].id) || coursesForTest().length !== 5) throw Error('borrador visible');
+    if (campusCourseForLink(state.courses[0].id) || coursesForTest().length !== 9) throw Error('borrador visible');
   `,ctx);
 });
