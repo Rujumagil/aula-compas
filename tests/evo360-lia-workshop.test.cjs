@@ -76,3 +76,25 @@ test('el taller de doce lecciones conserva la ruta por módulo y el espacio de v
  assert(lab.matches(course,{lesson_code:'evo-lia-07',position:1},block));
  assert(!lab.matches(course,{lesson_code:'evo-lia-03',position:3},block));
 });
+
+test('el guardado de práctica espera la edición más reciente sin completar la lección', async () => {
+ const callbacks={}, field={value:'Nota original',addEventListener:(k,f)=>callbacks[k]=f};
+ const button={addEventListener:(k,f)=>callbacks['btn-'+k]=f};
+ const status={textContent:''};
+ const ctx={window:{},setTimeout,clearTimeout};
+ vm.runInNewContext(source('academy-evo360-lia-workshop.js'),ctx);
+ const writes=[];
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const practice=ctx.window.Evo360LiaWorkshop.bindPractice({querySelector:key=>key==='textarea'?field:key.includes('save')?button:status},
+  {key:'student:lesson-02',active:()=>true,save:async value=>{writes.push(value);if(writes.length===1)await gate;return true;}});
+ field.value='Primera edición';const first=practice.flush();
+ await new Promise(resolve=>setImmediate(resolve));
+ field.value='Nota original';const last=practice.flush();release();
+ assert.equal(await first,true);
+ assert.equal(await last,true);
+ assert.deepEqual(writes,['Primera edición','Nota original']);
+ assert.equal(status.textContent,'Guardado en tu cuenta.');
+ field.disabled=true;field.value='No sobrescribir';assert.equal(await practice.flush(),true);
+ assert.equal(writes.length,2);
+});

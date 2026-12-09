@@ -86,9 +86,16 @@
       previousOffer: note => note?.trim()
         ? `<details class="lia-workshop-support"><summary>Mi oferta del paso anterior</summary><p class="lia-saved-offer">${escapeHtml(note)}</p></details>`
         : '',
-      tools: (note, material) => `<div class="lia-workshop-tools">
-        ${!isOffer ? `<button id="complete-current" class="btn btn-primary" type="button">${button}</button><details class="lia-workshop-support">
-          <summary>${expanded ? 'Guardar mi práctica o notas' : 'Mis notas privadas'}</summary>
+      tools: (note, material, noteReadError=false) => `<div class="lia-workshop-tools">
+        ${!isOffer ? expanded ? `<details class="lia-workshop-support" data-lia-practice>
+          <summary>Guardar mi práctica o notas</summary>
+          <label for="lesson-notes">Mi práctica o notas de esta lección</label>
+          <textarea id="lesson-notes" class="notes" rows="4" maxlength="6000" aria-describedby="lia-practice-note" placeholder="Escribe lo que observaste, decidiste o necesitas comprobar." ${noteReadError ? 'disabled' : ''}>${escapeHtml(note)}</textarea>
+          <small id="lia-practice-note">Este espacio es privado. Guardar no marca la lección como completada.</small>
+          <p role="status" data-lia-practice-status>${noteReadError ? 'No pudimos recuperar tus notas. Vuelve a abrir la lección antes de editarlas.' : note ? 'Guardado en tu cuenta.' : ''}</p>
+          <button type="button" class="btn btn-secondary" data-lia-save-practice ${noteReadError ? 'disabled' : ''}>Guardar práctica</button>
+        </details><button id="complete-current" class="btn btn-primary" type="button">${button}</button>` : `<button id="complete-current" class="btn btn-primary" type="button">${button}</button><details class="lia-workshop-support">
+          <summary>Mis notas privadas</summary>
           <label for="lesson-notes">Notas de esta lección</label>
           <textarea id="lesson-notes" class="notes" placeholder="Escribe aquí tus notas personales…">${escapeHtml(note)}</textarea>
           <small class="autosave-note">Tus notas se guardan automáticamente.</small>
@@ -105,5 +112,42 @@
     if (rail && window.matchMedia('(max-width: 1080px)').matches) rail.open = false;
   }
 
-  window.Evo360LiaWorkshop = Object.freeze({context, bind});
+  const noteQueues = new Map();
+  function bindPractice(box,{key,save,active}){
+    if(!box)return null;
+    const field=box.querySelector('textarea');
+    const button=box.querySelector('[data-lia-save-practice]');
+    const status=box.querySelector('[data-lia-practice-status]');
+    let delay,saved=field.value,latest=0;
+    const show=text=>{if(active())status.textContent=text;};
+    function flush(){
+      clearTimeout(delay);
+      if(field.disabled)return Promise.resolve(true);
+      const value=field.value;
+      if(value===saved&&!noteQueues.has(key)){
+        show(value?'Guardado en tu cuenta.':'Sin cambios que guardar.');
+        return Promise.resolve(true);
+      }
+      const sequence=++latest;
+      show('Guardando práctica…');
+      const job=(noteQueues.get(key)||Promise.resolve()).catch(()=>false).then(async()=>{
+        let ok=false;
+        try{ok=await save(value);}catch{}
+        if(ok)saved=value;
+        if(sequence===latest&&field.value===value)show(ok?'Guardado en tu cuenta.':'No se pudo guardar. Tu texto sigue aquí; toca «Guardar práctica» para reintentar.');
+        return Boolean(ok);
+      });
+      noteQueues.set(key,job);
+      void job.finally(()=>{if(noteQueues.get(key)===job)noteQueues.delete(key);});
+      return job;
+    }
+    field.addEventListener('input',()=>{
+      clearTimeout(delay);show('Cambios pendientes de guardar…');
+      delay=setTimeout(()=>void flush(),700);
+    });
+    button.addEventListener('click',()=>void flush());
+    return Object.freeze({flush});
+  }
+
+  window.Evo360LiaWorkshop = Object.freeze({context, bind, bindPractice});
 })();
