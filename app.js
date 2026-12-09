@@ -41,6 +41,7 @@ const state = {
   courses: [],
   resources: [],
   progressRows: [],
+  myPlanAccess: [],
   profiles: [],
   enrollments: [],
   workspaces: [],
@@ -78,10 +79,16 @@ const LEGACY_ACADEMY_SLUGS = new Set([
   'nivel-3-cartera-permanencia-crecimiento-compas','nivel-4-liderazgo-supervision-comercial',
   'nivel-5-direccion-comercial-avanzada-compas'
 ]);
+function ownEvoPlanAccess(course) {
+  return Array.isArray(state.myPlanAccess) && state.myPlanAccess.some(row =>
+    row.user_id === state.user?.id && row.status === 'active' &&
+    row.product?.status === 'active' && Date.parse(row.expires_at) > Date.now() &&
+    window.Evo360Plans?.plans.some(plan => plan.productId === row.product_id && plan.courseIds.includes(course.id)));
+}
 function ownAcademyEnrollment(course) {
-  return Array.isArray(state.myEnrollments) && state.myEnrollments.some(row =>
+  return ownEvoPlanAccess(course) || (Array.isArray(state.myEnrollments) && state.myEnrollments.some(row =>
     row.user_id === state.user?.id && row.course_id === course.id &&
-    ['active','completed'].includes(row.status));
+    ['active','completed'].includes(row.status) && (!row.expires_at || Date.parse(row.expires_at) > Date.now())));
 }
 function campusCourses() {
   return state.courses.filter(course => EVO360_COURSE_SLUGS.has(course.slug) &&
@@ -456,11 +463,17 @@ async function loadApplicationData() {
     lessons = lessonsResult.data || [];
   }
 
-  const [progressResult, myEnrollments] = await Promise.all([
+  const packageIds = window.Evo360Plans?.plans.map(plan => plan.productId) || [];
+  const [progressResult, myEnrollments, myPlans] = await Promise.all([
     db.from('lesson_progress').select('*').eq('user_id', state.user.id),
-    db.from('enrollments').select('course_id,user_id,status').eq('user_id', state.user.id)
+    db.from('enrollments').select('course_id,user_id,status,expires_at').eq('user_id', state.user.id),
+    packageIds.length
+      ? db.from('student_access').select('product_id,user_id,status,expires_at,product:academy_products(status)').eq('user_id',state.user.id).in('product_id',packageIds)
+      : Promise.resolve({data:[]})
   ]);
   state.myEnrollments = myEnrollments.error ? null : (myEnrollments.data || []);
+  state.myPlanAccess = myPlans.error ? [] : (myPlans.data || []);
+  if (myPlans.error) console.error('No se pudo confirmar el acceso a paquetes.', myPlans.error);
 
   if (progressResult.error) console.error('Progress error:', progressResult.error);
   state.progressRows = progressResult.data || [];
@@ -3670,7 +3683,7 @@ function renderAccessCenterMarkup(workspace, courses, resources, studentOptions)
           <div class="field"><label>Producto</label><select name="productId" required>${productOptions || '<option value="">Primero crea un producto</option>'}</select></div>
           <div class="form-two-columns">
             <div class="field"><label>Origen</label><select name="source"><option value="manual">Manual</option><option value="mercado_pago">Mercado Pago</option><option value="gift">Cortesía</option></select></div>
-            <div class="field"><label>Vencimiento</label><input name="expiresAt" type="datetime-local"></div>
+            <div class="field"><label>Vencimiento</label><input name="expiresAt" type="datetime-local"><small>Paquetes EVO 360: 90 días si lo dejas vacío.</small></div>
           </div>
           <div class="field"><label>Referencia</label><input name="reference" placeholder="Folio o comprobante"></div>
           <button class="btn btn-primary" ${!studentOptions || !productOptions ? 'disabled' : ''}>Conceder acceso</button>
@@ -3767,7 +3780,7 @@ async function grantProductAccess(event) {
     target_user:form.get('userId'), target_product:form.get('productId'),
     access_source:form.get('source') || 'manual',
     access_reference:String(form.get('reference') || '').trim() || null,
-    access_expires_at:form.get('expiresAt') || null
+    access_expires_at:form.get('expiresAt') ? new Date(String(form.get('expiresAt'))).toISOString() : null
   });
   setFormBusy(formElement,false);
   if (error) return showToast(error.message,'error');

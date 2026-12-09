@@ -70,11 +70,11 @@
       goal:'Convierte una visita a tu página en una oportunidad de conversación.',
       content:['Define a quién le vendes y qué puedes ofrecer.','Compara dos mensajes y elige el que mejor suene a tu marca.','Prepara tres publicaciones y mide consultas durante siete días.'],
       result:'Una oferta lista para tu página y una forma de medirla.'},
-    {name:'Da seguimiento con NORA',role:'Seguimiento · NORA',tag:'En preparación',theme:'mint',icon:'N',
+    {name:'Da seguimiento con NORA',role:'Seguimiento · NORA',tag:'Según paquete',theme:'mint',icon:'N',
       goal:'Sabe a quién dar seguimiento y qué paso dar después de cada conversación.',
       content:['Distingue contactos nuevos, interesados y oportunidades activas.','Prepara mensajes de seguimiento con un siguiente paso claro.','Organiza tus pendientes por responsable y fecha.'],
       result:'Un flujo de seguimiento que puedes aplicar en tu negocio.'},
-    {name:'Mide y decide con FARO',role:'Analítica · FARO',tag:'En preparación',theme:'blue',icon:'F',
+    {name:'Mide y decide con LUPA',role:'Analítica · LUPA',tag:'Según paquete',theme:'blue',icon:'L',
       goal:'Distingue lo que genera consultas de lo que solo recibe clics.',
       content:['Establece tu punto de partida y elige qué medir.','Compara canales y registra el origen de las consultas.','Decide qué mantener, ajustar o dejar de hacer.'],
       result:'Un tablero sencillo de resultados y una decisión de mejora.'},
@@ -91,7 +91,7 @@
   const choices=[
     {key:'atraer',label:'Atraer más consultas',path:'LIA',description:'Empieza por una oferta clara para tu página y prueba dos mensajes.'},
     {key:'seguimiento',label:'Dar seguimiento a mis prospectos',path:'NORA',description:'Empieza ordenando tus contactos, próximos pasos y fechas de seguimiento.'},
-    {key:'medir',label:'Saber qué está funcionando',path:'FARO',description:'Empieza por un indicador y separa las consultas del resto de la actividad.'}
+    {key:'medir',label:'Saber qué está funcionando',path:'LUPA',description:'Empieza por un indicador y separa las consultas del resto de la actividad.'}
   ];
   function resolveGoal(key){
     const option=choices.find(goal=>goal.key===key);
@@ -129,11 +129,11 @@
           <div class="evo360-steps">${stages.map(([head,body],i)=>`<article><b>0${i+1}</b><h3>${head}</h3><p>${body}</p></article>`).join('')}</div>
         </div></section>
         <section class="evo360-container evo360-section" id="cursos">
-          <div class="evo360-section-head"><div><h2>Tres cursos, tres resultados.</h2></div><p>Un curso por especialista. El de LIA está en piloto; las otras especialidades siguen en preparación.</p></div>
+          <div class="evo360-section-head"><div><h2>Tres maneras de empezar.</h2></div><p>Conoce tres de las once especialidades. Cada paquete abre una parte distinta del recorrido.</p></div>
           <div class="evo360-grid">${cards()}</div>
         </section>
         <section class="evo360-container evo360-section" id="paquetes">
-          <div class="evo360-section-head"><div><h2>Planes y precios</h2></div><p>${pricing.duration} días de acceso. Sin renovación automática. ANDY y marketing están previstos en los tres planes.</p></div>
+          <div class="evo360-section-head"><div><h2>Planes y precios</h2></div><p>${pricing.duration} días de acceso. Sin renovación automática. Los tres incluyen el curso de LIA y la orientación de ANDY; su curso completo está en Dirige.</p></div>
           <div class="evo360-grid">${pricing.plans.map(p=>{
             const recommended=p.id==='implementa';
             const payment=pricing.paymentOptions(p);
@@ -145,14 +145,14 @@
               <strong>${payment.total} en 3 pagos mensuales</strong>
               <small>${payment.monthly}</small>
             </div>`:`<div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días</small>`}
-            <p>${p.outcome}</p><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
+            <p>${p.outcome}</p><strong>${p.courseIds.length} ${p.courseIds.length===1?'curso':'cursos'}</strong><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
             <button type="button" class="evo360-button evo360-login evo360-plan-cta" data-sales-open="${p.id}" aria-haspopup="dialog">Hablar con ADRE <span class="evo360-sr-only">sobre ${p.name}</span></button>
           </article>`;}).join('')}</div>
-          <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma cupos y especialidades disponibles. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. ADRE te orienta antes de pasar a WhatsApp. No hay cobros en la página.</p>
+          <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma disponibilidad y habilita el acceso al curso de forma manual. El chat en vivo y la activación de agentes se confirman por separado. El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta. ADRE te orienta antes de pasar a WhatsApp. No hay cobros en la página.</p>
         </section>
         <section class="evo360-band" id="agentes"><div class="evo360-container evo360-agents">
           <div><h2>ANDY coordina. Tú decides.</h2><p>Son 11 agentes en el ecosistema: ANDY y 10 especialistas. ANDY te ayuda a plantear la tarea, elegir el agente adecuado y revisar el resultado.</p><p>Practicar en el laboratorio no activa un agente en tu negocio. Tú decides qué aplicar, publicar o enviar.</p></div>
-          <ul class="evo360-agent-list"><li><strong>ADRE</strong><span>Ventas y orientación comercial</span></li><li><strong>LIA</strong><span>Marketing y mensajes</span></li><li><strong>CLARA</strong><span>Operación y soporte</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>FARO</strong><span>Medición y análisis</span></li><li><strong>MARA</strong><span>Negociación y cierre</span></li><li><strong>DELIVERY</strong><span>Implementación</span></li></ul>
+          <ul class="evo360-agent-list"><li><strong>FARO</strong><span>Prospección</span></li><li><strong>ADRE</strong><span>Calificación comercial</span></li><li><strong>NORA</strong><span>Seguimiento</span></li><li><strong>MARA</strong><span>Cierre</span></li><li><strong>IVO</strong><span>Entregas</span></li><li><strong>CLARA</strong><span>Cobranza</span></li><li><strong>LIA</strong><span>Posicionamiento de marca</span></li><li><strong>ALMA</strong><span>Contenido y comunidad</span></li><li><strong>LUPA</strong><span>Analítica</span></li><li><strong>VERA</strong><span>Calidad</span></li></ul>
         </div></section>
         <section class="evo360-container evo360-section" id="discovery"><div class="evo360-discovery">
           <div><h2>¿Qué quieres mejorar primero?</h2><p>Elige un objetivo y te recomendamos por dónde empezar. Tú decides si quieres hablar con el equipo.</p></div>

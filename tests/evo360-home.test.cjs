@@ -170,3 +170,25 @@ test('las diez vistas requieren curso publicado y su propia inscripción',()=>{
     if (campusCourseForLink(state.courses[0].id) || coursesForTest().length !== 9) throw Error('borrador visible');
   `,ctx);
 });
+
+test('acceso a paquete respeta propietario, vigencia y suspensión sin quitar inscripción directa',()=>{
+ const plans=require('../academy-evo360-plans.js').plans;
+ const courses=plans[2].courseIds.map(id=>({id,slug:null,status:'published'}));
+ const source=selectors + `
+ for(const c of state.courses) c.slug=[...EVO360_COURSE_IDS].find(row=>row[1]===c.id)?.[0];
+ const count = () => campusCourses().length;
+ const [o,i,d]=window.Evo360Plans.plans;
+ const add=(p,settings={})=>state.myPlanAccess.push({product_id:p.productId,user_id:'me',status:'active',product:{status:'active'},expires_at:'2099-01-01',...settings});
+ if(count()!==0) throw Error('sin acceso');
+ add(o); if(count()!==1) throw Error('Organiza');
+ add(i); if(count()!==5) throw Error('Implementa');
+ add(d); if(count()!==11) throw Error('Dirige');
+ state.myPlanAccess[2].status='suspended'; if(count()!==5) throw Error('suspensión acumulativa');
+ state.myPlanAccess[1].product.status='inactive'; if(count()!==1) throw Error('paquete inactivo');
+ state.myPlanAccess[0].expires_at='2000-01-01'; if(count()!==0) throw Error('vigencia');
+ add(d,{user_id:'other'}); if(count()!==0) throw Error('paquete ajeno');
+ state.myEnrollments.push({user_id:'me',course_id:o.courseIds[0],status:'active',expires_at:'2099-01-01'});
+ if(count()!==1) throw Error('inscripción directa');
+ `;
+ vm.runInNewContext(source,{window:{Evo360Plans:{plans}},state:{user:{id:'me'},courses,myEnrollments:[],myPlanAccess:[]}});
+});
