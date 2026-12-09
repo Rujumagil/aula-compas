@@ -64,7 +64,11 @@ const EVO360_COURSE_IDS = new Map([
   ['evo360-nora-seguimiento', '2c360000-a710-4e60-8600-0e0c0a000003'],
   ['evo360-mara-cierre', '2c360000-a710-4e60-8600-0e0c0a000004'],
   ['evo360-ivo-entrega', '2c360000-a710-4e60-8600-0e0c0a000005'],
-  ['evo360-clara-cobranza', '2c360000-a710-4e60-8600-0e0c0a000006']
+  ['evo360-clara-cobranza', '2c360000-a710-4e60-8600-0e0c0a000006'],
+  ['evo360-andy-coordinacion', '2c360000-a710-4e60-8600-0e0c0a000007'],
+  ['evo360-alma-contenido', '2c360000-a710-4e60-8600-0e0c0a000008'],
+  ['evo360-lupa-analitica', '2c360000-a710-4e60-8600-0e0c0a000009'],
+  ['evo360-vera-calidad', '2c360000-a710-4e60-8600-0e0c0a000010']
 ]);
 const EVO360_COURSE_SLUGS = new Set(EVO360_COURSE_IDS.keys());
 const isEvoReviewCourse = course => EVO360_COURSE_SLUGS.has(course.slug) && course.category === 'Vista de revisión';
