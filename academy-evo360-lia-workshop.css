@@ -88,3 +88,7 @@ body.premium-ui-v8 .lesson-layout.lia-workshop .lia-lesson-main .lia-recording-s
 .lia-project-chat [role="log"]>div:nth-child(odd){background:#e3eefb;margin-left:.7rem}
 .lia-project-chat [role="log"] p{white-space:pre-wrap;margin:.2rem 0 0}
 .lia-project-chat #lia-chat-privacy{font-size:.88rem;line-height:1.45}
+
+.lia-workshop-support [data-lia-practice-status]:empty{display:none}
+.lia-workshop-support[data-lia-practice] [data-lia-save-practice]{margin:.45rem 0 0;white-space:normal;max-width:100%}
+.lia-recording-slot.is-pending{aspect-ratio:auto;min-height:0;padding-block:1.1rem}

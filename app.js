@@ -1625,7 +1625,7 @@ async function renderLesson(courseId, lessonId) {
         ${(!workshop?.isOffer || workshop.expanded) && lesson.content_html ? `<article class="lesson-content glass">${sanitizeLessonHtml(lesson.content_html)}</article>` : ''}
         ${workshop?.isOffer && !reviewLesson ? workshop.exercise(note, Boolean(noteResult.error)) : ''}
 
-        ${workshop ? workshop.tools(note, material) : `<div class="lesson-actions">
+        ${workshop ? workshop.tools(note, material, Boolean(noteResult.error)) : `<div class="lesson-actions">
           <button class="action-card" id="complete-current">
             <strong>${isLessonCompleted(lesson.id) ? '✓ Lección completada' : '○ Marcar como completada'}</strong>
             <small>Guarda tu progreso en tu cuenta</small>
@@ -1677,6 +1677,11 @@ async function renderLesson(courseId, lessonId) {
   });
 
   const notes = page.querySelector('#lesson-notes');
+  const practiceBox=page.querySelector('[data-lia-practice]');
+  const practice=workshop?.expanded && practiceBox ? window.Evo360LiaWorkshop.bindPractice(practiceBox,{
+    key:userId+':'+lesson.id,save:raw=>saveNote(lesson.id,raw,userId,null),
+    active:()=>state.user?.id===userId&&practiceBox.isConnected&&location.hash===routeHash,
+  }) : null;
   const complete = page.querySelector('#complete-current');
   if (!reviewLesson) complete?.addEventListener('click', async () => {
     if (workshop?.isOffer) {
@@ -1690,12 +1695,13 @@ async function renderLesson(courseId, lessonId) {
       if (!page.isConnected || location.hash !== routeHash || state.user?.id !== userId) return;
       await completeLesson(lesson.id, true);
       complete.disabled = false;
-    } else if (workshop?.expanded && notes && notes.value.trim() !== note.trim()) {
-      clearTimeout(notesTimer);
-      complete.disabled = true;
-      const saved = await saveNote(lesson.id, notes.value.trim(), userId, 'Práctica guardada.');
-      if (saved && page.isConnected && location.hash === routeHash && state.user?.id === userId) await completeLesson(lesson.id,true);
-      complete.disabled = false;
+    } else if (practice) {
+      complete.disabled=true;
+      try {
+        const saved=await practice.flush();
+        if(saved && practiceBox.isConnected && location.hash===routeHash && state.user?.id===userId) await completeLesson(lesson.id,true);
+        if(!saved && practiceBox.isConnected)practiceBox.open=true;
+      } finally { complete.disabled=false; }
     } else await completeLesson(lesson.id, true);
   });
   page.querySelector('#focus-notes')?.addEventListener('click', () => notes?.focus());
@@ -1704,7 +1710,7 @@ async function renderLesson(courseId, lessonId) {
   });
   page.querySelector('#video-placeholder')?.addEventListener('click', () => showToast('Agrega el enlace de video desde Supabase.'));
 
-  if (!workshop?.isOffer) notes?.addEventListener('input', event => {
+  if (!workshop?.isOffer && !practice) notes?.addEventListener('input', event => {
     clearTimeout(notesTimer);
     const value = event.target.value;
     notesTimer = setTimeout(() => saveNote(lesson.id, value, userId), 700);
