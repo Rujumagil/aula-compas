@@ -58,9 +58,16 @@ const state = {
 
 // Product inventory is explicit. Publishing a course elsewhere does not list it here.
 const EVO360_COURSE_IDS = new Map([
-  ['evo360-lia-posiciona-tu-marca', 'f6ea2179-09e6-4736-b6a1-0e90a5191cc4']
+  ['evo360-lia-posiciona-tu-marca', 'f6ea2179-09e6-4736-b6a1-0e90a5191cc4'],
+  ['evo360-faro-prospeccion', '2c360000-a710-4e60-8600-0e0c0a000001'],
+  ['evo360-adre-calificacion', '2c360000-a710-4e60-8600-0e0c0a000002'],
+  ['evo360-nora-seguimiento', '2c360000-a710-4e60-8600-0e0c0a000003'],
+  ['evo360-mara-cierre', '2c360000-a710-4e60-8600-0e0c0a000004'],
+  ['evo360-ivo-entrega', '2c360000-a710-4e60-8600-0e0c0a000005'],
+  ['evo360-clara-cobranza', '2c360000-a710-4e60-8600-0e0c0a000006']
 ]);
 const EVO360_COURSE_SLUGS = new Set(EVO360_COURSE_IDS.keys());
+const isEvoReviewCourse = course => EVO360_COURSE_SLUGS.has(course.slug) && course.category === 'Vista de revisión';
 // Retain historical courses only for administration, not for direct links in the aula.
 const LEGACY_ACADEMY_SLUGS = new Set([
   'nivel-1-inicio-comercial-compas','nivel-2-captacion-y-ventas-compas',
@@ -1467,6 +1474,7 @@ function renderCourse(id) {
   const progress = courseProgress(course);
   const welcomeHref = window.Evo360Welcome?.href(course);
   const introHref = window.Evo360Welcome?.href(course, 'introduccion');
+  const reviewCourse = isEvoReviewCourse(course);
 
   page.innerHTML = `
     <a class="back-link" href="#courses">← Volver a mis cursos</a>
@@ -1492,6 +1500,7 @@ function renderCourse(id) {
 
       <aside class="module-panel glass">
         <h2>Contenido del curso</h2>
+        ${reviewCourse ? `<section class="evo-welcome-course-link"><h3>Empieza aquí</h3><p>${escapeHtml(course.description || '')}</p><small>Abre cualquier lección para revisar la guía y el ejercicio. Los videos y la asesoría en vivo de este agente aún no están disponibles.</small></section>` : ''}
         ${welcomeHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(welcomeHref)}"><strong>Etapa 1 · Bienvenida al taller →</strong><small>Rubén Martínez y tu acompañamiento con ANDY.</small></a>` : ''}
         ${introHref ? `<a class="evo-welcome-course-link" href="${escapeHtml(introHref)}"><strong>Etapa 2 · Introducción al curso →</strong><small>Conoce a LIA, el proyecto y las lecciones.</small></a>` : ''}
         ${course.modules.length ? course.modules.map((module, index) => moduleMarkup(course, module, index)).join('') : `
@@ -1558,7 +1567,8 @@ async function renderLesson(courseId, lessonId) {
   const material = state.resources.find(item => item.course_id === course.id);
   const actualVideo = Boolean(lesson.video_url || lessonBlocks.some(block => block.block_type === 'video' && safeMediaUrl(block.content?.resolved_url || block.content?.url)));
   const sampleVideo = lessonBlocks.some(block => block.block_type === 'video' && /(?:^|\/)Video-LIA\.mp4$/i.test(block.content?.file_path || block.content?.file_name || ''));
-  const showVideoShell = !isLia || Boolean(lesson.video_url || (!workshop?.expanded && lesson.lesson_type === 'video' && !actualVideo));
+  const reviewCourse = isEvoReviewCourse(course);
+  const showVideoShell = (!isLia && !reviewCourse) || Boolean(lesson.video_url || (!workshop?.expanded && lesson.lesson_type === 'video' && !actualVideo));
   const cleanOffer = value => project ? project.offer(value) : (value || '').trim();
   const offer = offerResult.map(item=>cleanOffer(item?.data?.note)).find(Boolean);
   const context = {offer:cleanOffer(handoff[0]?.data?.note) || cleanOffer(handoff[1]?.data?.note), brief:handoff[2]?.data?.note || ''};
@@ -1600,6 +1610,7 @@ async function renderLesson(courseId, lessonId) {
       ${workshop ? workshop.route() : ''}
       <div class="lia-lesson-main">
         ${workshop?.recording(actualVideo,sampleVideo) || ''}
+        ${reviewCourse && !actualVideo ? '<section class="lesson-content glass" aria-label="Grabación de la lección"><h2>Video de la lección</h2><p>Grabación pendiente. La guía y el ejercicio están disponibles abajo.</p></section>' : ''}
         ${showVideoShell ? `<div class="video-shell">
           ${lesson.video_url ? `
             <iframe
