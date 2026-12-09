@@ -8,21 +8,22 @@
   const pricing=typeof module==='object'&&module.exports?require('./academy-evo360-plans.js'):globalThis.Evo360Plans;
   const topics={
     method:{answer:'Compás EVO 360 es una academia para dueños de negocio. Aprendes, preparas el encargo con ANDY, practicas con un especialista y aplicas el resultado a tu propio proyecto.',next:'¿Qué quieres mejorar primero: atraer consultas, dar seguimiento o medir resultados?'},
-    course:{answer:'El piloto es «Posiciona tu marca con LIA»: trabajas una oferta para tu página, comparas dos mensajes y defines cómo medir las consultas. NORA (seguimiento) y FARO (medición) son las dos especialidades propuestas que siguen en preparación.',next:'¿Te interesa empezar por atraer consultas o ya recibes y quieres darles seguimiento?'},
-    plans:{answer:'EVO Organiza se enfoca en ordenar tu oferta; EVO Implementa, en poner en marcha un flujo; EVO Dirige, en coordinar varias áreas. LIA está en piloto; NORA y FARO siguen en preparación. El equipo confirma qué especialidades están habilitadas para cada inscripción.',next:'¿Ya tienes un proceso definido o quieres armarlo desde cero?'},
+    course:{answer:'El piloto es «Posiciona tu marca con LIA»: trabajas una oferta para tu página, comparas dos mensajes y defines cómo medir las consultas. El temario de las otras diez especialidades se distribuye en Implementa y Dirige; el equipo confirma acceso y grabaciones antes de inscribirte.',next:'¿Te interesa empezar por atraer consultas o ya recibes y quieres darles seguimiento?'},
+    plans:{answer:'EVO Organiza incluye LIA y orientación de ANDY. EVO Implementa suma FARO, ADRE, NORA y MARA. EVO Dirige suma IVO, CLARA, ALMA, LUPA, VERA y el curso de ANDY. El acceso al curso no activa el agente en vivo.',next:'¿Ya tienes un proceso definido o quieres armarlo desde cero?'},
     price:{answer:pricing?.summary()||'Consulta con el equipo los precios y la disponibilidad de lanzamiento.',contact:true,seePlans:true},
-    agents:{answer:'ANDY coordina tu recorrido. ADRE es el especialista comercial: te orienta antes de inscribirte. LIA trabaja marketing, CLARA operación, NORA seguimiento, FARO medición, MARA cierre y DELIVERY implementación. El acceso depende de la especialidad o paquete.',next:'¿Quieres saber qué agente te conviene según tu objetivo?'},
+    agents:{answer:'ANDY coordina tu recorrido. ADRE es el especialista comercial: te orienta antes de inscribirte. LIA trabaja posicionamiento, ALMA contenido, FARO prospección, NORA seguimiento, MARA cierre, IVO entregas, CLARA cobranza, LUPA analítica y VERA calidad. El acceso depende de la especialidad o paquete.',next:'¿Quieres saber qué agente te conviene según tu objetivo?'},
     website:{answer:'La propuesta para alumnos incluye el diseño de una página para aplicar lo aprendido. El alojamiento corre por cuenta del negocio; el dominio, si hace falta uno nuevo, se cotiza por separado. El equipo te puede confirmar el alcance antes de inscribirte.',contact:true},
     access:{answer:'Si ya tienes cuenta, usa «Ingresar» arriba. Si quieres conocer cupos, fechas o cómo entrar al piloto de LIA, el equipo comercial te puede orientar. No te inscribo ni tomo pagos desde este chat.',contact:true,login:true},
     safety:{answer:'Practicar con un agente no lo conecta a tus sistemas ni lo autoriza a publicar o enviar mensajes. Tú decides qué usar de lo que prepares.',next:'¿Te interesa un curso para aprender primero o quieres consultar las opciones de implementación con el equipo?'},
     contact:{answer:'Puedo abrir el WhatsApp oficial con un mensaje corto sobre EVO 360. Tú puedes editarlo o descartarlo; aquí no se envía nada automáticamente.',contact:true},
     attract:{answer:'Yo empezaría con LIA. Te ayuda a afinar una oferta, comparar dos mensajes para tu página y medir si llegan consultas. Es el primer curso piloto.',contact:true,label:'atraer más consultas con LIA'},
-    follow:{answer:'NORA es la especialidad indicada si ya te llegan prospectos y lo difícil es darles seguimiento. Está en preparación; mientras tanto, el equipo puede orientarte sobre tu primer paso.',contact:true,label:'dar seguimiento a mis prospectos con NORA'},
-    measure:{answer:'FARO es la especialidad indicada si ya tienes actividad y quieres saber de dónde salen las consultas. Está en preparación; el primer paso es definir qué resultado quieres medir.',contact:true,label:'medir qué funciona con FARO'},
+    prospect:{answer:'FARO te enseña a identificar prospectos con evidencia y preparar el traspaso a ADRE. El curso se incluye en Implementa y Dirige.',contact:true,label:'encontrar prospectos con FARO'},
+    follow:{answer:'NORA es la especialidad indicada si ya te llegan prospectos y lo difícil es darles seguimiento. Está en Implementa y Dirige. El equipo confirma el acceso y qué materiales están disponibles.',contact:true,label:'dar seguimiento a mis prospectos con NORA'},
+    measure:{answer:'LUPA es la especialidad de Dirige para medir cuál parte de tu recorrido conviene revisar. FARO, en cambio, ayuda a prospectar y documentar candidatos.',contact:true,label:'medir qué funciona con LUPA'},
     organize:{answer:'Por lo que me cuentas, te orientaría a EVO Organiza. Empiezas por tu oferta, un primer proceso y un indicador. LIA es el piloto para trabajar la parte de marketing.',contact:true,label:'conocer EVO Organiza'},
     implement:{answer:'Si ya tienes un proceso claro, miraría EVO Implementa. La diferencia es trabajar un flujo que puedas poner en marcha y medir. El equipo puede confirmar qué incluye en tu caso.',contact:true,label:'conocer EVO Implementa'},
     lead:{answer:'Si ya coordinas más de un área y necesitas ordenar responsables, indicadores y siguientes pasos, miraría EVO Dirige. El equipo puede confirmar si es el alcance que necesitas.',contact:true,label:'conocer EVO Dirige'},
-    recommend:{answer:'Depende de dónde está el problema hoy. Si faltan consultas, miraría LIA; si llegan y se pierden, NORA; si ya haces varias cosas y no sabes qué sirve, FARO.',next:'¿Cuál de esos tres se parece más a lo que estás viviendo?'},
+    recommend:{answer:'Depende de dónde está el problema hoy. Si faltan consultas, miraría LIA; si llegan y se pierden, NORA; si ya haces varias cosas y no sabes qué sirve, LUPA.',next:'¿Cuál de esos tres se parece más a lo que estás viviendo?'},
     unknown:{answer:'Puedo orientarte sobre Compás EVO 360, sus cursos, paquetes y agentes. Si buscas una fecha, un precio exacto o algo que no aparece aquí, mejor lo confirmamos con el equipo.',contact:true},
     personal:{answer:'Para cuidar tus datos, no escribas teléfonos, correos ni información de clientes aquí. Puedes preguntar sin esos datos o abrir el canal comercial si tú lo decides.',contact:true}
   };
@@ -38,8 +39,9 @@
       ['access',/\b(inscrib|inscripcion|inscribirme|acceso|ingresar|entrar|cupos?|fechas?|cuando empieza|iniciar sesion)\b/],
       ['contact',/\b(whatsapp|contactar|contacto|asesor|persona|hablar con alguien)\b/],
       ['safety',/\b(publica|publican|publicar|automatico|automatiza|conecta|conectan|envia|envian)\b/],
+      ['prospect',/\b(faro|prospectar|prospeccion)\b/],
       ['follow',/\b(nora|dar seguimiento|no les doy seguimiento|pierdo prospectos|pierden los prospectos|se me van los clientes)\b/],
-      ['measure',/\b(faro|mido|medir|metricas|analitica|indicadores|que funciona|que esta funcionando)\b/],
+      ['measure',/\b(lupa|mido|medir|metricas|analitica|indicadores|que funciona|que esta funcionando)\b/],
       ['attract',/\b(lia|atraer|marketing|captacion|conseguir clientes|mas consultas)\b/],
       ['organize',/\b(desde cero|soy nuevo|estoy empezando|evo organiza|ordenar mi negocio)\b/],
       ['implement',/\b(evo implementa|ya tengo un proceso|poner en marcha)\b/],
@@ -106,7 +108,7 @@
     }
     if(stage){
       next.stage=result.key;
-      result.answer='Te recomiendo '+findPlan(stage.plan).name+': '+stage.why+'. LIA está en piloto; el equipo confirma las especialidades disponibles antes de inscribirte.';
+      result.answer='Te recomiendo '+findPlan(stage.plan).name+': '+stage.why+'. El equipo confirma la disponibilidad de contenidos y asesoría antes de inscribirte.';
       result.next=next.goal?'':goalPrompt;
       result.contact=true;
     }

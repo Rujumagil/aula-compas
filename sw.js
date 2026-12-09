@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v34-once-agentes';
+const CACHE = 'compas-evo360-v35-accesos';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ const STATIC_ASSETS = [
   './academy-premium-journey-v32.css?v=32.0.0',
   './academy-premium-community-v33.css?v=33.0.0',
   './academy-push-v34.css?v=34.0.0',
-  './app.js?v=evo360.15-once-agentes',
+  './app.js?v=evo360.16-accesos',
   './academy-evo360-home.js?v=2.0.0-lia-revision',
   './academy-evo360-home.css?v=1.8.0-movil',
   './academy-evo360-lia-workshop.js?v=1.2.0',
@@ -70,10 +70,10 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.34-once-agentes',
-  './academy-evo360-plans.js?v=1.2.0',
-  './academy-evo360-sales.js?v=1.3.0-adre-ventana',
-  './academy-evo360-landing.js?v=1.9.0-novedades',
+  './bootstrap.js?v=evo360.35-accesos',
+  './academy-evo360-plans.js?v=1.3.0',
+  './academy-evo360-sales.js?v=1.4.0-accesos',
+  './academy-evo360-landing.js?v=1.10.0-paquetes',
   './academy-evo360-landing.css?v=1.7.0-acceso-limpio',
   './supabase-config.js?v=7.0.0',
   './manifest.json?v=29.0.0',

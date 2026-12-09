@@ -50,3 +50,13 @@ test('solo Implementa tiene contado y tres pagos con el total correcto',()=>{
   assert.equal(answer(q).answer,summary());
  }
 });
+
+test('los tres paquetes acumulan 1, 5 y 11 cursos sin conceder agentes',()=>{
+ const {plans}=require('../academy-evo360-plans.js');
+ assert.deepEqual(plans.map(p=>p.courseIds.length),[1,5,11]);
+ assert(plans[0].courseIds.every(id=>plans[1].courseIds.includes(id)));
+ assert(plans[1].courseIds.every(id=>plans[2].courseIds.includes(id)));
+ assert(!plans[0].agents.includes('ANDY'));
+ assert(plans[2].agents.includes('ANDY'));
+ assert.match(markup(),/chat en vivo y la activación de agentes se confirman por separado/i);
+});

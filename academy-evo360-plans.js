@@ -6,11 +6,90 @@
   'use strict';
   const duration=90;
   const plans=Object.freeze([
-    Object.freeze({id:'organiza',name:'EVO Organiza',price:2990,audience:'Para ordenar tu oferta y tu primer proceso.',outcome:'Define qué vendes, a quién y cómo vas a medir las primeras consultas.',features:['Piloto de marketing con LIA. NORA y FARO siguen en preparación.','ANDY te guía para organizar el trabajo en tu proyecto.','Práctica en laboratorio, sin agentes operando en tus cuentas.']}),
-    Object.freeze({id:'implementa',name:'EVO Implementa',price:6490,cashPrice:5990,audience:'Para poner en marcha un flujo y medirlo.',outcome:'Pasa de tener un plan a aplicar un flujo de captación, ventas o seguimiento.',features:['La ruta contempla ventas con ADRE, cierre con MARA y puesta en marcha con DELIVERY. Consulta cuáles están habilitadas.','Aplica el flujo en tu negocio y compáralo con tu punto de partida.','Si quieres un agente operativo, el equipo confirma el alcance y los permisos.']}),
-    Object.freeze({id:'dirige',name:'EVO Dirige',price:12490,audience:'Para coordinar varias áreas del negocio.',outcome:'Ordena responsables y decide qué mejorar a partir de indicadores compartidos.',features:['Ruta ampliada; el equipo confirma los especialistas disponibles.','ANDY te ayuda a coordinar prioridades y revisar avances entre áreas.','La activación de agentes en tus sistemas se acuerda por separado según alcance y permisos.']})
-  ]);
-  for(const plan of plans)Object.freeze(plan.features);
+  {
+    "id": "organiza",
+    "name": "EVO Organiza",
+    "productId": "ec360000-a710-4e60-8600-0e0c00000001",
+    "price": 2990,
+    "outcome": "Ordena tu oferta y prepara una acción para tu página.",
+    "agents": [
+      "LIA"
+    ],
+    "features": [
+      "Curso de LIA: posiciona tu marca y escribe una oferta para tu negocio.",
+      "Orientación de ANDY para empezar y organizar tu práctica."
+    ],
+    "courseIds": [
+      "f6ea2179-09e6-4736-b6a1-0e90a5191cc4"
+    ],
+    "audience": "Para ordenar tu oferta y tu primer proceso."
+  },
+  {
+    "id": "implementa",
+    "name": "EVO Implementa",
+    "productId": "ec360000-a710-4e60-8600-0e0c00000002",
+    "price": 6490,
+    "cashPrice": 5990,
+    "outcome": "Conecta la captación, la calificación, el seguimiento y el cierre.",
+    "agents": [
+      "LIA",
+      "FARO",
+      "ADRE",
+      "NORA",
+      "MARA"
+    ],
+    "features": [
+      "Incluye lo de Organiza y suma cuatro cursos: FARO, ADRE, NORA y MARA.",
+      "Arma una ruta desde detectar prospectos hasta confirmar acuerdos."
+    ],
+    "courseIds": [
+      "f6ea2179-09e6-4736-b6a1-0e90a5191cc4",
+      "2c360000-a710-4e60-8600-0e0c0a000001",
+      "2c360000-a710-4e60-8600-0e0c0a000002",
+      "2c360000-a710-4e60-8600-0e0c0a000003",
+      "2c360000-a710-4e60-8600-0e0c0a000004"
+    ],
+    "audience": "Para conectar captación y seguimiento con ventas."
+  },
+  {
+    "id": "dirige",
+    "name": "EVO Dirige",
+    "productId": "ec360000-a710-4e60-8600-0e0c00000003",
+    "price": 12490,
+    "outcome": "Coordina el negocio y revisa resultados con evidencia.",
+    "agents": [
+      "LIA",
+      "FARO",
+      "ADRE",
+      "NORA",
+      "MARA",
+      "IVO",
+      "CLARA",
+      "ALMA",
+      "LUPA",
+      "VERA",
+      "ANDY"
+    ],
+    "features": [
+      "Incluye lo de Implementa y suma IVO, CLARA, ALMA, LUPA, VERA y el curso completo de ANDY.",
+      "Organiza entregas, cobros, contenido, medición y calidad."
+    ],
+    "courseIds": [
+      "f6ea2179-09e6-4736-b6a1-0e90a5191cc4",
+      "2c360000-a710-4e60-8600-0e0c0a000001",
+      "2c360000-a710-4e60-8600-0e0c0a000002",
+      "2c360000-a710-4e60-8600-0e0c0a000003",
+      "2c360000-a710-4e60-8600-0e0c0a000004",
+      "2c360000-a710-4e60-8600-0e0c0a000005",
+      "2c360000-a710-4e60-8600-0e0c0a000006",
+      "2c360000-a710-4e60-8600-0e0c0a000008",
+      "2c360000-a710-4e60-8600-0e0c0a000009",
+      "2c360000-a710-4e60-8600-0e0c0a000010",
+      "2c360000-a710-4e60-8600-0e0c0a000007"
+    ],
+    "audience": "Para coordinar varias áreas del negocio."
+  }
+].map(plan=>Object.freeze({...plan,features:Object.freeze(plan.features),agents:Object.freeze(plan.agents),courseIds:Object.freeze(plan.courseIds)})));
   const money=value=>{
     const digits=Number.isInteger(value)?0:2;
     return '$'+new Intl.NumberFormat('es-MX',{useGrouping:true,minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value)+' MXN';

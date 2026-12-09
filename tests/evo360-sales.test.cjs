@@ -4,7 +4,9 @@ const {answer,classify,contactFor,markup,stateFor,respond}=require('../academy-e
 test('responde dudas de cursos y distingue el piloto de próximas especialidades',()=>{
  const v=answer('¿Qué cursos tienen?');
  assert.equal(v.key,'course');assert(v.answer.includes('piloto'));
- assert(v.answer.includes('en preparación'));
+ assert(v.answer.includes('Implementa y Dirige'));
+ assert.equal(classify('Quiero aprender con FARO'),'prospect');
+ assert.equal(classify('¿Cómo mido con LUPA?'),'measure');
 });
 test('clasifica objetivos y recomienda el agente o plan acorde',()=>{
  for(const [question,target] of [['Necesito más consultas','attract'],['pierdo prospectos','follow'],['¿Cómo puedo medir resultados?','measure'],['Estoy empezando desde cero','organize'],['Ya tengo un proceso','implement'],['Coordino varias áreas','lead']])assert.equal(classify(question),target);

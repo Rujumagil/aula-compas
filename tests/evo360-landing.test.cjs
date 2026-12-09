@@ -10,11 +10,11 @@ test('muestra tres cursos, tres paquetes y un ingreso separado de captación',()
  assert.match(html,/href="#catalog\/conversar" data-sales-open aria-haspopup="dialog">Hablar con ADRE/);
  assert.match(html,/href="#catalog\/paquetes">Ver planes y precios/);
  assert(!html.includes('Capacitación oficial para crecer como Freelance'));
- assert.equal((html.match(/class="evo360-status">En preparación/g)||[]).length,2);
- assert.match(html,/Piloto de marketing con LIA\. NORA y FARO siguen en preparación\./);
+ assert.equal((html.match(/class="evo360-status">Según paquete/g)||[]).length,2);
+ assert.match(html,/FARO, ADRE, NORA y MARA/);
 });
 test('Discovery solo usa las tres opciones permitidas y enlaza al contacto oficial',()=>{
- for(const [key,agent] of [['atraer','LIA'],['seguimiento','NORA'],['medir','FARO']]){
+ for(const [key,agent] of [['atraer','LIA'],['seguimiento','NORA'],['medir','LUPA']]){
    const d=resolveGoal(key),u=new URL(d.href);
    assert.equal(u.host,'wa.me'); assert.equal(u.pathname,'/5213336646803');
    assert(u.searchParams.get('text').includes(agent));assert.equal(d.path,agent);
@@ -27,7 +27,7 @@ test('quita los seis rótulos de sección sin quitar navegación, títulos ni es
  for(const label of ['Escuela de dirección empresarial','El método','Primeras especialidades','Precios de lanzamiento','Tu equipo de agentes','Discovery · primer paso gratuito']){
   assert(!html.includes('class="evo360-label">'+label+'</span>'),label);
  }
- for(const title of ['Tu negocio es el proyecto del curso.','Tres cursos, tres resultados.','Planes y precios','ANDY coordina. Tú decides.','¿Qué quieres mejorar primero?']){
+ for(const title of ['Tu negocio es el proyecto del curso.','Tres maneras de empezar.','Planes y precios','ANDY coordina. Tú decides.','¿Qué quieres mejorar primero?']){
   assert(html.includes('<h2>'+title+'</h2>'),title);
  }
  assert(html.includes('href="#catalog/metodo">El método</a>'));

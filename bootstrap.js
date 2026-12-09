@@ -123,10 +123,10 @@
       await loadScript('academy-evo360-lia-workshop.js?v=1.2.0');
       await loadScript('academy-evo360-lia-project.js?v=1.3.0');
       await loadScript('academy-evo360-welcome.js?v=2.4.0');
-      await loadScript('academy-evo360-plans.js?v=1.2.0');
-      await loadScript('academy-evo360-sales.js?v=1.3.0-adre-ventana');
-      await loadScript('academy-evo360-landing.js?v=1.9.0-novedades');
-      await loadScript('app.js?v=evo360.15-once-agentes');
+      await loadScript('academy-evo360-plans.js?v=1.3.0');
+      await loadScript('academy-evo360-sales.js?v=1.4.0-accesos');
+      await loadScript('academy-evo360-landing.js?v=1.10.0-paquetes');
+      await loadScript('app.js?v=evo360.16-accesos');
       await loadScript('academy-sidebar-user-v29-3.js?v=29.3.0');
       await loadScript('academy-v7.js?v=7.0.0');
       await loadScript('academy-assessments-v14.js?v=14.0.1-evo');
