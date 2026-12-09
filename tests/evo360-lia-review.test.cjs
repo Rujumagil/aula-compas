@@ -127,3 +127,24 @@ test('all twelve classes have their own topic, starts, and a server teaching gui
  assert.equal(star.size,24);
  assert.equal(browser.Evo360LiaProject.chatMarkup('evo-lia-13'),'');
 });
+test('LIA adds a usable practice step only when it was provided and is safe',async()=>{
+ const {createHandler,buildGeminiRequest}=await import('../supabase/functions/evo360-lia-pilot/core.mjs');
+ const explanation='Otra zapatería compite directamente; reparar tu par es una alternativa.';
+ const good='Anota una zapatería rival y dos alternativas que tu cliente ya usa; escribe cómo verificarías las que aún son un supuesto.';
+ let result={answer:explanation,practice:good},modelCall;
+ const handler=createHandler({reviewConfigured:true,authenticate:async()=>({id:'student'}),
+  reserve:async()=> 'ok',generate:async data=>{modelCall=data;return result;}});
+ const run=async()=>{const seed={action:'ask',lesson:'evo-lia-02',question:'¿Y en una tienda de zapatos?'};
+  const r=await handler(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer '+'a'.repeat(30)},body:JSON.stringify(seed)}));
+  assert.equal(r.status,200);
+  return (await r.json()).answer;
+ };
+ assert.equal(await run(),explanation+'\n\nPaso práctico: '+good);
+ assert.match(modelCall.instruction,/un único paso concreto/);
+ assert.deepEqual(buildGeminiRequest(modelCall).generationConfig.responseJsonSchema.required,['answer','practice']);
+ for(const unwanted of ['',null, '¿Ya revisaste el ejercicio?', 'Envía datos a hola@example.com', 'Revisa el enlace www.example.com', explanation, 'a'.repeat(181)]){
+  result={answer:explanation,practice:unwanted};assert.equal(await run(),explanation);
+ }
+ result={answer:'a'.repeat(800),practice:good};
+ assert.equal(await run(),result.answer);
+});

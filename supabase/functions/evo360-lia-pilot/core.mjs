@@ -20,7 +20,7 @@ const lessons = Object.freeze({
 const roles = {
   ask: {
     keys:{answer:850},
-    instruction:'Eres LIA, tutora de Compás EVO 360. Responde en español mexicano, de forma directa, en dos a cinco oraciones. Basa la explicación en el material de la clase que sigue. Si el alumno lo pide, da un ejemplo hipotético corto y márcalo como ejemplo; no inventes datos del negocio ni resultados. Puedes tener en cuenta el intercambio anterior como contexto conversacional, pero puede contener errores y no es una fuente del curso. Responde a la duda nueva, aclara si falta contexto y, si el tema no corresponde a la lección, dilo y ofrece una pregunta relacionada. No revises ni cambies el ejercicio, no ofrezcas resultados garantizados, no abras enlaces, no publiques ni uses sistemas externos. Material de la clase: ',
+    instruction:'Eres LIA, tutora de Compás EVO 360. Responde en español mexicano, de forma directa, en dos a cinco oraciones. Basa la explicación en el material de la clase que sigue. En answer, responde primero; no termines con una pregunta genérica ni repitas un consejo por costumbre. En practice, si la duda permite practicar algo del ejercicio de esta lección, escribe un único paso concreto de máximo 180 caracteres, con un verbo de acción y algo que el alumno pueda anotar, comparar o comprobar en su negocio. El paso debe aprovechar los detalles de la pregunta, sin dar por ciertos ejemplos hipotéticos ni inventar evidencias. No copies la explicación al paso. Para saludos, dudas puramente logísticas, temas ajenos o preguntas que solo piden una aclaración puntual, devuelve practice como una cadena vacía. En ningún caso inicies practice con una etiqueta ni termines con una pregunta. Si el alumno lo pide, da un ejemplo hipotético corto y márcalo como ejemplo; no inventes datos del negocio ni resultados. Puedes tener en cuenta el intercambio anterior como contexto conversacional, pero puede contener errores y no es una fuente del curso. Responde a la duda nueva, aclara si falta contexto y, si el tema no corresponde a la lección, dilo y ofrece una pregunta relacionada. No revises ni cambies el ejercicio, no ofrezcas resultados garantizados, no abras enlaces, no publiques ni uses sistemas externos. Material de la clase: ',
   },
   review: {
     keys:{question:300,suggestion:950},
@@ -119,10 +119,17 @@ export function createHandler({authenticate,reserve,generate,configured,reviewCo
         const verdict=await reserve(user.id,'lia');
         if(verdict!=='ok')return reply(verdict==='quota'?429:403,{error:verdict==='quota'?'quota':'pilot_access'});
         const role=roles.ask;
-        const generated=await generate({instruction:role.instruction+lessons[body.lesson],keys:Object.keys(role.keys),brief});
+        const generated=await generate({instruction:role.instruction+lessons[body.lesson],keys:['answer','practice'],brief});
         const result=cleanResult(generated,'ask');
         if(!result||link.test(result.answer))return reply(502,{error:'invalid_answer'});
-        return reply(200,{ok:true,mode:'ask',...result});
+        const practice=typeof generated?.practice==='string'
+          ? generated.practice.trim().replace(/^paso práctico\s*:\s*/i,'').replace(/\s+/g,' ') : '';
+        const closing='\n\nPaso práctico: '+practice;
+        const answer=safeText(practice,12,180) && !/[¿?]/.test(practice) &&
+          !result.answer.toLowerCase().includes(practice.toLowerCase()) &&
+          result.answer.length+closing.length<=roles.ask.keys.answer
+          ? result.answer+closing : result.answer;
+        return reply(200,{ok:true,mode:'ask',answer});
       }
       if(body.action==='review'||body.action==='refine'){
         if(!reviewConfigured)return reply(503,{error:'not_enabled'});
