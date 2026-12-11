@@ -1,4 +1,4 @@
-import { buildGeminiRequest, createHandler } from './core.mjs';
+import { buildGeminiRequest, createHandler, fetchLessonReply } from './core.mjs';
 
 const env = (key: string) => Deno.env.get(key) ?? '';
 const project = env('SUPABASE_URL').replace(/\/$/, '');
@@ -30,15 +30,16 @@ Deno.serve(createHandler({
   },
   async generate(args: {instruction:string;keys:string[];brief:Record<string,string>}) {
     const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
-    const r=await fetch(url,{
+    const body = JSON.stringify(buildGeminiRequest(args));
+    const isLessonChat = args.keys.includes('answer');
+    return fetchLessonReply((signal: AbortSignal) => fetch(url,{
       method:'POST', headers:{'x-goog-api-key':gemini,'Content-Type':'application/json'},
-      body:JSON.stringify(buildGeminiRequest(args)),signal:AbortSignal.timeout(12000),
+      body,signal,
+    }),{
+      retry:isLessonChat,
+      report:(reason: string, attempt: number) => {
+        if (isLessonChat) console.warn(JSON.stringify({event:'lia_chat_provider',reason,attempt}));
+      },
     });
-    if(!r.ok)throw new Error('provider');
-    const d=await r.json();
-    const candidate=d.candidates?.[0];
-    if(candidate?.finishReason!=='STOP')throw new Error('provider_finish');
-    return JSON.parse((candidate.content?.parts??[]).filter((p:{thought?:boolean})=>!p.thought)
-      .map((p:{text?:string})=>p.text??'').join(''));
   },
 }));
