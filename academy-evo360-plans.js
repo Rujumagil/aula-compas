@@ -5,6 +5,7 @@
 })(globalThis,function(){
   'use strict';
   const duration=90;
+  const growthBenefit=Object.freeze({monthly:1245,regularMonthly:2490,discountMonths:6,commitmentMonths:12,annualTotal:22410,optional:true,launchDate:'2027-01-01'});
   const plans=Object.freeze([
   {
     "id": "organiza",
@@ -112,7 +113,7 @@
         ? options.cash+' de contado (ahorras '+options.savings+') o '+options.total+' en 3 pagos mensuales: '+options.monthly
         : money(p.price)+' en pago único');
     });
-    return 'Precios de lanzamiento, con '+duration+' días de acceso y sin renovación automática. '+prices.join('. ')+'. El equipo confirma cupos y coordina el pago por WhatsApp. No se cobra desde la página.';
+    return 'Precios de lanzamiento, con '+duration+' días de formación, repaso permanente del contenido adquirido y sin renovación automática del curso. '+prices.join('. ')+'. El equipo confirma cupos y coordina el pago por WhatsApp. No se cobra desde la página. Beneficio empresarial opcional para alumnos de pago: Growth por '+money(growthBenefit.monthly)+' al mes durante 6 meses y '+money(growthBenefit.regularMonthly)+' desde el mes 7, con contrato de 12 meses. Su activación está sujeta a validación del equipo.';
   }
-  return {plans,duration,money,paymentOptions,contact,summary};
+  return {plans,duration,growthBenefit,money,paymentOptions,contact,summary};
 });
