@@ -8,6 +8,9 @@ on:
       - docs/evo360-review-runtime-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
+      - tests/evo360-review-runtime.test.cjs
+      - app.js
+      - academy-certificates-v16.js
       - .github/workflows/evo360-entitlements-qa.yml
   push:
     branches: [launch/2027-01-01-plans]
@@ -17,6 +20,9 @@ on:
       - docs/evo360-review-runtime-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
+      - tests/evo360-review-runtime.test.cjs
+      - app.js
+      - academy-certificates-v16.js
       - .github/workflows/evo360-entitlements-qa.yml
 permissions:
   contents: read
