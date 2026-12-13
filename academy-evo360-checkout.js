@@ -60,7 +60,8 @@
     };
     const section=el('section','',container,{class:'evo360-landing evo-private-catalog','data-evo-checkout':''});
     el('h1','Inscripción EVO 360 · Entorno de prueba',section,{class:'page-title'});
-    el('p','No se realizan cobros reales. Los pagos en parcialidades todavía no están disponibles en esta prueba.',section);
+    const msiPreview=enabled()&&globalThis.__COMPAS_EVO360_MSI3_PREVIEW__==='test-only';
+    el('p',msiPreview?'No se realizan cobros reales. En EVO Implementa Stripe puede ofrecer 3 meses sin intereses con tarjeta elegible; el importe total no cambia.':'No se realizan cobros reales. Los pagos en parcialidades todavía no están disponibles en esta prueba.',section);
     const money=p=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(p.cashPrice??p.price)+' · '+p.courseIds.length+' especialidad(es)';
     if(!plan){
       const links=el('div','',section,{class:'evo360-grid'});
@@ -78,7 +79,7 @@
     }
     el('a','Cambiar de paquete',section,{href:'#checkout',class:'btn btn-secondary'});
     const detail=el('article','',section,{class:'evo360-plan'});
-    el('h2',plan.name+' · pago único',detail);
+    el('h2',plan.name+(msiPreview&&plan.id==='implementa'?' · precio total':' · pago único'),detail);
     el('p',money(plan),detail);
     const feedback=el('p','Consultando estado de tu compra…',detail,{role:'status','aria-live':'polite','data-evo-checkout-status':''});
     const form=el('form','',detail);

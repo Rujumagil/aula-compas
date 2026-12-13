@@ -15,6 +15,7 @@ on:
       - docs/evo360-sandbox-sdk-runtime.mjs
       - docs/evo360-sandbox-http.mjs
       - docs/evo360-test-checkout-status-candidate.sql
+      - docs/evo360-test-native-installments-candidate.sql
       - academy-evo360-checkout.js
       - academy-evo360-landing.js
       - academy-evo360-landing.css
@@ -47,6 +48,7 @@ on:
       - docs/evo360-sandbox-sdk-runtime.mjs
       - docs/evo360-sandbox-http.mjs
       - docs/evo360-test-checkout-status-candidate.sql
+      - docs/evo360-test-native-installments-candidate.sql
       - academy-evo360-checkout.js
       - academy-evo360-landing.js
       - academy-evo360-landing.css
@@ -115,4 +117,6 @@ jobs:
             -f tests/sql/evo360-entitlements/payment-grant-check.sql \
             -f docs/evo360-test-checkout-binding-candidate.sql \
             -f docs/evo360-test-checkout-status-candidate.sql \
-            -f tests/sql/evo360-entitlements/checkout-binding-check.sql
+            -f tests/sql/evo360-entitlements/checkout-binding-check.sql \
+            -f docs/evo360-test-native-installments-candidate.sql \
+            -f tests/sql/evo360-entitlements/native-installments-check.sql

@@ -32,8 +32,11 @@
     "id": "implementa",
     "name": "EVO Implementa",
     "productId": "ec360000-a710-4e60-8600-0e0c00000002",
-    "price": 6490,
+    "price": 5990,
     "cashPrice": 5990,
+    "installmentCount": 3,
+    "installmentMode": "stripe_mx_native_msi",
+    "installmentsCheckoutEnabled": false,
     "outcome": "Conecta la captación, la calificación, el seguimiento y el cierre.",
     "agents": [
       "LIA",
@@ -100,12 +103,13 @@
   };
   function paymentOptions(plan){
     if(plan.cashPrice==null)return null;
-    // Divide in cents; the final payment absorbs the rounding remainder.
+    // The issuing bank splits the total; the display is illustrative.
     const totalCents=plan.price*100;
-    const first=Math.floor(totalCents/3);
+    const first=Math.round(totalCents/plan.installmentCount);
     return {
-      cash:money(plan.cashPrice), savings:money(plan.price-plan.cashPrice), total:money(plan.price),
-      monthly:'2 pagos de '+money(first/100)+' y un último de '+money((totalCents-2*first)/100)
+      cash:money(plan.cashPrice), total:money(plan.price),
+      monthly:'Aprox. '+money(first/100)+' por mes; el emisor ajusta los centavos',
+      availability:'3 meses sin intereses con tarjeta elegible; sujeto a confirmación de disponibilidad'
     };
   }
   const contact=p=>'https://wa.me/5213336646803?text='+encodeURIComponent('Hola, vi los planes de Compás EVO 360 en la academia. Me interesa '+p.name+'. ¿Me pueden confirmar qué está disponible y cómo empezar?');
@@ -113,7 +117,7 @@
     const prices=plans.map(p=>{
       const options=paymentOptions(p);
       return p.name+': '+(options
-        ? options.cash+' de contado (ahorras '+options.savings+') o '+options.total+' en 3 pagos mensuales: '+options.monthly
+        ? options.cash+' de contado o '+options.total+' en 3 pagos mensuales: '+options.monthly+'. '+options.availability
         : money(p.price)+' en pago único');
     });
     const access=launch2027.paidReview

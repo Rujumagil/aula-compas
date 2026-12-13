@@ -14,7 +14,7 @@ test('clasifica objetivos y recomienda el agente o plan acorde',()=>{
 test('ADRE usa los tres precios autorizados, sin inventar cupos',()=>{
  const v=answer('¿Cuánto cuesta la promoción?');
  assert.equal(v.key,'price');assert(v.contact&&v.seePlans);
- for(const price of ['$2,990 MXN','$6,490 MXN','$12,490 MXN'])assert(v.answer.includes(price));
+ for(const price of ['$2,990 MXN','$5,990 MXN','$12,490 MXN'])assert(v.answer.includes(price));
  assert(v.answer.includes('pago único')&&v.answer.includes('90 días'));
 });
 test('impide copiar contacto personal a WhatsApp y no obedece temas inventados',()=>{
@@ -35,7 +35,7 @@ test('cta comercial oculto hasta la sugerencia y no confunde la versión con IA 
 
 test('ADRE usa el plan de entrada y la consulta expresa de pago en un mensaje predefinido',()=>{
  const a=respond(stateFor('implementa'),'¿Puedo pagar en tres plazos?');
- assert.match(a.result.answer,/\$6,490 MXN/);
+ assert.match(a.result.answer,/\$5,990 MXN/);
  assert.doesNotMatch(a.result.answer,/EVO Organiza/);
  const msg=new URL(contactFor(a.result,a.state)).searchParams.get('text');
  assert.match(msg,/EVO Implementa/);assert.match(msg,/tres pagos mensuales/);

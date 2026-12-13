@@ -94,7 +94,7 @@ try{
  const slugs=['evo360-faro-prospeccion','evo360-adre-calificacion','evo360-nora-seguimiento','evo360-mara-cierre','evo360-ivo-entrega','evo360-clara-cobranza','evo360-andy-coordinacion','evo360-alma-contenido','evo360-lupa-analitica','evo360-vera-calidad'];
  await client.query("update public.academy_courses set slug='evo360-lia-posiciona-tu-marca',title='Posiciona tu marca QA' where id=$1",[course]);
  for(let i=0;i<slugs.length;i++)await client.query("update public.academy_courses set slug=$1,title=$1 where id=$2",[slugs[i],'2c360000-a710-4e60-8600-0e0c0a0000'+String(i+1).padStart(2,'0')]);
- for (const f of ['docs/evo360-payment-proof-candidate.sql','docs/evo360-payment-grant-candidate.sql','docs/evo360-test-full-refund-candidate.sql','docs/evo360-test-checkout-binding-candidate.sql','docs/evo360-test-checkout-status-candidate.sql'])await client.query(await readFile(root+'/'+f,'utf8'));
+ for (const f of ['docs/evo360-payment-proof-candidate.sql','docs/evo360-payment-grant-candidate.sql','docs/evo360-test-full-refund-candidate.sql','docs/evo360-test-checkout-binding-candidate.sql','docs/evo360-test-checkout-status-candidate.sql','docs/evo360-test-native-installments-candidate.sql'])await client.query(await readFile(root+'/'+f,'utf8'));
  postgrest=spawn(process.env.QA_POSTGREST_BIN,[],{env:{...process.env,PGRST_DB_URI:dbUrl,PGRST_DB_SCHEMAS:'public',PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:key,PGRST_SERVER_HOST:'127.0.0.1',PGRST_SERVER_PORT:'58842'},stdio:['ignore',log,log]});
  await waitFor(rest+'/',postgrest);
  // Model provider results only for browser-level test, no network to Stripe.
@@ -106,7 +106,7 @@ try{
    const data=await res.json();if(!res.ok)throw Error('RPC '+name+' rejected: '+res.status);return data;
  };
  const serviceRpc=(name,payload)=>rpc('Bearer '+jwt('service_role'),name,payload);
- const router=createEvo360SandboxRouter({mode:'isolated-test',
+ const router=createEvo360SandboxRouter({mode:'isolated-test',msi3Enabled:true,
   successUrl:'https://example.invalid/?evo360Checkout=return',cancelUrl:'https://example.invalid/?evo360Checkout=return',
   authStart:async(bearer,payload)=>{
     const user=await fetch(base+'/user',{headers:{authorization:bearer}});if(!user.ok)throw Error('Auth rejected');
@@ -116,7 +116,7 @@ try{
     async createSession(p,o){
      const old=byOrder.get(o.idempotencyKey);if(old)return old;
      const n=entries.size+10001,id='cs_test_BrowserQA'+n,amount=p.line_items[0].price_data.unit_amount;
-     const item={id,object:'checkout.session',livemode:false,mode:'payment',status:'open',payment_status:'unpaid',client_reference_id:p.client_reference_id,amount_total:amount,currency:'mxn',url:'https://checkout.stripe.com/c/pay/'+id};
+     const item={id,object:'checkout.session',livemode:false,mode:'payment',status:'open',payment_status:'unpaid',client_reference_id:p.client_reference_id,amount_total:amount,currency:'mxn',payment_method_options:p.payment_method_options,url:'https://checkout.stripe.com/c/pay/'+id};
      byOrder.set(o.idempotencyKey,item);entries.set(id,item);return item;
     },retrieveSession:async id=>entries.get(id),retrieveIntent:async id=>intents.get(id),retrieveCharge:async id=>charges.get(id)
   },verifyEvent:async(raw,sig)=>{
@@ -132,7 +132,7 @@ try{
    if(kind==='payment'){
      Object.assign(item,{status:'complete',payment_status:'paid',payment_intent:pi});
      intents.set(pi,{id:pi,object:'payment_intent',livemode:false,status:'succeeded',currency:'mxn',amount,amount_received:amount,latest_charge:ch});
-     charges.set(ch,{id:ch,object:'charge',livemode:false,payment_intent:pi,currency:'mxn',amount,amount_captured:amount,status:'succeeded',paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false});
+     charges.set(ch,{id:ch,object:'charge',livemode:false,payment_intent:pi,currency:'mxn',amount,amount_captured:amount,status:'succeeded',paid:true,captured:true,refunded:false,amount_refunded:0,disputed:false,payment_method_details:{type:'card',card:{country:'MX',installments:item.payment_method_options?.card?.installments?.enabled?{plan:{count:3,type:'fixed_count',interval:'month'}}:null}}});
      event={id:'evt_Paid'+suffix,object:'event',livemode:false,created,type:'checkout.session.completed',data:{object:item}};
    }else{
      const charge=charges.get(ch);if(!charge)throw Error('Unpaid fixture');
@@ -164,7 +164,7 @@ try{
    for(const name of ['content-type','content-range','preference-applied','location','range-unit'])if(reply.headers.has(name))res.setHeader(name,reply.headers.get(name));
    res.statusCode=reply.status;res.end(Buffer.from(await reply.arrayBuffer()));return;
   }
-  if(url.pathname==='/supabase-config.js'){res.setHeader('content-type','application/javascript');res.end('window.SUPABASE_CONFIG='+JSON.stringify({url:origin,publishableKey:jwt('anon')})+';window.__COMPAS_EVO360_REVIEW_RUNTIME__="staging";window.__COMPAS_EVO360_CHECKOUT_RUNTIME__="isolated-test";');return;}
+  if(url.pathname==='/supabase-config.js'){res.setHeader('content-type','application/javascript');res.end('window.SUPABASE_CONFIG='+JSON.stringify({url:origin,publishableKey:jwt('anon')})+';window.__COMPAS_EVO360_REVIEW_RUNTIME__="staging";window.__COMPAS_EVO360_CHECKOUT_RUNTIME__="isolated-test";window.__COMPAS_EVO360_MSI3_PREVIEW__="test-only";');return;}
   const rel=url.pathname==='/'?'index.html':url.pathname.slice(1);
   if(rel!=='__test_sdk.js'&&rel.split('/').some(part=>part.startsWith('.')||['docs','tests','node_modules'].includes(part))){res.statusCode=404;res.end();return;}
   const f=resolve(root,rel);
@@ -182,6 +182,8 @@ try{
  if(JSON.stringify(amounts)!==JSON.stringify([{amount_minor:'299000',n:1},{amount_minor:'599000',n:1},{amount_minor:'1249000',n:1}]))throw Error('Wrong binding count or prices: '+JSON.stringify(amounts));
  const count=(await client.query("select (select count(*)::int from academy_private.evo360_test_purchase_proofs) as p,(select count(*)::int from academy_private.evo360_test_full_refund_proofs) as r")).rows[0];
  if(count.p!==3||count.r!==1)throw Error('Wrong reconciliation count');
- console.log('PASS exactly 3 server-bound priced test purchases, 1 refund, no duplicate binding');
+ const termRows=(await client.query('select b.amount_minor,t.allowed_months,t.paid_months from academy_private.evo360_test_checkout_terms t join academy_private.evo360_test_checkout_bindings b using(order_id) order by b.amount_minor')).rows;
+ if(JSON.stringify(termRows)!==JSON.stringify([{amount_minor:'299000',allowed_months:0,paid_months:0},{amount_minor:'599000',allowed_months:3,paid_months:3},{amount_minor:'1249000',allowed_months:0,paid_months:0}]))throw Error('Wrong native installment terms');
+ console.log('PASS 3 server-bound purchases, 1 refund, only Implementa issued native 3-month plan and one full merchant settlement');
 
 }finally{app?.close();auth?.kill();postgrest?.kill();await client?.end();await pg.stop().catch(()=>{});await rm(folder,{recursive:true,force:true});}

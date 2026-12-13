@@ -5,7 +5,7 @@ import {createEvo360SandboxRouter} from './evo360-sandbox-router.mjs';
 export async function createEvo360SandboxSdkRuntime({
  mode, StripeClient, createSupabaseClient, stripeTestKey, webhookTestSecret,
  expectedSandboxAccount, sandboxSupabaseUrl, expectedSandboxDbHost,
- sandboxAnonKey, sandboxServiceKey, successUrl, cancelUrl
+ sandboxAnonKey, sandboxServiceKey, successUrl, cancelUrl, verifiedMsi3
 }){
  if(mode!=='isolated-test'||typeof StripeClient!=='function'||typeof createSupabaseClient!=='function'||
  !/^(sk|rk)_test_/.test(stripeTestKey||'')||!/^whsec_/.test(webhookTestSecret||'')||!/^acct_[A-Za-z0-9]+$/.test(expectedSandboxAccount||'')||
@@ -16,6 +16,18 @@ export async function createEvo360SandboxSdkRuntime({
  const stripe=new StripeClient(stripeTestKey,{maxNetworkRetries:2,timeout:15000});
  const account=await stripe.accounts.retrieve();
  if(account?.id!==expectedSandboxAccount)throw Error('Stripe sandbox account does not match authorized account');
+ // No runtime assumes that enabling installments limits the plan to 3 months.
+ // An operator must verify this exact Sandbox account in the Dashboard first.
+ let msi3Enabled=false;
+ if(verifiedMsi3!==undefined){
+   const checked=Date.parse(verifiedMsi3?.verifiedAt||'');
+   if(account.country!=='MX'||verifiedMsi3.accountId!==expectedSandboxAccount||
+     verifiedMsi3.source!=='verified_sandbox_dashboard'||verifiedMsi3.currency!=='MXN'||
+     !Array.isArray(verifiedMsi3.allowedMonths)||verifiedMsi3.allowedMonths.length!==1||verifiedMsi3.allowedMonths[0]!==3||
+     !Number.isFinite(checked)||checked>Date.now()||Date.now()-checked>86400000)
+     throw Error('Three-month Sandbox settings are not verified');
+   msi3Enabled=true;
+ }
  const options={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}};
  const service=createSupabaseClient(dbUrl.origin,sandboxServiceKey,options);
  async function rpc(client,name,payload){const {data,error}=await client.rpc(name,payload);if(error)throw Error('RPC failed');return data}
@@ -33,5 +45,5 @@ export async function createEvo360SandboxSdkRuntime({
    retrieveIntent:id=>stripe.paymentIntents.retrieve(id),
    retrieveCharge:id=>stripe.charges.retrieve(id)
  },verifyEvent:(raw,sig)=>stripe.webhooks.constructEventAsync(raw,sig,webhookTestSecret,300),
- authStart,serviceRpc:(name,payload)=>rpc(service,name,payload),successUrl,cancelUrl});
+ authStart,serviceRpc:(name,payload)=>rpc(service,name,payload),successUrl,cancelUrl,msi3Enabled});
 }

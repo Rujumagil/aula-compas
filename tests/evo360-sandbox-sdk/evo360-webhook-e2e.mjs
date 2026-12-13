@@ -21,6 +21,11 @@ async function stripeCli(...args){
 }
 const account=await stripeCli('get','/v1/account','--confirm');
 assert.equal(account.id,process.env.QA_EXPECTED_STRIPE_ACCOUNT,'expected authorized sandbox only');
+const msi3Enabled=process.env.QA_MSI3_DASHBOARD_VERIFIED==='only-three-months';
+if(msi3Enabled){
+ const checked=Date.parse(process.env.QA_MSI3_VERIFIED_AT||'');
+ assert.equal(account.country,'MX');assert.ok(Number.isFinite(checked)&&checked<=Date.now()&&Date.now()-checked<86400000,'Recent exact Sandbox Dashboard verification required');
+}
 let endpointSecret=''; let listener;
 const stripe = new Stripe('sk_test_synthetic_no_network_for_signature');
 const paths='tests/sql/evo360-entitlements/';
@@ -53,9 +58,10 @@ try{
  await client.query(fixture.split('-- Build on the original isolated schema')[1].split("select pg_temp.check_payment('anonymous")[0].replace(/^.*?delete from public.academy_product_contents;/s,"alter table public.academy_orders add column provider text default 'manual'; alter table public.academy_orders add column provider_order_id text; delete from public.academy_product_contents;"));
  await client.query("grant anon,authenticated,service_role to postgres; update public.academy_student_access set status='revoked' where user_id='10000000-0000-4000-8000-000000000001'; alter table public.academy_student_access add column source text default 'manual', add column reference text, add column updated_at timestamptz default now(); delete from public.academy_student_access where id in ('40000000-0000-4000-8000-000000000011','40000000-0000-4000-8000-000000000014'); alter table public.academy_student_access add unique(user_id,product_id);");
  await client.query(await readFile(resolve('docs/evo360-test-checkout-binding-candidate.sql'),'utf8'));
+ await client.query(await readFile(resolve('docs/evo360-test-native-installments-candidate.sql'),'utf8'));
  postgrest=spawn(resolve(process.env.QA_POSTGREST_BIN),[],{env:{...process.env,PGRST_DB_URI:'postgres://postgres:'+password+'@127.0.0.1:55685/postgres',PGRST_DB_SCHEMAS:'public',PGRST_DB_ANON_ROLE:'anon',PGRST_JWT_SECRET:jwtSecret,PGRST_SERVER_HOST:'127.0.0.1',PGRST_SERVER_PORT:'58885'},stdio:'ignore'});
  for(let i=0;i<80;i++){try{if((await fetch(rest+'/')).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
- const receiver=createEvo360SandboxRouter({mode:'isolated-test',checkoutApi:cliProvider,verifyEvent:(raw,sig)=>stripe.webhooks.constructEvent(Buffer.from(raw),sig,endpointSecret,300),authStart:(bearer,args)=>rpc(bearer.slice(7),'academy_evo360_start_test_checkout',args),serviceRpc,successUrl:'https://example.invalid/compas-qa/complete',cancelUrl:'https://example.invalid/compas-qa/cancel'});
+ const receiver=createEvo360SandboxRouter({mode:'isolated-test',msi3Enabled,checkoutApi:cliProvider,verifyEvent:(raw,sig)=>stripe.webhooks.constructEvent(Buffer.from(raw),sig,endpointSecret,300),authStart:(bearer,args)=>rpc(bearer.slice(7),'academy_evo360_start_test_checkout',args),serviceRpc,successUrl:'https://example.invalid/compas-qa/complete',cancelUrl:'https://example.invalid/compas-qa/cancel'});
  http=createServer(async(req,res)=>{
   if(!['/checkout','/webhook','/health'].includes(req.url)){res.writeHead(404);return res.end()}
   if(req.url==='/health'){res.writeHead(200);return res.end('isolated')}
@@ -89,7 +95,8 @@ try{
  async function stats(){
   const records=await client.query('select count(*)::int n from academy_private.evo360_test_purchase_proofs');
   const refunds=await client.query('select count(*)::int n from academy_private.evo360_test_full_refund_proofs');
-  const result={actor:await mode(actorToken),other:await mode(otherToken),purchases:records.rows[0].n,refunds:refunds.rows[0].n};
+  const terms=await serviceRpc('academy_evo360_get_test_checkout_terms',{p_checkout:checkoutId});
+  const result={actor:await mode(actorToken),other:await mode(otherToken),purchases:records.rows[0].n,refunds:refunds.rows[0].n,terms};
   await writeFile(resolve(resultDir,'stats.json'),JSON.stringify(result),{mode:0o600});return result;
  }
  let last='';const timer=setInterval(async()=>{try{const s=await stats();const line=JSON.stringify(s);if(line!==last){console.log('Access:',line);last=line;}}catch{console.log('stats not ready')}},1500);

@@ -35,6 +35,8 @@ with sync_playwright() as p:
         expect(card.get_by_role('link',name='Inscripción de prueba')).to_be_visible(timeout=16000)
         card.get_by_role('link',name='Inscripción de prueba').click()
         sign_in(page,email,signup)
+        if pck=='implementa':
+            expect(page.get_by_text('En EVO Implementa Stripe puede ofrecer 3 meses sin intereses',exact=False)).to_be_visible()
         status=page.locator('[data-evo-checkout-status]')
         expect(status).to_have_text('Sin compra de prueba',timeout=10000)
         btn=page.get_by_role('button',name='Continuar a Stripe de prueba')

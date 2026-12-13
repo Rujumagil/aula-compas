@@ -4,7 +4,7 @@ const {plans,summary,money,paymentOptions,contact,duration}=require('../academy-
 const {markup}=require('../academy-evo360-landing.js');
 const {answer}=require('../academy-evo360-sales.js');
 test('el precio confirmado se comparte entre tarjetas y ADRE',()=>{
- assert.deepEqual(plans.map(p=>p.price),[2990,6490,12490]);
+ assert.deepEqual(plans.map(p=>p.price),[2990,5990,12490]);
  assert.equal(duration,90);
  const html=markup();
  assert.equal((html.match(/data-price-plan=/g)||[]).length,3);
@@ -34,10 +34,16 @@ test('solo Implementa tiene contado y tres pagos con el total correcto',()=>{
  assert.equal(paymentOptions(dirige),null);
  const options=paymentOptions(implementa);
  assert.deepEqual(options,{
-  cash:'$5,990 MXN',savings:'$500 MXN',total:'$6,490 MXN',
-  monthly:'2 pagos de $2,163.33 MXN y un último de $2,163.34 MXN'
+  cash:'$5,990 MXN',total:'$5,990 MXN',
+  monthly:'Aprox. $1,996.67 MXN por mes; el emisor ajusta los centavos',
+  availability:'3 meses sin intereses con tarjeta elegible; sujeto a confirmación de disponibilidad'
  });
  const cards=Object.fromEntries([...markup().matchAll(/data-price-plan="([^"]+)">([\s\S]*?)<\/article>/g)].map(x=>[x[1],x[2]]));
+ assert.equal(implementa.cashPrice,implementa.price);
+ assert.equal(implementa.installmentCount,3);
+ assert.equal(implementa.installmentMode,"stripe_mx_native_msi");
+ assert.equal(implementa.installmentsCheckoutEnabled,false);
+ assert.doesNotMatch(markup()+summary(),/6,490|Ahorras|ahorras/);
  for(const value of Object.values(options)){
   assert(cards.implementa.includes(value));
   assert(summary().includes(value));

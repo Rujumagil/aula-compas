@@ -16,7 +16,7 @@ const response=(status,code)=>({status,code});
 const objectId = x => typeof x==='string' ? x : x?.id;
 const finiteDate = x => typeof x==='string' && Number.isFinite(Date.parse(x));
 
-export function createEvo360TestPaymentHandler({mode,verifyEvent,retrieveSession,retrieveIntent,retrieveCharge,lookupBinding,recordProof,now=()=>Date.now()}) {
+export function createEvo360TestPaymentHandler({mode,verifyEvent,retrieveSession,retrieveIntent,retrieveCharge,lookupBinding,recordProof,captureInstallmentTerms=false,now=()=>Date.now()}) {
  if (mode!=='isolated-test' || [verifyEvent,retrieveSession,retrieveIntent,retrieveCharge,lookupBinding,recordProof,now].some(x=>typeof x!=='function')) throw Error('Test isolation and trusted dependencies required');
  return async function handle(rawBody,signature) {
   if (!(rawBody instanceof Uint8Array) || !rawBody.length || rawBody.length>262144 || typeof signature!=='string' || !signature || signature.length>8192) return response(400,'invalid_request');
@@ -54,9 +54,29 @@ export function createEvo360TestPaymentHandler({mode,verifyEvent,retrieveSession
    if(charge?.id!==objectId(intent.latest_charge) || charge.object!=='charge' || charge.livemode!==false || objectId(charge.payment_intent)!==piId ||
       charge.currency!=='mxn' || charge.amount!==binding.amountMinor || charge.amount_captured!==binding.amountMinor ||
       charge.status!=='succeeded' || charge.paid!==true || charge.captured!==true || charge.refunded!==false || charge.amount_refunded!==0 || charge.disputed!==false) return response(422,'charge_not_eligible');
+   // Native MSI is one settled charge. The card issuer pays over time; no
+   // entitlement based on a first partial payment. Only server-retrieved
+   // Stripe charge details and the pre-Checkout persisted policy qualify it.
+   const details=charge.payment_method_details;
+   const card=details?.card,financing=card?.installments;
+   let paidMonths=0;
+   if(captureInstallmentTerms&&![0,3].includes(binding.allowedMonths))return response(422,'installment_policy_missing');
+   if(captureInstallmentTerms&&binding.allowedMonths===3&&(
+      typeof details?.type!=='string'||(details.type==='card'&&(!card||!Object.hasOwn(card,'installments')||
+      (financing!==null&&(!financing||!Object.hasOwn(financing,'plan')))))))return response(422,'installment_details_missing');
+   if(financing?.plan!==null&&financing?.plan!==undefined){
+     const plan=financing.plan;
+     if(!captureInstallmentTerms||binding.allowedMonths!==3||
+       binding.productId!=='ec360000-a710-4e60-8600-0e0c00000002'||binding.amountMinor!==599000||
+       session.payment_method_options?.card?.installments?.enabled!==true||
+       details.type!=='card'||card.country!=='MX'||plan.type!=='fixed_count'||plan.interval!=='month'||plan.count!==3)
+       return response(422,'installment_terms_unapproved');
+     paidMonths=3;
+   }
    const result=await recordProof({p_order:binding.orderId,p_bound_user:binding.userId,p_bound_product:binding.productId,p_bound_workspace:binding.workspaceId,p_checkout:session.id,p_payment_intent:piId,
       p_amount_minor:binding.amountMinor,p_currency:binding.currency,p_livemode:false,
-      p_settled_at:binding.settledAt,p_consent_ref:binding.consentRef,p_consent_at:binding.consentAt});
+      p_settled_at:binding.settledAt,p_consent_ref:binding.consentRef,p_consent_at:binding.consentAt,
+      ...(captureInstallmentTerms?{p_paid_months:paidMonths}:{})});
    // Treat missing or incompatible durable ack as retryable. SQL deduplicates.
    const expected=({'ec360000-a710-4e60-8600-0e0c00000001':1,'ec360000-a710-4e60-8600-0e0c00000002':5,'ec360000-a710-4e60-8600-0e0c00000003':11})[binding.productId];
    return result===expected ? response(200,'proof_recorded') : response(503,'proof_not_confirmed');

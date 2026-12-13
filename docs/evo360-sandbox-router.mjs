@@ -22,7 +22,7 @@ function bindingMatches(binding,product){
   uuid.test(binding.consentRef||'') && Number.isFinite(Date.parse(binding.consentAt||'')) &&
   binding.productId===product && binding.amountMinor===products[product]?.amount && binding.currency==='MXN' && binding.termsVersion===TERMS;
 }
-export function createEvo360SandboxRouter({mode,checkoutApi,verifyEvent,authStart,serviceRpc,successUrl,cancelUrl,now=()=>Date.now()}){
+export function createEvo360SandboxRouter({mode,checkoutApi,verifyEvent,authStart,serviceRpc,successUrl,cancelUrl,msi3Enabled=false,now=()=>Date.now()}){
  if(mode!=='isolated-test'||[verifyEvent,authStart,serviceRpc,now].some(x=>typeof x!=='function')||['createSession','retrieveSession','retrieveIntent','retrieveCharge'].some(x=>typeof checkoutApi?.[x]!=='function'))throw Error('Sandbox-only dependencies required');
  const success=safeReturnUrl(successUrl),cancel=safeReturnUrl(cancelUrl);
  // Dedicated binding identifiers are server-derived. Provider metadata is not authoritative.
@@ -38,14 +38,25 @@ export function createEvo360SandboxRouter({mode,checkoutApi,verifyEvent,authStar
    // RPC with the same authenticated user, never service role.
    const binding=await authStart(authorization,{p_product:body.productId,p_offer:body.offer,p_terms_version:TERMS,p_accept:true});
    if(!bindingMatches(binding,body.productId))return reply(422,'binding_invalid');
+   // Persist the permitted financing terms before any Checkout is created.
+   // A retry keeps its original policy; a config toggle cannot change an old order.
+   const requestedMonths=msi3Enabled===true&&body.productId==='ec360000-a710-4e60-8600-0e0c00000002'?3:0;
+   const terms=await serviceRpc('academy_evo360_ensure_test_checkout_terms',{p_order:binding.orderId,p_allowed_months:requestedMonths});
+   if(![0,3].includes(terms?.allowedMonths)||terms.paidMonths!==null)return reply(503,'checkout_terms_not_confirmed');
+   const enabled=terms.allowedMonths===3;
+   if(enabled&&requestedMonths!==3)return reply(503,'installments_temporarily_unavailable');
    const session=binding.checkoutId
     ? await checkoutApi.retrieveSession(binding.checkoutId)
     : await checkoutApi.createSession({mode:'payment',currency:'mxn',client_reference_id:binding.orderId,locale:'es',
       line_items:[{quantity:1,price_data:{currency:'mxn',unit_amount:binding.amountMinor,tax_behavior:'inclusive',product_data:{name:'QA NO COMERCIAL - '+product.name}}}],
-      metadata:{qa:'evo360_sandbox_only'},automatic_tax:{enabled:false},adaptive_pricing:{enabled:false},allow_promotion_codes:false,
+      metadata:{qa:'evo360_sandbox_only'},integration_identifier:'compas_evo360_test_kjwpmzqx',
+      payment_method_options:{card:{installments:{enabled}}},
+      automatic_tax:{enabled:false},adaptive_pricing:{enabled:false},allow_promotion_codes:false,
       success_url:success,cancel_url:cancel},{idempotencyKey:'evo360-test-checkout-'+binding.orderId});
    if(!testCheckout.test(session?.id||'')||session.livemode!==false||session.mode!=='payment'||session.client_reference_id!==binding.orderId||
       session.amount_total!==binding.amountMinor||session.currency!=='mxn'||session.status!=='open'||typeof session.url!=='string')return reply(422,'test_checkout_mismatch');
+   const providerEnabled=session.payment_method_options?.card?.installments?.enabled;
+   if((enabled&&providerEnabled!==true)||(!enabled&&providerEnabled===true))return reply(422,'checkout_installment_config_mismatch');
    const url=new URL(session.url);if(url.origin!=='https://checkout.stripe.com')return reply(422,'checkout_url_invalid');
    if(!binding.checkoutId){
     const saved=await serviceRpc('academy_evo360_bind_test_checkout',{p_order:binding.orderId,p_checkout:session.id});
@@ -75,11 +86,13 @@ export function createEvo360SandboxRouter({mode,checkoutApi,verifyEvent,authStar
      recordRefund:p=>serviceRpc('academy_evo360_revoke_test_full_refund',p)});
    output=await handler(bytes,sig);
   }else {
-   const handler=createEvo360TestPaymentHandler({...dependencies,
+   const handler=createEvo360TestPaymentHandler({...dependencies,captureInstallmentTerms:true,
      lookupBinding:async checkoutId=>{const b=await serviceRpc('academy_evo360_get_test_checkout_binding',{p_checkout:checkoutId});if(!b||!bindingMatches(b,b.productId))return null;
+       const terms=await serviceRpc('academy_evo360_get_test_checkout_terms',{p_checkout:checkoutId});
+       if(![0,3].includes(terms?.allowedMonths))return null;
        // Provider event timestamp only after signature verification; preserve existing settlement.
-       const settledAt=b.settledAt||new Date(Math.max(event.created*1000,Date.parse(b.consentAt))).toISOString();return {...b,settledAt};},
-     recordProof:p=>serviceRpc('academy_evo360_reconcile_test_checkout',{p_checkout:p.p_checkout,p_payment_intent:p.p_payment_intent,p_amount_minor:p.p_amount_minor,p_currency:p.p_currency,p_livemode:false,p_settled_at:p.p_settled_at})});
+       const settledAt=b.settledAt||new Date(Math.max(event.created*1000,Date.parse(b.consentAt))).toISOString();return {...b,settledAt,allowedMonths:terms.allowedMonths};},
+     recordProof:p=>serviceRpc('academy_evo360_reconcile_test_checkout_terms',{p_checkout:p.p_checkout,p_payment_intent:p.p_payment_intent,p_amount_minor:p.p_amount_minor,p_currency:p.p_currency,p_livemode:false,p_settled_at:p.p_settled_at,p_paid_months:p.p_paid_months})});
    output=await handler(bytes,sig);
   }
   return reply(output.status,output.code);

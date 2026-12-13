@@ -17,7 +17,7 @@ begin
   end if;
   insert into public.academy_products(id,workspace_id,name,slug,product_type,description,price,currency,status,payment_url)
     values ('ec360000-a710-4e60-8600-0e0c00000001',target_workspace,'EVO Organiza','evo360-organiza','bundle','Ordena tu oferta y prepara una acción para tu página.',2990,'MXN','active',null),
-    ('ec360000-a710-4e60-8600-0e0c00000002',target_workspace,'EVO Implementa','evo360-implementa','bundle','Conecta la captación, la calificación, el seguimiento y el cierre.',6490,'MXN','active',null),
+    ('ec360000-a710-4e60-8600-0e0c00000002',target_workspace,'EVO Implementa','evo360-implementa','bundle','Conecta la captación, la calificación, el seguimiento y el cierre.',5990,'MXN','active',null),
     ('ec360000-a710-4e60-8600-0e0c00000003',target_workspace,'EVO Dirige','evo360-dirige','bundle','Coordina el negocio y revisa resultados con evidencia.',12490,'MXN','active',null);
   insert into public.academy_product_contents(product_id,content_type,course_id)
     values ('ec360000-a710-4e60-8600-0e0c00000001','course','f6ea2179-09e6-4736-b6a1-0e90a5191cc4'),

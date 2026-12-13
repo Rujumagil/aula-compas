@@ -140,10 +140,10 @@
             return `<article class="evo360-plan${recommended?' evo360-plan-recommended':''}" data-price-plan="${p.id}">
             ${recommended?'<span class="evo360-recommended-badge">Plan recomendado</span>':''}
             <span class="evo360-label">${p.audience}</span><h3>${p.name}</h3>
-            ${payment?`<div class="evo360-price">${payment.cash}</div><small>De contado · Ahorras ${payment.savings}</small>
+            ${payment?`<div class="evo360-price">${payment.cash}</div><small>De contado · mismo total a 3 pagos</small>
             <div class="evo360-payment-options">
               <strong>${payment.total} en 3 pagos mensuales</strong>
-              <small>${payment.monthly}</small>
+              <small>${payment.monthly}</small><small>${payment.availability}</small>
             </div>`:`<div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días${pricing.launch2027.paidReview?' de formación':''}</small>`}
             <p>${p.outcome}</p><strong>${p.courseIds.length} ${p.courseIds.length===1?'curso':'cursos'}</strong><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
             <button type="button" class="evo360-button evo360-login evo360-plan-cta" data-sales-open="${p.id}" aria-haspopup="dialog">Hablar con ADRE <span class="evo360-sr-only">sobre ${p.name}</span></button>
