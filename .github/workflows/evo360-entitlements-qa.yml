@@ -13,6 +13,16 @@ on:
       - docs/evo360-test-checkout-binding-candidate.sql
       - docs/evo360-sandbox-router.mjs
       - docs/evo360-sandbox-sdk-runtime.mjs
+      - docs/evo360-sandbox-http.mjs
+      - docs/evo360-test-checkout-status-candidate.sql
+      - academy-evo360-checkout.js
+      - academy-evo360-landing.js
+      - academy-evo360-landing.css
+      - bootstrap.js
+      - sw.js
+      - index.html
+      - tests/evo360-checkout-ui.test.cjs
+      - tests/evo360-checkout-browser*
       - tests/evo360-sandbox-sdk/**
       - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
@@ -35,6 +45,16 @@ on:
       - docs/evo360-test-checkout-binding-candidate.sql
       - docs/evo360-sandbox-router.mjs
       - docs/evo360-sandbox-sdk-runtime.mjs
+      - docs/evo360-sandbox-http.mjs
+      - docs/evo360-test-checkout-status-candidate.sql
+      - academy-evo360-checkout.js
+      - academy-evo360-landing.js
+      - academy-evo360-landing.css
+      - bootstrap.js
+      - sw.js
+      - index.html
+      - tests/evo360-checkout-ui.test.cjs
+      - tests/evo360-checkout-browser*
       - tests/evo360-sandbox-sdk/**
       - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
@@ -94,4 +114,5 @@ jobs:
             -f docs/evo360-test-full-refund-candidate.sql \
             -f tests/sql/evo360-entitlements/payment-grant-check.sql \
             -f docs/evo360-test-checkout-binding-candidate.sql \
+            -f docs/evo360-test-checkout-status-candidate.sql \
             -f tests/sql/evo360-entitlements/checkout-binding-check.sql

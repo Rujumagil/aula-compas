@@ -147,3 +147,13 @@
  .evo360-access .auth-layout .auth-card{padding:1.25rem 1.1rem 1rem;border-radius:0}
  .evo360-access-mobile-brand{display:flex}
 }
+
+/* Isolated enrollment flow: keep essential controls above the mobile dock. */
+body.evo360-checkout-active #academy-push-prompt{display:none!important}
+[data-evo-checkout]{padding-bottom:120px}
+[data-evo-checkout]>.evo360-plan{max-width:48rem;margin:1rem 0;display:grid;gap:1rem}
+[data-evo-checkout] form{display:grid;gap:1rem}
+[data-evo-checkout] form[hidden],[data-evo-checkout] [hidden]{display:none!important}
+[data-evo-checkout] form label{display:flex;align-items:flex-start;gap:.65rem;line-height:1.5}
+[data-evo-checkout] form input{flex:0 0 auto;margin-top:.3rem}
+[data-evo-checkout] .btn{white-space:normal}

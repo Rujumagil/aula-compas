@@ -56,6 +56,7 @@ const state = {
   resourceAccess: [],
   activeWorkspaceId: null,
   recoveryMode: false,
+  evoCheckoutRefreshRequired: false,
   loading: true
 };
 
@@ -387,13 +388,14 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=evo360.14-menu', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=evo360.15-checkout-sandbox', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(console.error);
   }
 }
 
 function clearUserData() {
+  state.evoCheckoutRefreshRequired = false;
   state.profile = null;
   state.courses = [];
   state.resources = [];
@@ -785,7 +787,7 @@ function renderAuth(mode = 'login') {
             ${signup ? '' : '<button class="auth-link" type="button" data-mode="recover">Olvidé mi contraseña</button>'}
           </div>
 
-          ${signup ? '<div class="demo-note">Después de registrarte, un administrador deberá asignarte los cursos correspondientes.</div>' : ''}
+          ${signup ? '<div class="demo-note">'+(window.Evo360Checkout?.enabled() && location.hash.startsWith('#checkout') ? 'Después de registrarte, podrás continuar con la inscripción de prueba. Solo el pago verificado concede el acceso.' : 'Después de registrarte, un administrador deberá asignarte los cursos correspondientes.')+'</div>' : ''}
         `}
         </section>
       </section>
@@ -1078,8 +1080,15 @@ function renderPublicCatalog(section = '') {
 
 async function route() {
   if (state.loading || state.recoveryMode) return;
+  const checkout = window.Evo360Checkout;
+  const checkoutEnabled = checkout?.enabled() === true;
+  // A return URL is navigation only; it cannot confirm a payment.
+  if (checkoutEnabled && !location.hash && new URLSearchParams(location.search).get('evo360Checkout') === 'return') {
+    history.replaceState(null, '', location.pathname + '#checkout');
+  }
   const hash = location.hash.replace('#','') || (state.session ? 'home' : 'catalog');
   const [page, rawId, lessonId] = hash.split('/');
+  document.body.classList.toggle('evo360-checkout-active',checkoutEnabled&&page==='checkout');
   let id = rawId;
   if (['course','lesson','certificate'].includes(page)) {
     try { id = decodeURIComponent(rawId || ''); } catch { return replaceWithCampus(); }
@@ -1094,6 +1103,32 @@ async function route() {
       return publicLanding.bind(app, id);
     }
     return renderAuth();
+  }
+
+  if (page === 'checkout' && checkoutEnabled) {
+    const actor=state.user?.id, routeHash=location.hash;
+    const active=()=>state.user?.id===actor&&location.hash===routeHash&&checkout.enabled();
+    renderShell('catalog');
+    return checkout.render(document.querySelector('#page'),{
+      plans:window.Evo360Plans.plans, planId:id, actor, active,
+      session:async()=>{const {data,error}=await db.auth.getSession();if(error)throw error;return data.session;},
+      status:async productId=>{const {data,error}=await db.rpc('academy_evo360_my_test_checkout_status',{p_product:productId});if(error)throw error;if(active()&&['confirmed','revoked'].includes(data?.payment))state.evoCheckoutRefreshRequired=true;return data;},
+      post:async (body,token)=>{
+        const response=await fetch('/api/evo360-sandbox/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),redirect:'error',cache:'no-store'});
+        if(!response.ok)throw Error('Sandbox checkout unavailable');
+        return response.json();
+      },
+      onNavigate: url=>{if(active())location.assign(url);},
+      onRefresh: ()=>{if(active())location.hash='#courses';}
+    });
+  }
+
+  if (checkoutEnabled && state.evoCheckoutRefreshRequired && ['home','courses','catalog'].includes(page)) {
+    const actor=state.user?.id, routeHash=location.hash;
+    state.evoCheckoutRefreshRequired=false;
+    await loadApplicationData();
+    if(state.user?.id!==actor)return;
+    if(location.hash!==routeHash)return route();
   }
 
   if (evoReviewRuntimeEnabled() && ['course','lesson','review','certificate'].includes(page)) {
@@ -1439,7 +1474,7 @@ function renderCampusCatalog() {
   page.innerHTML = `<section class="evo360-landing evo-private-catalog">
     <header class="courses-page-heading"><div><h1 class="page-title">Especialidades EVO 360</h1>
     <p class="page-subtitle">Consulta las especialidades de la academia. Si ya tienes una inscripción, la encontrarás en Mis cursos.</p></div>
-    <a class="btn btn-secondary" href="#courses">Mis cursos</a></header>
+    <div>${window.Evo360Checkout?.catalogLink()||''} <a class="btn btn-secondary" href="#courses">Mis cursos</a></div></header>
     <div class="evo360-grid">${window.Evo360PublicLanding?.specialtyCards() || ''}</div>
   </section>`;
 }

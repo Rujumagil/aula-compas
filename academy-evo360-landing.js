@@ -147,6 +147,7 @@
             </div>`:`<div class="evo360-price">${pricing.money(p.price)}</div><small>Pago único · ${pricing.duration} días${pricing.launch2027.paidReview?' de formación':''}</small>`}
             <p>${p.outcome}</p><strong>${p.courseIds.length} ${p.courseIds.length===1?'curso':'cursos'}</strong><ul>${p.features.map(x=>`<li>${x}</li>`).join('')}</ul>
             <button type="button" class="evo360-button evo360-login evo360-plan-cta" data-sales-open="${p.id}" aria-haspopup="dialog">Hablar con ADRE <span class="evo360-sr-only">sobre ${p.name}</span></button>
+            ${globalThis.Evo360Checkout?.catalogLink(p.id)||''}
           </article>`;}).join('')}</div>
           <p class="evo360-pricing-note"><strong>Antes de inscribirte:</strong> el equipo confirma disponibilidad y habilita el acceso al curso de forma manual. El chat en vivo y la activación de agentes se confirman por separado. ${pricing.launch2027.studentGrowth ? 'La implementación empresarial se contrata por separado mediante el beneficio Growth. El dominio, publicidad y servicios externos no están incluidos.' : 'El diseño de la página se incluye al inscribirte; alojamiento y un dominio nuevo, si lo necesitas, van por tu cuenta.'} ADRE te orienta antes de pasar a WhatsApp. No hay cobros en la página.</p>
         </section>

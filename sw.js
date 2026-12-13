@@ -3,7 +3,7 @@
 // compas-academy-v31.0.0-premium-learning · compas-academy-v33.0.0-premium-community
 // bootstrap.js?v=31.0.0 · bootstrap.js?v=33.0.0 · bootstrap.js?v=34.1.0
 // legacy cache marker: compas-academy-v34.1.0-push
-const CACHE = 'compas-evo360-v35-accesos';
+const CACHE = 'compas-evo360-v36-checkout-sandbox';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ const STATIC_ASSETS = [
   './academy-premium-journey-v32.css?v=32.0.0',
   './academy-premium-community-v33.css?v=33.0.0',
   './academy-push-v34.css?v=34.0.0',
-  './app.js?v=evo360.16-accesos',
+  './app.js?v=evo360.17-checkout-sandbox',
   './academy-evo360-home.js?v=2.0.0-lia-revision',
   './academy-evo360-home.css?v=1.8.0-movil',
   './academy-evo360-lia-workshop.js?v=1.2.0',
@@ -70,11 +70,12 @@ const STATIC_ASSETS = [
   './academy-push-v34.js?v=34.1.0',
   './verificar-certificado.html',
   './verificar-certificado-v16.js?v=16.0.0',
-  './bootstrap.js?v=evo360.35-accesos',
+  './bootstrap.js?v=evo360.36-checkout-sandbox',
   './academy-evo360-plans.js?v=1.3.0',
+  './academy-evo360-checkout.js?v=1.0.0-sandbox',
   './academy-evo360-sales.js?v=1.4.0-accesos',
-  './academy-evo360-landing.js?v=1.10.0-paquetes',
-  './academy-evo360-landing.css?v=1.7.0-acceso-limpio',
+  './academy-evo360-landing.js?v=1.11.0-checkout-sandbox',
+  './academy-evo360-landing.css?v=1.8.0-checkout-sandbox',
   './supabase-config.js?v=7.0.0',
   './manifest.json?v=29.0.0',
   './brand/academy/icon.svg?v=29.2.0',
@@ -116,6 +117,9 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   const sameOrigin = url.origin === self.location.origin;
+  // Never cache private API/auth/storage or checkout status when staging is same-origin.
+  if (event.request.headers.has('authorization') || (sameOrigin && /^\/(?:auth|rest|storage|api|functions|realtime)\//.test(url.pathname))) return;
+
   const isCritical = event.request.mode === 'navigate' || (sameOrigin && /\.(?:html|js|css)$/i.test(url.pathname));
 
   if (isCritical) {
