@@ -94,7 +94,7 @@
       if(chosen){
         const options=pricing.paymentOptions(chosen);
         result.answer=chosen.name+': '+(options
-          ?options.cash+' de contado (ahorras '+options.savings+') o '+options.total+' en 3 pagos mensuales: '+options.monthly
+          ?options.cash+' de contado o '+options.total+' en 3 pagos mensuales: '+options.monthly+'. '+options.availability
           :pricing.money(chosen.price)+' en pago único')+'. Incluye '+pricing.duration+' días de acceso, sin renovación automática. No se cobra en esta ventana.';
       }
       return {state:next,result};

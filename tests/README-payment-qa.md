@@ -1,0 +1,16 @@
+# Evo 360: confirmación segura de compra (candidato aislado)
+
+La tabla vigente `academy_orders` permite edición del estado a administradores y responsables del espacio; por eso ni `paid` ni `raw_payload` por sí solos prueban una compra. `academy_student_access` tiene UNIQUE(user_id, product_id). Los dos candidatos de prueba respetan contratos históricos: la prueba se registra con unicidad del pedido, intento y Checkout Session, instantánea exacta 1/5/11, y credenciales de servicio únicamente. El wrapper crea una sola licencia de formación por 2160 horas (90 días) si no existe y conserva sin renovar una licencia anterior. Cualquier rechazo revierte el nuevo acceso y la instantánea. No altera estado del pedido ni acepta datos de compra de un navegador.
+
+`docs/evo360-payment-webhook-candidate.mjs` no es un endpoint ni llama a Stripe. Es un handler TEST-only que exige el verificador de firma del SDK, objetos recuperados de Stripe Sandbox por servidor, registro privado Checkout–pedido–usuario–producto–workspace y consentimiento, y una confirmación durable del RPC `academy_evo360_apply_test_purchase`. Solo procesa checkout.session.completed y checkout.session.async_payment_succeeded cuando la sesión y el intento están pagados, el cargo capturado y sin disputa/reembolso. El modo live se rechaza. No confía en datos de pago del evento o metadatos del usuario para conceder acceso. Las cuotas de tres pagos de Implementa y reembolsos/disputas posteriores quedan bloqueadas para habilitación hasta disponer de un reconciliador de liquidación acumulada y revocación, respectivamente.
+
+## Evidencia 13 dic 2026
+
+- PostgreSQL 17.12: 29 pruebas de prueba de compra y 12 de concesión atomizada, incluidas denegación de alumno, precio, consentimientos, titular, workspace, producto, reintento, rollback y día 90.
+- PostgREST 16.7 y Postgres aislados: dos solicitudes simultáneas con JWT de servicio producen exactamente un acceso y una evidencia; ningún otro alumno obtiene derecho. Revisión tras 90 días simulados. HTTP 403 para alumno intentando su propia atestación.
+- 11 grupos de Node con firmas sintéticas, objetos de proveedor sintéticos e inyección de dependencias: no se confirma pago ante invalidez, impago, reembolso, disputa o fallo durable.
+- El mismo handler TEST-only se conectó al RPC vía PostgREST local con dos llamadas paralelas: se confirmó la idempotencia de la cadena sintética completa. Código reproducible: `tests/evo360-payment-http-local.mjs`. Usar Node, embedded-postgres y binario local PostgREST, desde el repositorio: `QA_POSTGREST_BIN=/ruta/postgrest node tests/evo360-payment-http-local.mjs`. No necesita credenciales externas.
+
+## Pendientes de producción
+
+No se conecta ni activa Stripe LIVE. El único contexto Stripe conectado es live; hace falta conectar un Sandbox específico, implementar fuente de vinculación privada al crear Checkout desde sesión autenticada, confirmación de pedido por reconciliador SDK y prueba con evento real de sandbox (incluyendo pagos asíncronos/reembolsos). Reverificar impuestos, permisos y compatibilidad con datos históricos antes de migrar. Los candidatos no se aplican a la base de producción, ni se archivan productos ni cobran importes.

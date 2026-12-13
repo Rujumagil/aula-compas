@@ -5,6 +5,10 @@
 })(globalThis,function(){
   'use strict';
   const duration=90;
+  // Deliberately off until each respective backend and staging gate is verified.
+  // This flag is presentation only and must never grant an entitlement or a discount.
+  const launch2027=Object.freeze({paidReview:false,studentGrowth:false});
+  const growthBenefit=Object.freeze({monthly:1245,regularMonthly:2490,discountMonths:6,commitmentMonths:12,annualTotal:22410,optional:true,launchDate:'2027-01-01'});
   const plans=Object.freeze([
   {
     "id": "organiza",
@@ -28,8 +32,11 @@
     "id": "implementa",
     "name": "EVO Implementa",
     "productId": "ec360000-a710-4e60-8600-0e0c00000002",
-    "price": 6490,
+    "price": 5990,
     "cashPrice": 5990,
+    "installmentCount": 3,
+    "installmentMode": "stripe_mx_native_msi",
+    "installmentsCheckoutEnabled": false,
     "outcome": "Conecta la captación, la calificación, el seguimiento y el cierre.",
     "agents": [
       "LIA",
@@ -96,12 +103,13 @@
   };
   function paymentOptions(plan){
     if(plan.cashPrice==null)return null;
-    // Divide in cents; the final payment absorbs the rounding remainder.
+    // The issuing bank splits the total; the display is illustrative.
     const totalCents=plan.price*100;
-    const first=Math.floor(totalCents/3);
+    const first=Math.round(totalCents/plan.installmentCount);
     return {
-      cash:money(plan.cashPrice), savings:money(plan.price-plan.cashPrice), total:money(plan.price),
-      monthly:'2 pagos de '+money(first/100)+' y un último de '+money((totalCents-2*first)/100)
+      cash:money(plan.cashPrice), total:money(plan.price),
+      monthly:'Aprox. '+money(first/100)+' por mes; el emisor ajusta los centavos',
+      availability:'3 meses sin intereses con tarjeta elegible; sujeto a confirmación de disponibilidad'
     };
   }
   const contact=p=>'https://wa.me/5213336646803?text='+encodeURIComponent('Hola, vi los planes de Compás EVO 360 en la academia. Me interesa '+p.name+'. ¿Me pueden confirmar qué está disponible y cómo empezar?');
@@ -109,10 +117,16 @@
     const prices=plans.map(p=>{
       const options=paymentOptions(p);
       return p.name+': '+(options
-        ? options.cash+' de contado (ahorras '+options.savings+') o '+options.total+' en 3 pagos mensuales: '+options.monthly
+        ? options.cash+' de contado o '+options.total+' en 3 pagos mensuales: '+options.monthly+'. '+options.availability
         : money(p.price)+' en pago único');
     });
-    return 'Precios de lanzamiento, con '+duration+' días de acceso y sin renovación automática. '+prices.join('. ')+'. El equipo confirma cupos y coordina el pago por WhatsApp. No se cobra desde la página.';
+    const access=launch2027.paidReview
+      ? duration+' días de formación, repaso permanente del contenido adquirido y sin renovación automática del curso.'
+      : duration+' días de acceso y sin renovación automática.';
+    const promotion=launch2027.studentGrowth
+      ? ' Beneficio empresarial opcional para alumnos de pago: Growth por '+money(growthBenefit.monthly)+' al mes durante 6 meses y '+money(growthBenefit.regularMonthly)+' desde el mes 7, con contrato de 12 meses. Su activación está sujeta a validación del equipo.'
+      : '';
+    return 'Precios de lanzamiento, con '+access+' '+prices.join('. ')+'. El equipo confirma cupos y coordina el pago por WhatsApp. No se cobra desde la página.'+promotion;
   }
-  return {plans,duration,money,paymentOptions,contact,summary};
+  return {plans,duration,launch2027,growthBenefit,money,paymentOptions,contact,summary};
 });

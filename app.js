@@ -42,6 +42,8 @@ const state = {
   resources: [],
   progressRows: [],
   myPlanAccess: [],
+  evoCourseModes: new Map(),
+  evoModesError: false,
   profiles: [],
   enrollments: [],
   workspaces: [],
@@ -54,6 +56,7 @@ const state = {
   resourceAccess: [],
   activeWorkspaceId: null,
   recoveryMode: false,
+  evoCheckoutRefreshRequired: false,
   loading: true
 };
 
@@ -79,6 +82,29 @@ const LEGACY_ACADEMY_SLUGS = new Set([
   'nivel-3-cartera-permanencia-crecimiento-compas','nivel-4-liderazgo-supervision-comercial',
   'nivel-5-direccion-comercial-avanzada-compas'
 ]);
+// Candidate only: both the UI and Auth/API must be on the same isolated loopback origin.
+function evoReviewRuntimeEnabled() {
+  try {
+    const api = new URL(CONFIG.url);
+    return window.__COMPAS_EVO360_REVIEW_RUNTIME__ === 'staging' &&
+      ['localhost','127.0.0.1','[::1]'].includes(location.hostname) &&
+      api.origin === location.origin;
+  } catch (_) { return false; }
+}
+function isEvoPaidReview(course) {
+  return evoReviewRuntimeEnabled() && state.evoCourseModes.get(course?.id) === 'review';
+}
+async function refreshEvoCourseMode(course, actor = state.user?.id) {
+  if (!actor || state.user?.id !== actor) return 'none';
+  if (!evoReviewRuntimeEnabled()) return ownAcademyEnrollment(course) ? 'training' : 'none';
+  if (EVO360_COURSE_IDS.get(course?.slug) !== course?.id) return 'none';
+  const {data,error} = await db.rpc('academy_evo360_my_course_mode', {p_course:course.id});
+  if (state.user?.id !== actor) return 'none';
+  const mode = !error && ['training','review','none'].includes(data) ? data : 'none';
+  if (error || !['training','review','none'].includes(data)) state.evoModesError = true;
+  state.evoCourseModes.set(course.id,mode);
+  return mode;
+}
 function ownEvoPlanAccess(course) {
   return Array.isArray(state.myPlanAccess) && state.myPlanAccess.some(row =>
     row.user_id === state.user?.id && row.status === 'active' &&
@@ -86,6 +112,7 @@ function ownEvoPlanAccess(course) {
     window.Evo360Plans?.plans.some(plan => plan.productId === row.product_id && plan.courseIds.includes(course.id)));
 }
 function ownAcademyEnrollment(course) {
+  if (evoReviewRuntimeEnabled() && EVO360_COURSE_IDS.get(course.slug) === course.id) return ['training','review'].includes(state.evoCourseModes.get(course.id));
   return ownEvoPlanAccess(course) || (Array.isArray(state.myEnrollments) && state.myEnrollments.some(row =>
     row.user_id === state.user?.id && row.course_id === course.id &&
     ['active','completed'].includes(row.status) && (!row.expires_at || Date.parse(row.expires_at) > Date.now())));
@@ -361,18 +388,23 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js?v=evo360.14-menu', { updateViaCache: 'none' })
+    navigator.serviceWorker.register('sw.js?v=evo360.15-checkout-sandbox', { updateViaCache: 'none' })
       .then(registration => registration.update())
       .catch(console.error);
   }
 }
 
 function clearUserData() {
+  state.evoCheckoutRefreshRequired = false;
   state.profile = null;
   state.courses = [];
   state.resources = [];
   state.progressRows = [];
+  clearTimeout(notesTimer);
   state.myEnrollments = null;
+  state.myPlanAccess = [];
+  state.evoCourseModes.clear();
+  state.evoModesError = false;
   state.profiles = [];
   state.enrollments = [];
   state.workspaces = [];
@@ -438,6 +470,15 @@ async function loadApplicationData() {
   }
 
   const rawCourses = coursesResult.data || [];
+  if (evoReviewRuntimeEnabled()) {
+    const actor = state.user?.id;
+    state.evoCourseModes.clear();
+    state.evoModesError = false;
+    await Promise.all(rawCourses.filter(course => EVO360_COURSE_IDS.get(course.slug) === course.id)
+      .map(course => refreshEvoCourseMode(course, actor)));
+    if (state.user?.id !== actor) return;
+    if (state.evoModesError) showToast('No pudimos confirmar algunos accesos. Actualiza o consulta soporte.', 'error');
+  }
   const courseIds = rawCourses.map(course => course.id);
 
   let modules = [];
@@ -746,7 +787,7 @@ function renderAuth(mode = 'login') {
             ${signup ? '' : '<button class="auth-link" type="button" data-mode="recover">Olvidé mi contraseña</button>'}
           </div>
 
-          ${signup ? '<div class="demo-note">Después de registrarte, un administrador deberá asignarte los cursos correspondientes.</div>' : ''}
+          ${signup ? '<div class="demo-note">'+(window.Evo360Checkout?.enabled() && location.hash.startsWith('#checkout') ? 'Después de registrarte, podrás continuar con la inscripción de prueba. Solo el pago verificado concede el acceso.' : 'Después de registrarte, un administrador deberá asignarte los cursos correspondientes.')+'</div>' : ''}
         `}
         </section>
       </section>
@@ -1039,8 +1080,15 @@ function renderPublicCatalog(section = '') {
 
 async function route() {
   if (state.loading || state.recoveryMode) return;
+  const checkout = window.Evo360Checkout;
+  const checkoutEnabled = checkout?.enabled() === true;
+  // A return URL is navigation only; it cannot confirm a payment.
+  if (checkoutEnabled && !location.hash && new URLSearchParams(location.search).get('evo360Checkout') === 'return') {
+    history.replaceState(null, '', location.pathname + '#checkout');
+  }
   const hash = location.hash.replace('#','') || (state.session ? 'home' : 'catalog');
   const [page, rawId, lessonId] = hash.split('/');
+  document.body.classList.toggle('evo360-checkout-active',checkoutEnabled&&page==='checkout');
   let id = rawId;
   if (['course','lesson','certificate'].includes(page)) {
     try { id = decodeURIComponent(rawId || ''); } catch { return replaceWithCampus(); }
@@ -1057,9 +1105,56 @@ async function route() {
     return renderAuth();
   }
 
+  if (page === 'checkout' && checkoutEnabled) {
+    const actor=state.user?.id, routeHash=location.hash;
+    const active=()=>state.user?.id===actor&&location.hash===routeHash&&checkout.enabled();
+    renderShell('catalog');
+    return checkout.render(document.querySelector('#page'),{
+      plans:window.Evo360Plans.plans, planId:id, actor, active,
+      session:async()=>{const {data,error}=await db.auth.getSession();if(error)throw error;return data.session;},
+      status:async productId=>{const {data,error}=await db.rpc('academy_evo360_my_test_checkout_status',{p_product:productId});if(error)throw error;if(active()&&['confirmed','revoked'].includes(data?.payment))state.evoCheckoutRefreshRequired=true;return data;},
+      post:async (body,token)=>{
+        const response=await fetch('/api/evo360-sandbox/checkout',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body),redirect:'error',cache:'no-store'});
+        if(!response.ok)throw Error('Sandbox checkout unavailable');
+        return response.json();
+      },
+      onNavigate: url=>{if(active())location.assign(url);},
+      onRefresh: ()=>{if(active())location.hash='#courses';}
+    });
+  }
+
+  if (checkoutEnabled && state.evoCheckoutRefreshRequired && ['home','courses','catalog'].includes(page)) {
+    const actor=state.user?.id, routeHash=location.hash;
+    state.evoCheckoutRefreshRequired=false;
+    await loadApplicationData();
+    if(state.user?.id!==actor)return;
+    if(location.hash!==routeHash)return route();
+  }
+
+  if (evoReviewRuntimeEnabled() && ['course','lesson','review','certificate'].includes(page)) {
+    const course = campusCourseForLink(id);
+    if (!course) return replaceWithCampus();
+    const actor = state.user?.id, routeHash = location.hash;
+    const mode = await refreshEvoCourseMode(course, actor);
+    if (state.user?.id !== actor || location.hash !== routeHash) return;
+    if (mode === 'none') return replaceWithCampus();
+    if (mode === 'review' && page !== 'certificate') {
+      if (page !== 'review') {
+        location.replace('#review/'+course.id+(page === 'lesson' && lessonId ? '/'+lessonId : ''));
+        return;
+      }
+      renderShell('courses');
+      return renderPaidReview(course, lessonId);
+    }
+    if (page === 'review') {
+      location.replace(lessonId ? '#lesson/'+course.id+'/'+lessonId : '#course/'+course.id);
+      return;
+    }
+  }
   renderShell(page);
 
-  if (page === 'home') renderHome();
+  if (page === 'home' && evoReviewRuntimeEnabled() && campusCourses().some(isEvoPaidReview)) renderCourses();
+  else if (page === 'home') renderHome();
   else if (page === 'catalog') renderCampusCatalog();
   else if (page === 'courses') renderCourses();  
   else if (page === 'resources') renderResources();
@@ -1329,10 +1424,11 @@ function professionalCourseCard(course) {
   const completed = lessons.filter(lesson => isLessonCompleted(lesson.id)).length;
   const nextLesson = firstIncompleteLesson(course);
   const statusClass = progress === 100 ? 'complete' : progress > 0 ? 'progress' : 'new';
-  const statusLabel = progress === 100 ? 'Finalizado' : progress > 0 ? 'En progreso' : 'No iniciado';
-  const actionLabel = progress === 100 ? 'Repasar curso' : progress > 0 ? 'Continuar' : 'Comenzar curso';
+  const paidReview = isEvoPaidReview(course);
+  const statusLabel = paidReview ? 'Repaso permanente · Solo lectura' : progress === 100 ? 'Finalizado' : progress > 0 ? 'En progreso' : 'No iniciado';
+  const actionLabel = paidReview || progress === 100 ? 'Repasar curso' : progress > 0 ? 'Continuar' : 'Comenzar curso';
   const welcomeHref = progress === 0 && nextLesson ? window.Evo360Welcome?.href(course) : '';
-  const actionUrl = welcomeHref || (nextLesson
+  const actionUrl = paidReview ? '#review/'+course.id : welcomeHref || (nextLesson
     ? `#lesson/${course.id}/${nextLesson.id}`
     : `#course/${course.id}`);
 
@@ -1378,7 +1474,7 @@ function renderCampusCatalog() {
   page.innerHTML = `<section class="evo360-landing evo-private-catalog">
     <header class="courses-page-heading"><div><h1 class="page-title">Especialidades EVO 360</h1>
     <p class="page-subtitle">Consulta las especialidades de la academia. Si ya tienes una inscripción, la encontrarás en Mis cursos.</p></div>
-    <a class="btn btn-secondary" href="#courses">Mis cursos</a></header>
+    <div>${window.Evo360Checkout?.catalogLink()||''} <a class="btn btn-secondary" href="#courses">Mis cursos</a></div></header>
     <div class="evo360-grid">${window.Evo360PublicLanding?.specialtyCards() || ''}</div>
   </section>`;
 }
@@ -1388,17 +1484,18 @@ function renderCourses() {
   const courses = campusCourses();
 
   if (!courses.length) {
-    page.innerHTML = '<section class="empty-state glass"><h1>Mis cursos</h1><p>' + (state.myEnrollments === null ? 'No pudimos confirmar tus inscripciones. Actualiza la página o consulta con soporte.' : 'Todavía no tienes una especialidad de Compás EVO 360 inscrita.') + '</p><a class="btn btn-secondary" href="#catalog">Ver especialidades</a></section>';
+    page.innerHTML = '<section class="empty-state glass"><h1>Mis cursos</h1><p>' + ((state.myEnrollments === null || state.evoModesError) ? 'No pudimos confirmar tus inscripciones. Actualiza la página o consulta con soporte.' : 'Todavía no tienes una especialidad de Compás EVO 360 inscrita.') + '</p><a class="btn btn-secondary" href="#catalog">Ver especialidades</a></section>';
     return;
   }
 
   const categories = [...new Set(courses.map(course => course.category).filter(Boolean))];
   const activeCourse = courses
-    .filter(course => courseProgress(course) < 100)
+    .filter(course => !isEvoPaidReview(course) && courseProgress(course) < 100)
     .sort((a, b) => courseProgress(b) - courseProgress(a))[0] || courses[0];
   const activeProgress = courseProgress(activeCourse);
   const activeNextLesson = firstIncompleteLesson(activeCourse);
-  const activeWelcomeHref = activeProgress === 0 && activeNextLesson ? window.Evo360Welcome?.href(activeCourse) : '';
+  const activePaidReview = isEvoPaidReview(activeCourse);
+  const activeWelcomeHref = !activePaidReview && activeProgress === 0 && activeNextLesson ? window.Evo360Welcome?.href(activeCourse) : '';
   const completedCourses = courses.filter(course => courseProgress(course) === 100).length;
   const inProgressCourses = courses.filter(course => {
     const value = courseProgress(course);
@@ -1426,7 +1523,7 @@ function renderCourses() {
         <img src="${escapeHtml(cover(activeCourse))}" alt="${escapeHtml(activeCourse.title)}" onerror="imageErrorFallback(event)">
       </div>
       <div class="continue-learning-content">
-        <span class="eyebrow">Continuar aprendiendo</span>
+        <span class="eyebrow">${activePaidReview ? 'Repaso permanente' : 'Continuar aprendiendo'}</span>
         <h2>${escapeHtml(activeCourse.title)}</h2>
         <p>${escapeHtml(activeCourse.subtitle || activeCourse.description || '')}</p>
         <div class="continue-progress-row">
@@ -1434,7 +1531,7 @@ function renderCourses() {
           <strong>${activeProgress}%</strong>
         </div>
         <div class="continue-learning-actions">
-          <a class="btn btn-primary" href="${activeWelcomeHref || (activeNextLesson ? `#lesson/${activeCourse.id}/${activeNextLesson.id}` : `#course/${activeCourse.id}`)}">${activeProgress > 0 ? 'Continuar curso' : 'Comenzar curso'}</a>
+          <a class="btn btn-primary" href="${activePaidReview ? '#review/'+activeCourse.id : activeWelcomeHref || (activeNextLesson ? `#lesson/${activeCourse.id}/${activeNextLesson.id}` : `#course/${activeCourse.id}`)}">${activePaidReview ? 'Repasar contenido' : activeProgress > 0 ? 'Continuar curso' : 'Comenzar curso'}</a>
           <a class="btn btn-secondary" href="#course/${activeCourse.id}">Ver programa</a>
         </div>
       </div>
@@ -1481,6 +1578,50 @@ function renderCourses() {
         : '<section class="empty-state glass courses-empty"><h2>No hay cursos en esta categoría.</h2><p>Prueba con otro filtro para ver tus programas disponibles.</p></section>';
     });
   });
+}
+
+// Separate view so the existing course/lesson enhancements never mount
+// assessments, practice, chat, completion controls or auto-save in review.
+async function renderPaidReview(course, lessonId) {
+  const page = document.querySelector('#page');
+  const actor = state.user?.id, routeHash = location.hash;
+  const found = lessonId && findLesson(course,lessonId);
+  if (lessonId && !found) return location.replace('#review/'+course.id);
+  const alive = () => page.isConnected && state.user?.id === actor && location.hash === routeHash && isEvoPaidReview(course);
+  const nav = course.modules.map(module => `<details class="module" open><summary>${escapeHtml(module.title)}</summary>
+    <div class="lesson-list">${module.lessons.map(lesson => `<div class="lesson-item"><a href="#review/${course.id}/${lesson.id}"${lesson.id === lessonId ? ' aria-current="page"' : ''}><strong>${escapeHtml(lesson.title)}</strong></a></div>`).join('')}</div></details>`).join('');
+  const banner = `<a class="back-link" href="#courses">← Mis cursos</a><section class="lesson-content glass" data-evo-paid-review>
+    <span class="eyebrow">Repaso permanente · Solo lectura</span><h1 class="page-title">${escapeHtml(course.title)}</h1>
+    <p>Tu contenido adquirido sigue disponible. La formación de 90 días terminó: las prácticas, evaluaciones, asesoría y cambios de avance están cerrados.</p>
+    <a href="#certificates" class="btn btn-secondary">Mis certificados emitidos</a></section>`;
+  const resources = campusResources().filter(resource => resource.course_id === course.id);
+  const materials = resources.length ? `<section class="lesson-content glass"><h2>Materiales del curso</h2>${resources.map(r => `<button type="button" class="btn btn-secondary" data-review-resource="${escapeHtml(r.id)}">${escapeHtml(r.title || r.name || 'Abrir material')}</button>`).join('')}</section>` : '';
+  page.innerHTML = banner + '<section class="lesson-content glass">Cargando contenido…</section>';
+  let content = '<section class="lesson-content glass"><h2>Elige una lección para repasar</h2></section>';
+  if (found) {
+    const {lesson,module} = found;
+    const result = await db.from('lesson_blocks').select('*').eq('lesson_id',lesson.id).order('position',{ascending:true});
+    if (!alive()) return;
+    if (result.error) {
+      content = '<section class="lesson-content glass" role="alert">No pudimos cargar el contenido. Intenta actualizar.</section>';
+    } else {
+      const blocks = await hydrateLessonBlockMedia((result.data || []).filter(b => ['text','video','image','pdf','audio','divider'].includes(b.block_type)), 600);
+      if (!alive()) return;
+      // No activity blocks, mutable controls or fallback URLs for refused private files.
+      const visible = blocks.filter(b => !b.content?.file_path || b.content?.resolved_url);
+      const video = safeMediaUrl(lesson.video_url);
+      content = `<article class="lesson-content glass"><span class="eyebrow">${escapeHtml(module.title)}</span><h2>${escapeHtml(lesson.title)}</h2>
+        ${video && /^https?:/i.test(video) ? `<iframe class="lesson-frame" src="${escapeHtml(video)}" title="${escapeHtml(lesson.title)}" allowfullscreen></iframe>` : ''}
+        ${sanitizeLessonHtml(lesson.content_html || '')}
+        ${visible.map(renderStudentBlock).join('')}</article>`;
+    }
+  }
+  if (!alive()) return;
+  page.innerHTML = banner + `<section class="lesson-layout"><div>${content}${materials}</div><aside class="module-panel glass"><h2>Contenido adquirido</h2>${nav}</aside></section>`;
+  page.querySelectorAll('[data-review-resource]').forEach(button => button.addEventListener('click', async () => {
+    if (!alive() || await refreshEvoCourseMode(course,actor) !== 'review' || !alive()) return;
+    await openResource(button.dataset.reviewResource);
+  }));
 }
 
 function renderCourse(id) {
@@ -1554,6 +1695,7 @@ async function renderLesson(courseId, lessonId) {
   const course = findCourse(courseId);
   const found = course && findLesson(course, lessonId);
   if (!found) return renderCourse(courseId);
+  if (isEvoPaidReview(course)) return location.replace('#review/'+course.id+'/'+lessonId);
 
   const { lesson, module } = found;
   const page = document.querySelector('#page');
@@ -1787,6 +1929,7 @@ async function toggleLesson(lessonId) {
 
 async function saveNote(lessonId, note, userId = state.user?.id, success = 'Nota guardada.') {
   if (!userId || userId !== state.user?.id) return false;
+  if (evoReviewRuntimeEnabled() && !state.courses.some(c => state.evoCourseModes.get(c.id) === 'training' && allLessons(c).some(l => l.id === lessonId))) return false;
   const { error } = await db
     .from('lesson_notes')
     .upsert({
@@ -2041,6 +2184,13 @@ async function openResource(resourceId) {
     return;
   }
 
+  const actor = state.user?.id;
+  if (evoReviewRuntimeEnabled()) {
+    const course = state.courses.find(c => c.id === resource.course_id);
+    if (!course || await refreshEvoCourseMode(course,actor) === 'none' || state.user?.id !== actor) {
+      return showToast('No pudimos confirmar el acceso al recurso.', 'error');
+    }
+  }
   if (resource.external_url && /^https?:\/\//i.test(resource.external_url)) {
     window.open(resource.external_url, '_blank', 'noopener');
     return;
@@ -2062,6 +2212,7 @@ async function openResource(resourceId) {
     return;
   }
 
+  if (state.user?.id !== actor) return;
   window.open(data.signedUrl, '_blank', 'noopener');
 }
 
@@ -4267,9 +4418,9 @@ function validateLessonMediaFile(file, blockType) {
   if (file.size > LESSON_MEDIA_LIMITS[kind]) throw new Error(`El archivo supera el límite de ${formatFileSize(LESSON_MEDIA_LIMITS[kind])}.`);
 }
 
-async function signedLessonMediaUrl(path) {
+async function signedLessonMediaUrl(path, expiresIn = 3600) {
   if (!path) return '';
-  const { data, error } = await db.storage.from(LESSON_MEDIA_BUCKET).createSignedUrl(path, 3600);
+  const { data, error } = await db.storage.from(LESSON_MEDIA_BUCKET).createSignedUrl(path, expiresIn);
   if (error) {
     console.error('Signed lesson media URL error:', error);
     return '';
@@ -4277,10 +4428,10 @@ async function signedLessonMediaUrl(path) {
   return data?.signedUrl || '';
 }
 
-async function hydrateLessonBlockMedia(blocks = []) {
+async function hydrateLessonBlockMedia(blocks = [], expiresIn = 3600) {
   return Promise.all(blocks.map(async block => {
     const content = { ...(block.content || {}) };
-    if (content.file_path) content.resolved_url = await signedLessonMediaUrl(content.file_path);
+    if (content.file_path) content.resolved_url = await signedLessonMediaUrl(content.file_path, expiresIn);
     return { ...block, content };
   }));
 }

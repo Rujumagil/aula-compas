@@ -46,6 +46,9 @@
 
     const rows = await Promise.all(courses.map(async course => {
       try {
+        if (typeof isEvoPaidReview === 'function' && isEvoPaidReview(course)) {
+          return { course, elig: null, cert: await ownCertificate(course.id), error: null, paidReview: true };
+        }
         const [elig, cert] = await Promise.all([eligibility(course.id), ownCertificate(course.id)]);
         return { course, elig, cert, error: null };
       } catch (error) {
@@ -61,7 +64,8 @@
         <aside><strong>${available}</strong><span>listos o emitidos</span></aside>
       </header>
       <div class="cert-v16-grid">
-        ${rows.map(({ course, elig, cert, error }) => {
+        ${rows.map(({ course, elig, cert, error, paidReview }) => {
+          if (paidReview) return `<article class="cert-v16-card glass ${cert ? 'ready' : ''}"><div class="cert-v16-card-body"><h2>${escapeHtml(course.title)}</h2><p>Repaso permanente · ${cert ? 'Certificado emitido' : 'Sin certificado emitido durante la formación'}</p>${cert ? `<a class="btn btn-primary" href="#certificate/${course.id}">Ver certificado</a>` : `<a class="btn btn-secondary" href="#review/${course.id}">Repasar contenido</a>`}</div></article>`;
           if (error || !elig) return `<article class="cert-v16-card glass"><h2>${escapeHtml(course.title)}</h2><p>No pudimos comprobar los requisitos en este momento.</p><button class="btn btn-secondary" onclick="location.reload()">Reintentar</button></article>`;
           const ready = Boolean(cert || elig.eligible);
           return `<article class="cert-v16-card glass ${ready ? 'ready' : ''}">
@@ -101,14 +105,20 @@
     page.innerHTML = `<section class="cert-v16-loading"><div class="spinner"></div><p>Validando requisitos…</p></section>`;
 
     try {
-      const elig = await eligibility(course.id);
-      if (!elig?.eligible) {
+      const paidReview = typeof isEvoPaidReview === 'function' && isEvoPaidReview(course);
+      let cert = paidReview ? await ownCertificate(course.id) : null;
+      if (paidReview && !cert) {
+        page.innerHTML = '<section class="cert-v16-locked glass"><h1>Sin certificado emitido</h1><p>El repaso no permite emitir una nueva certificación.</p><a class="btn btn-secondary" href="#certificates">Mis certificados</a></section>';
+        return;
+      }
+      const elig = paidReview ? null : await eligibility(course.id);
+      if (!paidReview && !elig?.eligible) {
         page.innerHTML = `<section class="cert-v16-locked glass"><a class="back-link" href="#certificates">← Volver</a><span class="eyebrow">Certificado bloqueado</span><h1>${escapeHtml(course.title)}</h1><p>El certificado se emite únicamente cuando cumples los requisitos académicos.</p><ul>${requirementLine('Lecciones completadas', elig?.completed_lessons || 0, elig?.total_lessons || allLessons(course).length)}${requirementLine('Evaluaciones aprobadas', elig?.passed_assessments || 0, elig?.required_assessments || 0)}</ul><a class="btn btn-primary" href="#course/${course.id}">Continuar curso</a></section>`;
         return;
       }
 
-      let cert = await ownCertificate(course.id);
-      if (!cert) cert = await issue(course.id);
+      if (!paidReview) cert = await ownCertificate(course.id);
+      if (!paidReview && !cert) cert = await issue(course.id);
       const code = cert.verification_code;
       const verifyUrl = `${VERIFY_BASE}${encodeURIComponent(code)}`;
       const name = cert.recipient_name || displayName() || 'Alumno Compás Academy';
