@@ -30,7 +30,15 @@ const review=await user('review-qa'),training=await user('training-qa'),outside=
 const rdir='tests/sql/evo360-entitlements/';
 const files=[rdir+'fixture.sql','docs/evo360-entitlements-candidate.sql',rdir+'integration-fixture.sql','docs/evo360-entitlements-integration-candidate.sql',rdir+'runtime-fixture.sql','docs/evo360-review-runtime-candidate.sql',rdir+'storage-check.sql','docs/evo360-review-storage-candidate.sql'];
 function sqlExecute(sql){
- const r=spawnSync('psql',[cfg.DB_URL,'-v','ON_ERROR_STOP=1','-q'],{input:sql,encoding:'utf8',maxBuffer:8*1024*1024});
+ // The disposable CLI postgres login is deliberately not the Storage table owner.
+ // Seed fixtures through the local database container's administrative socket.
+ const list=spawnSync('docker',['ps','--format','{{.Names}}'],{encoding:'utf8'});
+ assert.equal(list.status,0,'local Docker must be available');
+ const dbs=list.stdout.trim().split(/\r?\n/).filter(n=>/^supabase_db_[A-Za-z0-9_-]+$/.test(n));
+ assert.equal(dbs.length,1,'exactly one disposable Supabase database expected');
+ const published=spawnSync('docker',['port',dbs[0],'5432/tcp'],{encoding:'utf8'});
+ assert.ok(published.status===0&&published.stdout.split(/\r?\n/).some(x=>x.trim().endsWith(':'+pg.port)),'database port must match local stack');
+ const r=spawnSync('docker',['exec','-i',dbs[0],'psql','-U','supabase_admin','-d','postgres','-v','ON_ERROR_STOP=1','-q'],{input:sql,encoding:'utf8',maxBuffer:8*1024*1024});
  if(r.status!==0){console.error((r.stderr||'').replaceAll(cfg.DB_URL,'[local-db]'));throw Error('isolated fixture failed')}
 }
 // No fixture-created auth/Storage schema or synthetic metadata rows; actual
