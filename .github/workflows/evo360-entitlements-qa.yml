@@ -8,6 +8,9 @@ on:
       - docs/evo360-review-runtime-candidate.sql
       - docs/evo360-review-storage-candidate.sql
       - docs/evo360-payment-*-candidate.sql
+      - docs/evo360-test-full-refund-candidate.sql
+      - docs/evo360-test-refund-adapter.mjs
+      - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
@@ -23,6 +26,9 @@ on:
       - docs/evo360-review-runtime-candidate.sql
       - docs/evo360-review-storage-candidate.sql
       - docs/evo360-payment-*-candidate.sql
+      - docs/evo360-test-full-refund-candidate.sql
+      - docs/evo360-test-refund-adapter.mjs
+      - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
@@ -73,4 +79,5 @@ jobs:
             -f docs/evo360-payment-proof-candidate.sql \
             -f tests/sql/evo360-entitlements/payment-check.sql \
             -f docs/evo360-payment-grant-candidate.sql \
+            -f docs/evo360-test-full-refund-candidate.sql \
             -f tests/sql/evo360-entitlements/payment-grant-check.sql

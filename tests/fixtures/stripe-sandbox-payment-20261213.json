@@ -1,0 +1,56 @@
+{
+  "session": {
+    "id": "cs_test_a0YBBNDgSpHcbUC56bmRg0GaZlHDDqehjzPsOu2SUNcNBoJqX83PmDSJuA",
+    "object": "checkout.session",
+    "livemode": false,
+    "mode": "payment",
+    "payment_status": "paid",
+    "status": "complete",
+    "currency": "mxn",
+    "amount_total": 299000,
+    "client_reference_id": "10000000-0000-4000-8000-000000000911",
+    "payment_intent": "pi_3UmFB9CJBsI6Ddup0TkHvEZA",
+    "created": 1797177477,
+    "consent": null
+  },
+  "intent": {
+    "id": "pi_3UmFB9CJBsI6Ddup0TkHvEZA",
+    "object": "payment_intent",
+    "livemode": false,
+    "status": "succeeded",
+    "currency": "mxn",
+    "amount": 299000,
+    "amount_received": 299000,
+    "latest_charge": "ch_3UmFB9CJBsI6Ddup00dlkNg8"
+  },
+  "charge": {
+    "id": "ch_3UmFB9CJBsI6Ddup00dlkNg8",
+    "object": "charge",
+    "livemode": false,
+    "payment_intent": "pi_3UmFB9CJBsI6Ddup0TkHvEZA",
+    "currency": "mxn",
+    "amount": 299000,
+    "amount_captured": 299000,
+    "status": "succeeded",
+    "paid": true,
+    "captured": true,
+    "refunded": false,
+    "amount_refunded": 0,
+    "disputed": false
+  },
+  "event": {
+    "id": "evt_1UmFBBCJBsI6Ddup2E45uV6N",
+    "object": "event",
+    "livemode": false,
+    "created": 1797177556,
+    "type": "checkout.session.completed",
+    "data": {
+      "object": {
+        "id": "cs_test_a0YBBNDgSpHcbUC56bmRg0GaZlHDDqehjzPsOu2SUNcNBoJqX83PmDSJuA",
+        "object": "checkout.session",
+        "livemode": false,
+        "payment_status": "paid"
+      }
+    }
+  }
+}

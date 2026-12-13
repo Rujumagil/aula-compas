@@ -75,4 +75,34 @@ reset role;
 select pg_temp.check_grant('existing grant duration and historical source unchanged',exists(
  select 1 from public.academy_student_access where id='40000000-0000-4000-8000-000000000022'
  and status='expired' and source='manual' and reference='historic' and expires_at=now()-interval '5 days'));
+
+-- Full refund only; proof from trusted sandbox reconciler, not a status flag.
+create function pg_temp.refund(num int default 21,minor bigint default 299000,live boolean default false,pi text default 'pi_Correlated21')
+returns integer language sql as $$
+ select public.academy_evo360_revoke_test_full_refund(
+ ('50000000-0000-4000-8000-'||lpad(num::text,12,'0'))::uuid,
+ 'cs_test_Correlated'||num,pi,'ch_FullRefund'||num,'evt_FullRefund'||num,minor,'MXN',live,now()-interval '1 hour');
+$$;
+select pg_temp.check_grant('student cannot attest refund',not has_function_privilege('authenticated','public.academy_evo360_revoke_test_full_refund(uuid,text,text,text,text,bigint,text,boolean,timestamptz)','EXECUTE'));
+set local role service_role;
+do $$begin
+ begin perform pg_temp.refund(minor=>1);raise exception 'partial refund accepted';
+ exception when sqlstate '22023' then raise notice 'PASS: partial refund does not revoke'; end;
+ begin perform pg_temp.refund(live=>true);raise exception 'live refund accepted';
+ exception when sqlstate '22023' then raise notice 'PASS: live refund rejected'; end;
+ begin perform pg_temp.refund(pi=>'pi_Unrelated1234');raise exception 'unrelated intent accepted';
+ exception when sqlstate '22023' then raise notice 'PASS: unrelated refund rejected'; end;
+end$$;
+select pg_temp.check_grant('failed refund preserves training',academy_private.evo360_access_level('10000000-0000-4000-8000-000000000001','f6ea2179-09e6-4736-b6a1-0e90a5191cc4',now())='training');
+select pg_temp.check_grant('full refund accepted',pg_temp.refund()=1);
+select pg_temp.check_grant('full refund cancels paid grant and review',academy_private.evo360_access_level('10000000-0000-4000-8000-000000000001','f6ea2179-09e6-4736-b6a1-0e90a5191cc4',now())='none');
+select pg_temp.check_grant('refund webhook retry idempotent',pg_temp.refund()=1);
+select pg_temp.check_grant('post-refund purchase replay returns previous count',pg_temp.apply()=1);
+select pg_temp.check_grant('purchase replay cannot reactivate refund',academy_private.evo360_access_level('10000000-0000-4000-8000-000000000001','f6ea2179-09e6-4736-b6a1-0e90a5191cc4',now()+interval '2160 hours')='none');
+select pg_temp.check_grant('verified legacy purchase refund accepted',pg_temp.refund(num=>22,pi=>'pi_Correlated22')=1);
+select pg_temp.check_grant('full refund removes paid lifetime review from expired legacy grant',academy_private.evo360_access_level('10000000-0000-4000-8000-000000000002','f6ea2179-09e6-4736-b6a1-0e90a5191cc4',now())='none');
+reset role;
+select pg_temp.check_grant('refund records one evidence per purchase', (select count(*) from academy_private.evo360_test_full_refund_proofs)=2);
+select pg_temp.check_grant('legacy grant status duration and source preserved after refund',exists(select 1 from public.academy_student_access where id='40000000-0000-4000-8000-000000000022' and status='expired' and source='manual' and expires_at=now()-interval '5 days'));
 rollback;
+

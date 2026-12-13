@@ -1,0 +1,36 @@
+{
+  "charge": {
+    "id": "ch_3UmFB9CJBsI6Ddup00dlkNg8",
+    "object": "charge",
+    "livemode": false,
+    "payment_intent": "pi_3UmFB9CJBsI6Ddup0TkHvEZA",
+    "amount": 299000,
+    "amount_refunded": 299000,
+    "currency": "mxn",
+    "refunded": true
+  },
+  "event": {
+    "id": "evt_3UmFB9CJBsI6Ddup0XtzyIMI",
+    "object": "event",
+    "livemode": false,
+    "type": "charge.refunded",
+    "created": 1797177741,
+    "data": {
+      "object": {
+        "id": "ch_3UmFB9CJBsI6Ddup00dlkNg8",
+        "object": "charge",
+        "livemode": false,
+        "payment_intent": "pi_3UmFB9CJBsI6Ddup0TkHvEZA"
+      }
+    }
+  },
+  "refund": {
+    "id": "re_3UmFB9CJBsI6Ddup0YXJfLxr",
+    "object": "refund",
+    "amount": 299000,
+    "status": "succeeded",
+    "charge": "ch_3UmFB9CJBsI6Ddup00dlkNg8",
+    "payment_intent": "pi_3UmFB9CJBsI6Ddup0TkHvEZA",
+    "currency": "mxn"
+  }
+}
