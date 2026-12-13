@@ -60,3 +60,19 @@ test('los tres paquetes acumulan 1, 5 y 11 cursos sin conceder agentes',()=>{
  assert(plans[2].agents.includes('ANDY'));
  assert.match(markup(),/chat en vivo y la activación de agentes se confirman por separado/i);
 });
+
+test('Growth estudiantil: seis cuotas con descuento, seis regulares y sin compra en el aula',()=>{
+ const {growthBenefit:b}=require('../academy-evo360-plans.js');
+ const schedule=Array.from({length:b.commitmentMonths},(_,i)=>i<b.discountMonths?b.monthly:b.regularMonthly);
+ assert.deepEqual(schedule,[1245,1245,1245,1245,1245,1245,2490,2490,2490,2490,2490,2490]);
+ assert.equal(schedule.reduce((a,b)=>a+b),22410);
+ assert.equal(b.annualTotal,22410);
+ assert.equal(b.regularMonthly*b.commitmentMonths-b.annualTotal,7470);
+ assert.equal(b.optional,true);
+ assert.equal(b.launchDate,'2027-01-01');
+ const html=markup();
+ assert.match(html,/id="growth-benefit"/);
+ assert.match(html,/No incluido en la colegiatura/);
+ assert.match(html,/Consultar beneficio/);
+ assert.doesNotMatch(html,/stripe\.com|checkout|comprar ahora/i);
+});

@@ -1,0 +1,45 @@
+name: Evo 360 isolated entitlement QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/evo360-entitlements-candidate.sql
+      - tests/sql/evo360-entitlements/**
+      - tests/evo360-precios.test.cjs
+      - .github/workflows/evo360-entitlements-qa.yml
+  push:
+    branches: [launch/2027-01-01-plans]
+    paths:
+      - docs/evo360-entitlements-candidate.sql
+      - tests/sql/evo360-entitlements/**
+      - tests/evo360-precios.test.cjs
+      - .github/workflows/evo360-entitlements-qa.yml
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: fictional-local-fixture
+          POSTGRES_DB: evo360_fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Evo 360 frontend and pricing
+        run: node --test tests/evo360*.test.cjs
+      - name: Evaluate isolated review/training contract
+        env:
+          PGPASSWORD: fictional-local-fixture
+        run: |
+          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d evo360_fixture \
+            -f tests/sql/evo360-entitlements/fixture.sql \
+            -f docs/evo360-entitlements-candidate.sql \
+            -f tests/sql/evo360-entitlements/check.sql
