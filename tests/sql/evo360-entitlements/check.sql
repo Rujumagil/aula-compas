@@ -1,3 +1,4 @@
+begin;
 -- Fictional student. Fixed dates exercise the exact cut-off; no live credentials.
 create function pg_temp.expect_level(actual text, expected text, scenario text) returns void language plpgsql as $$
 begin
@@ -65,3 +66,5 @@ begin
   raise notice 'PASS actual service role reviews';
 end $$;
 reset role;
+
+rollback;

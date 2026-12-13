@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - docs/evo360-entitlements-candidate.sql
+      - docs/evo360-entitlements-integration-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - .github/workflows/evo360-entitlements-qa.yml
@@ -11,6 +12,7 @@ on:
     branches: [launch/2027-01-01-plans]
     paths:
       - docs/evo360-entitlements-candidate.sql
+      - docs/evo360-entitlements-integration-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - .github/workflows/evo360-entitlements-qa.yml
@@ -42,4 +44,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d evo360_fixture \
             -f tests/sql/evo360-entitlements/fixture.sql \
             -f docs/evo360-entitlements-candidate.sql \
-            -f tests/sql/evo360-entitlements/check.sql
+            -f tests/sql/evo360-entitlements/check.sql \
+            -f tests/sql/evo360-entitlements/integration-fixture.sql \
+            -f docs/evo360-entitlements-integration-candidate.sql \
+            -f tests/sql/evo360-entitlements/integration-check.sql
