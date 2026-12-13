@@ -5,6 +5,7 @@ on:
     paths:
       - docs/evo360-entitlements-candidate.sql
       - docs/evo360-entitlements-integration-candidate.sql
+      - docs/evo360-review-runtime-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - .github/workflows/evo360-entitlements-qa.yml
@@ -13,6 +14,7 @@ on:
     paths:
       - docs/evo360-entitlements-candidate.sql
       - docs/evo360-entitlements-integration-candidate.sql
+      - docs/evo360-review-runtime-candidate.sql
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - .github/workflows/evo360-entitlements-qa.yml
@@ -47,4 +49,7 @@ jobs:
             -f tests/sql/evo360-entitlements/check.sql \
             -f tests/sql/evo360-entitlements/integration-fixture.sql \
             -f docs/evo360-entitlements-integration-candidate.sql \
-            -f tests/sql/evo360-entitlements/integration-check.sql
+            -f tests/sql/evo360-entitlements/integration-check.sql \
+            -f tests/sql/evo360-entitlements/runtime-fixture.sql \
+            -f docs/evo360-review-runtime-candidate.sql \
+            -f tests/sql/evo360-entitlements/runtime-check.sql
