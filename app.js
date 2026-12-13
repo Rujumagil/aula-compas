@@ -1570,7 +1570,7 @@ async function renderPaidReview(course, lessonId) {
     if (result.error) {
       content = '<section class="lesson-content glass" role="alert">No pudimos cargar el contenido. Intenta actualizar.</section>';
     } else {
-      const blocks = await hydrateLessonBlockMedia((result.data || []).filter(b => ['text','video','image','pdf','audio','divider'].includes(b.block_type)));
+      const blocks = await hydrateLessonBlockMedia((result.data || []).filter(b => ['text','video','image','pdf','audio','divider'].includes(b.block_type)), 600);
       if (!alive()) return;
       // No activity blocks, mutable controls or fallback URLs for refused private files.
       const visible = blocks.filter(b => !b.content?.file_path || b.content?.resolved_url);
@@ -4383,9 +4383,9 @@ function validateLessonMediaFile(file, blockType) {
   if (file.size > LESSON_MEDIA_LIMITS[kind]) throw new Error(`El archivo supera el límite de ${formatFileSize(LESSON_MEDIA_LIMITS[kind])}.`);
 }
 
-async function signedLessonMediaUrl(path) {
+async function signedLessonMediaUrl(path, expiresIn = 3600) {
   if (!path) return '';
-  const { data, error } = await db.storage.from(LESSON_MEDIA_BUCKET).createSignedUrl(path, 3600);
+  const { data, error } = await db.storage.from(LESSON_MEDIA_BUCKET).createSignedUrl(path, expiresIn);
   if (error) {
     console.error('Signed lesson media URL error:', error);
     return '';
@@ -4393,10 +4393,10 @@ async function signedLessonMediaUrl(path) {
   return data?.signedUrl || '';
 }
 
-async function hydrateLessonBlockMedia(blocks = []) {
+async function hydrateLessonBlockMedia(blocks = [], expiresIn = 3600) {
   return Promise.all(blocks.map(async block => {
     const content = { ...(block.content || {}) };
-    if (content.file_path) content.resolved_url = await signedLessonMediaUrl(content.file_path);
+    if (content.file_path) content.resolved_url = await signedLessonMediaUrl(content.file_path, expiresIn);
     return { ...block, content };
   }));
 }

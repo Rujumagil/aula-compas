@@ -1,0 +1,39 @@
+name: Evo 360 genuine local Storage QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - docs/evo360-review-storage-candidate.sql
+      - tests/evo360-storage*.mjs
+      - .github/workflows/evo360-storage-http-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  storage:
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Start disposable Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/evo-qa"
+          umask 077
+          supabase init
+          if ! supabase start > "$RUNNER_TEMP/evo-qa/start.log" 2>&1; then echo "Local Supabase stack failed to start"; exit 1; fi
+          supabase status -o env > "$RUNNER_TEMP/evo-qa/status.env"
+      - name: Authorize and download synthetic bytes only
+        run: node tests/evo360-storage-stack-qa.mjs "$RUNNER_TEMP/evo-qa/status.env"
+      - name: Remove disposable local services
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/evo-qa/status.env" "$RUNNER_TEMP/evo-qa/start.log"
+          supabase stop --no-backup

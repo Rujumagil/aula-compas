@@ -6,6 +6,9 @@ on:
       - docs/evo360-entitlements-candidate.sql
       - docs/evo360-entitlements-integration-candidate.sql
       - docs/evo360-review-runtime-candidate.sql
+      - docs/evo360-review-storage-candidate.sql
+      - docs/evo360-payment-*-candidate.sql
+      - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - tests/evo360-review-runtime.test.cjs
@@ -18,6 +21,9 @@ on:
       - docs/evo360-entitlements-candidate.sql
       - docs/evo360-entitlements-integration-candidate.sql
       - docs/evo360-review-runtime-candidate.sql
+      - docs/evo360-review-storage-candidate.sql
+      - docs/evo360-payment-*-candidate.sql
+      - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
       - tests/evo360-precios.test.cjs
       - tests/evo360-review-runtime.test.cjs
@@ -58,4 +64,13 @@ jobs:
             -f tests/sql/evo360-entitlements/integration-check.sql \
             -f tests/sql/evo360-entitlements/runtime-fixture.sql \
             -f docs/evo360-review-runtime-candidate.sql \
-            -f tests/sql/evo360-entitlements/runtime-check.sql
+            -f tests/sql/evo360-entitlements/runtime-check.sql \
+            -f tests/sql/evo360-entitlements/runtime-fixture.sql \
+            -f docs/evo360-review-runtime-candidate.sql \
+            -f tests/sql/evo360-entitlements/storage-check.sql \
+            -f docs/evo360-review-storage-candidate.sql \
+            -f tests/sql/evo360-entitlements/storage-assertions.sql \
+            -f docs/evo360-payment-proof-candidate.sql \
+            -f tests/sql/evo360-entitlements/payment-check.sql \
+            -f docs/evo360-payment-grant-candidate.sql \
+            -f tests/sql/evo360-entitlements/payment-grant-check.sql
