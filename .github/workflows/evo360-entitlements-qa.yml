@@ -10,6 +10,10 @@ on:
       - docs/evo360-payment-*-candidate.sql
       - docs/evo360-test-full-refund-candidate.sql
       - docs/evo360-test-refund-adapter.mjs
+      - docs/evo360-test-checkout-binding-candidate.sql
+      - docs/evo360-sandbox-router.mjs
+      - docs/evo360-sandbox-sdk-runtime.mjs
+      - tests/evo360-sandbox-sdk/**
       - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
@@ -28,6 +32,10 @@ on:
       - docs/evo360-payment-*-candidate.sql
       - docs/evo360-test-full-refund-candidate.sql
       - docs/evo360-test-refund-adapter.mjs
+      - docs/evo360-test-checkout-binding-candidate.sql
+      - docs/evo360-sandbox-router.mjs
+      - docs/evo360-sandbox-sdk-runtime.mjs
+      - tests/evo360-sandbox-sdk/**
       - tests/evo360-refund-adapter.test.cjs
       - tests/evo360-payment-webhook.test.cjs
       - tests/sql/evo360-entitlements/**
@@ -57,6 +65,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Evo 360 frontend and pricing
         run: node --test tests/evo360*.test.cjs
+      - name: Verify Stripe Sandbox SDK and checkout binding
+        run: |
+          npm ci --prefix tests/evo360-sandbox-sdk --ignore-scripts --no-audit --no-fund
+          node --test tests/evo360-sandbox-sdk/*.test.mjs
       - name: Evaluate isolated review/training contract
         env:
           PGPASSWORD: fictional-local-fixture
@@ -80,4 +92,6 @@ jobs:
             -f tests/sql/evo360-entitlements/payment-check.sql \
             -f docs/evo360-payment-grant-candidate.sql \
             -f docs/evo360-test-full-refund-candidate.sql \
-            -f tests/sql/evo360-entitlements/payment-grant-check.sql
+            -f tests/sql/evo360-entitlements/payment-grant-check.sql \
+            -f docs/evo360-test-checkout-binding-candidate.sql \
+            -f tests/sql/evo360-entitlements/checkout-binding-check.sql
