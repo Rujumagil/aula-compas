@@ -28,11 +28,11 @@ returns text language sql stable security invoker set search_path = '' as $$
                and o.user_id = a.user_id and o.product_id = a.product_id
                and o.workspace_id = p.workspace_id and o.currency = 'MXN'
                and o.status in ('approved', 'paid') and o.approved_at <= p_at
-               and o.amount >= case p.slug
-                 when 'evo360-organiza' then 2990
-                 when 'evo360-implementa' then 5990
-                 when 'evo360-dirige' then 12490
-                 else 999999999 end
+               and case p.slug
+                 when 'evo360-organiza' then o.amount = 2990
+                 when 'evo360-implementa' then o.amount in (5990,6490)
+                 when 'evo360-dirige' then o.amount = 12490
+                 else false end
            )) as verified_purchase,
            (exists (
              select 1 from public.academy_product_contents pc
@@ -55,7 +55,7 @@ returns text language sql stable security invoker set search_path = '' as $$
         status = 'active' and product_status = 'active' and included and
         expires_at > p_at and granted_at + interval '2160 hours' > p_at) then 'training'
     when exists(select 1 from eligible where verified_purchase and
-        (status = 'active' or expires_at <= p_at)) then 'review'
+        (expires_at <= p_at or granted_at + interval '2160 hours' <= p_at)) then 'review'
     else 'none' end;
 $$;
 revoke all on function academy_private.evo360_access_level(uuid, uuid, timestamptz) from public, anon, authenticated;

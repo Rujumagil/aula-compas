@@ -35,7 +35,15 @@ begin
   perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'none','refund removes review');
   update public.academy_orders set status='paid',amount=2163.33 where id=receipt;
   perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'none','single installment not paid course');
+  update public.academy_orders set amount=6000 where id=receipt;
+  perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'none','unapproved settlement amount denied');
+  update public.academy_orders set amount=6490 where id=receipt;
+  perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'review','completed three-payment settlement recognized');
   update public.academy_orders set amount=5990 where id=receipt;
+  update public.academy_products set status='inactive';
+  perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff-interval '1 day'),'none','inactive product is not an early review shortcut');
+  perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'review','purchased review survives product delisting');
+  update public.academy_products set status='active';
   update public.academy_student_access set status='suspended' where id=access;
   perform pg_temp.expect_level(academy_private.evo360_access_level(student,course,cutoff),'none','suspension removes review');
   update public.academy_student_access set status='revoked' where id=access;
